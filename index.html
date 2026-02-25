@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>learn.dev — Ghid Vizual pentru Developeri</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <style>
+    /* ═══ HERO ═══ */
+    .hero {
+      padding: 140px 2rem 60px;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+      animation: fadeUp 0.6s ease;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge .pulse {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      margin-bottom: 1.2rem;
+      color: var(--text);
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ═══ LEARNING PATHS ═══ */
+    .paths {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+      animation: fadeUp 0.6s ease 0.15s both;
+    }
+    .paths-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .paths-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .path-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem 1.5rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .path-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent, var(--accent));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .path-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    }
+    .path-card:hover::before { opacity: 1; }
+
+    .path-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .path-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .path-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .path-topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: auto;
+    }
+    .path-topic {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .path-arrow {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      font-size: 1rem;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .path-card:hover .path-arrow {
+      opacity: 0.6;
+      transform: translateX(0);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2.5rem 2rem;
+      border-top: 1px solid var(--border);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ═══ HERO VISUAL DECORATION ═══ */
+    .hero { position: relative; overflow: hidden; }
+    .hero-glow {
+      position: absolute;
+      top: -80px; left: 50%; transform: translateX(-50%);
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(124,106,255,0.08) 0%, rgba(106,255,212,0.04) 40%, transparent 70%);
+      pointer-events: none;
+      animation: glowPulse 6s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+    }
+
+    .hero-visual {
+      display: flex; justify-content: center; gap: 1.5rem;
+      margin-top: 2.5rem; position: relative; z-index: 1;
+    }
+    .hero-stat {
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      padding: 1rem 1.5rem; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .hero-stat:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .hero-stat .stat-num {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.6rem; letter-spacing: -0.03em;
+    }
+    .hero-stat .stat-label {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ═══ PATH CARD PROGRESS ═══ */
+    .path-progress {
+      width: 100%; height: 3px; background: rgba(255,255,255,0.04);
+      border-radius: 2px; margin-top: 0.8rem; overflow: hidden;
+    }
+    .path-progress-bar {
+      height: 100%; border-radius: 2px;
+      background: var(--card-accent, var(--accent));
+      transition: width 0.6s ease;
+    }
+    .path-progress-label {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--muted); margin-top: 0.3rem; text-align: right;
+    }
+
+    /* ═══ SCROLL TO TOP ═══ */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--accent); font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0; visibility: hidden;
+      transition: all 0.3s; z-index: 999;
+      text-decoration: none;
+    }
+    .scroll-top.visible { opacity: 1; visibility: visible; }
+    .scroll-top:hover { background: var(--accent); color: white; border-color: var(--accent); transform: translateY(-2px); }
+
+    @media (max-width: 700px) {
+      .path-grid { grid-template-columns: 1fr; }
+      .hero { padding: 120px 1.5rem 40px; }
+      .hero h1 { font-size: 2.2rem; }
+      .hero-visual { flex-direction: row; gap: 0.8rem; }
+      .hero-stat { padding: 0.8rem 1rem; }
+      .hero-stat .stat-num { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-dot" aria-hidden="true"></span>
+    learn.dev
+  </a>
+
+  <button class="nav-toggle" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a href="index.html" class="nav-link active">Acasă</a>
+    </li>
+
+    <li class="nav-item">
+      <a href="pages/frontend.html" class="nav-link">
+        Frontend <span class="nav-caret" aria-hidden="true">▾</span>
+      </a>
+      <div class="nav-dropdown" role="menu">
+        <a href="pages/frontend.html#internet" class="dd-item" role="menuitem">
+          <span class="dd-icon">🌐</span>
+          <span class="dd-label">Internet</span>
+          <span class="dd-hint">01</span>
+        </a>
+        <a href="pages/frontend.html#http" class="dd-item" role="menuitem">
+          <span class="dd-icon">📡</span>
+          <span class="dd-label">HTTP</span>
+          <span class="dd-hint">02</span>
+        </a>
+        <a href="pages/frontend.html#oop" class="dd-item" role="menuitem">
+          <span class="dd-icon">🧱</span>
+          <span class="dd-label">OOP & Clase</span>
+          <span class="dd-hint">03</span>
+        </a>
+        <a href="pages/frontend.html#promises" class="dd-item" role="menuitem">
+          <span class="dd-icon">⏳</span>
+          <span class="dd-label">Promises</span>
+          <span class="dd-hint">04</span>
+        </a>
+        <a href="pages/frontend.html#async" class="dd-item" role="menuitem">
+          <span class="dd-icon">⚡</span>
+          <span class="dd-label">Async / Await</span>
+          <span class="dd-hint">05</span>
+        </a>
+        <a href="pages/frontend.html#fetch" class="dd-item" role="menuitem">
+          <span class="dd-icon">🔗</span>
+          <span class="dd-label">Fetch API</span>
+          <span class="dd-hint">06</span>
+        </a>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <a href="pages/git.html" class="nav-link">
+        Git <span class="nav-caret" aria-hidden="true">▾</span>
+      </a>
+      <div class="nav-dropdown" role="menu">
+        <a href="pages/frontend.html#git" class="dd-item" role="menuitem">
+          <span class="dd-icon">🌿</span>
+          <span class="dd-label">Git Intro</span>
+          <span class="dd-hint">Basics</span>
+        </a>
+        <a href="pages/git.html" class="dd-item" role="menuitem">
+          <span class="dd-icon">🌳</span>
+          <span class="dd-label">Git Branching</span>
+          <span class="dd-hint">Avansat</span>
+        </a>
+      </div>
+    </li>
+
+    <li class="nav-item">
+      <a href="pages/communication.html" class="nav-link">Comunicare</a>
+    </li>
+  </ul>
+
+  <div class="nav-actions">
+    <span class="nav-badge">v2.0</span>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-badge">
+    <span class="pulse" aria-hidden="true"></span>
+    Ghid vizual interactiv
+  </div>
+  <h1>Învață <span class="highlight">web development</span> de la zero</h1>
+  <p>Concepte explicate simplu, cu diagrame, analogii și cod real. De la cum funcționează internetul până la comunicarea frontend-backend.</p>
+  <div class="hero-visual">
+    <div class="hero-stat">
+      <div class="stat-num" style="color:var(--accent);">3</div>
+      <div class="stat-label">Trasee</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-num" style="color:var(--accent3);">12+</div>
+      <div class="stat-label">Concepte</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-num" style="color:var(--accent4);">20+</div>
+      <div class="stat-label">Diagrame</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEARNING PATHS ═══ -->
+<div class="paths">
+  <div class="paths-label">Alege un traseu</div>
+
+  <div class="path-grid">
+    <!-- Frontend -->
+    <a href="pages/frontend.html" class="path-card" style="--card-accent: var(--accent);">
+      <div class="path-icon">🖥️</div>
+      <div class="path-name">Frontend Concepts</div>
+      <div class="path-desc">De la cum funcționează internetul până la Fetch API — tot ce trebuie să știi ca frontend developer.</div>
+      <div class="path-topics">
+        <span class="path-topic">Internet</span>
+        <span class="path-topic">HTTP</span>
+        <span class="path-topic">OOP</span>
+        <span class="path-topic">Promises</span>
+        <span class="path-topic">Async</span>
+        <span class="path-topic">Fetch</span>
+      </div>
+      <div class="path-progress"><div class="path-progress-bar" style="width:100%;"></div></div>
+      <div class="path-progress-label">6 lecții</div>
+      <span class="path-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <!-- Git -->
+    <a href="pages/git.html" class="path-card" style="--card-accent: var(--accent3);">
+      <div class="path-icon">🌳</div>
+      <div class="path-name">Git & Version Control</div>
+      <div class="path-desc">Commit, branch, merge, Pull Requests — cum lucrezi în echipă și cum ajunge codul în producție.</div>
+      <div class="path-topics">
+        <span class="path-topic">Branching</span>
+        <span class="path-topic">Merge</span>
+        <span class="path-topic">CI/CD</span>
+        <span class="path-topic">Pull Requests</span>
+      </div>
+      <div class="path-progress"><div class="path-progress-bar" style="width:100%;"></div></div>
+      <div class="path-progress-label">4 lecții</div>
+      <span class="path-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <!-- Communication -->
+    <a href="pages/communication.html" class="path-card" style="--card-accent: var(--accent4);">
+      <div class="path-icon">💬</div>
+      <div class="path-name">Comunicare & Securitate</div>
+      <div class="path-desc">REST, GraphQL, WebSocket, JWT, CORS — cum comunică frontend-ul cu backend-ul în siguranță.</div>
+      <div class="path-topics">
+        <span class="path-topic">REST</span>
+        <span class="path-topic">JWT</span>
+        <span class="path-topic">CORS</span>
+        <span class="path-topic">WebSocket</span>
+      </div>
+      <div class="path-progress"><div class="path-progress-bar" style="width:100%;"></div></div>
+      <div class="path-progress-label">4 lecții</div>
+      <span class="path-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>
+
+<footer class="footer">
+  <div style="margin-bottom:0.8rem;">
+    <span style="color:var(--accent);font-weight:600;">learn.dev</span> — ghid vizual pentru developeri
+  </div>
+  <div style="display:flex;justify-content:center;gap:1.5rem;margin-bottom:0.6rem;">
+    <a href="pages/frontend.html" style="color:var(--muted);text-decoration:none;transition:color 0.2s;">Frontend</a>
+    <a href="pages/git.html" style="color:var(--muted);text-decoration:none;transition:color 0.2s;">Git</a>
+    <a href="pages/communication.html" style="color:var(--muted);text-decoration:none;transition:color 0.2s;">Comunicare</a>
+  </div>
+  <div style="color:var(--border);">Făcut cu 💜 pentru a învăța mai ușor</div>
+</footer>
+
+<a href="#" class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</a>
+
+<script src="js/navbar.js"></script>
+<script>
+  // Scroll to top button
+  const scrollBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => {
+    scrollBtn.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+  scrollBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
