@@ -1,149 +1,75 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Git Branching — learn.dev</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/navbar.css">
-<style>
-  :root {
-    --bg: #0a0a0f;
-    --surface: #13131a;
-    --surface2: #1c1c27;
-    --border: #2a2a3a;
-    --accent: #7c6aff;
-    --accent2: #ff6a8a;
-    --accent3: #6affd4;
-    --accent4: #ffd06a;
-    --text: #e8e8f0;
-    --muted: #6b6b85;
-    --code-bg: #0d0d14;
-    --main-color: #6affd4;
-    --feature-color: #7c6aff;
-    --hotfix-color: #ff6a8a;
-    --develop-color: #ffd06a;
-    --release-color: #ff9f43;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden;
-  }
-</style>
-<style>  .page-content { padding: 96px 2rem 4rem; max-width: 1100px; margin: 0 auto; animation: fadeUp 0.4s ease; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-
-  .section-header { margin-bottom: 3rem; }
-  .section-tag {
-    font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--accent);
-    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem;
-  }
-  h1 {
-    font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem;
-  }
-  .section-intro { color: var(--muted); font-size: 1.05rem; line-height: 1.7; max-width: 650px; }
-
-  .analogy {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 1.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden;
-  }
-  .analogy::before { content: '💡'; font-size: 1.5rem; position: absolute; top: 1.5rem; right: 1.5rem; opacity: 0.6; }
-  .analogy strong {
-    display: block; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent4); margin-bottom: 0.5rem;
-  }
-  .analogy p { color: var(--text); line-height: 1.6; }
-
-  .diagram {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 2rem; margin-bottom: 2rem;
-  }
-  .diagram h3 {
-    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
-    margin-bottom: 1.5rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase;
-  }
-
-  /* ═══════ GIT TREE ═══════ */
-  .git-tree-container {
-    position: relative; padding: 1rem 0; overflow-x: auto;
-  }
-  .git-tree-svg { width: 100%; min-width: 700px; }
-
-  .commit-dot { cursor: pointer; transition: transform 0.2s; }
-  .commit-dot:hover { transform: scale(1.3); }
-
-  .branch-label {
-    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
-    letter-spacing: 0.04em;
-  }
-  .commit-msg {
-    font-family: 'DM Sans', sans-serif; font-size: 12px; fill: var(--text);
-  }
-  .commit-hash {
-    font-family: 'DM Mono', monospace; font-size: 10px; fill: var(--muted);
-  }
-  .tag-badge {
-    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 600;
-  }
-
-  /* ═══════ PROD FLOW ═══════ */
-  .prod-flow {
-    display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
-    overflow-x: auto; padding: 1rem 0;
-  }
-  .prod-node {
-    flex-shrink: 0; text-align: center; padding: 1rem 1.2rem;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 12px; min-width: 120px; transition: border-color 0.2s;
-  }
-  .prod-node:hover { border-color: var(--accent); }
-  .prod-node .icon { font-size: 2rem; margin-bottom: 0.4rem; }
-  .prod-node .label {
-    font-family: 'DM Mono', monospace; font-size: 0.72rem;
-    text-transform: uppercase; letter-spacing: 0.06em;
-  }
-  .prod-node .sublabel { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
-  .prod-arrow {
-    flex-shrink: 0; display: flex; flex-direction: column;
-    align-items: center; padding: 0 0.4rem; gap: 0.2rem;
-  }
-  .prod-arrow .arrow-label {
-    font-family: 'DM Mono', monospace; font-size: 0.65rem;
-    padding: 2px 8px; border-radius: 20px; white-space: nowrap;
-  }
-
-  .pill {
-    display: inline-block; padding: 2px 10px; border-radius: 20px;
-    font-size: 0.72rem; font-family: 'DM Mono', monospace;
-  }
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* Git Concept Cards */
   .concept-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
   }
+
   .concept-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 1.4rem; transition: border-color 0.2s, transform 0.2s;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem; transition: all 0.2s ease;
   }
-  .concept-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .concept-card .concept-icon { font-size: 2rem; margin-bottom: 0.8rem; }
-  .concept-card .concept-title {
-    font-family: 'DM Mono', monospace; font-size: 0.8rem; font-weight: 600;
-    color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem;
+  .concept-card:hover {
+    border-color: var(--accent); transform: translateY(-2px);
   }
-  .concept-card .concept-desc { font-size: 0.88rem; color: var(--text); line-height: 1.55; }
 
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--surface); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-  @media (max-width: 600px) {
-    .concept-grid { grid-template-columns: 1fr; }
-    h1 { font-size: 2rem; }
+  .concept-icon {
+    font-size: 2rem; margin-bottom: 0.8rem;
   }
-</style>
+
+  .concept-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    color: var(--accent); margin-bottom: 0.5rem;
+  }
+
+  .concept-desc {
+    font-size: 0.85rem; color: var(--muted); line-height: 1.6;
+    margin-bottom: 0.8rem;
+  }
+
+  .concept-example {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent3); background: var(--code-bg);
+    padding: 0.5rem 0.7rem; border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  /* Commit Tags */
+  .commit-tag {
+    display: inline-block; font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; padding: 0.15rem 0.4rem; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.3rem;
+  }
+  .commit-tag.tag-main {
+    background: rgba(124,106,255,0.15); color: var(--accent);
+  }
+  .commit-tag.tag-feature {
+    background: rgba(106,255,212,0.15); color: var(--accent3);
+  }
+  .commit-tag.tag-head {
+    background: rgba(255,208,106,0.15); color: var(--accent4);
+  }
+  </style>
 </head>
 <body>
 
@@ -155,463 +81,977 @@
     <li class="nav-item">
       <a href="frontend.html" class="nav-link">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
       <div class="nav-dropdown" role="menu">
-        <a href="frontend.html#internet" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span></a>
-        <a href="frontend.html#http" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span></a>
-        <a href="frontend.html#oop" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span></a>
-        <a href="frontend.html#promises" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span></a>
-        <a href="frontend.html#async" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span></a>
-        <a href="frontend.html#fetch" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span></a>
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
       </div>
     </li>
     <li class="nav-item">
-      <a href="git.html" class="nav-link active">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <a href="git.html" class="nav-link active">Git</a>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
       <div class="nav-dropdown" role="menu">
-        <a href="frontend.html#git" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span></a>
-        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span></a>
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
       </div>
     </li>
-    <li class="nav-item"><a href="communication.html" class="nav-link">Comunicare</a></li>
   </ul>
   <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
 </nav>
 
-<div class="page-content">
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există controlul de versiuni?</a></li>
+      <li><a href="#ce-este-git">Ce este Git?</a></li>
+      <li><a href="#concepte-fundamentale">Conceptele fundamentale</a></li>
+      <li><a href="#workflow-git">Workflow-ul Git</a></li>
+      <li><a href="#comenzi-esentiale">Comenzile esențiale</a></li>
+      <li><a href="#branching-merging">Branching și Merging</a></li>
+      <li><a href="#conflicte-merge">Conflicte de merge</a></li>
+      <li><a href="#cand-folosesti">Când folosești pattern-uri</a></li>
+      <li><a href="#exemple-interactive">Exemple interactive</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="git">
   <div class="section-header">
-    <div class="section-tag">Git — Branching & Production</div>
-    <h1>Arborele Git<br>De la cod la producție</h1>
-    <p class="section-intro">Cum cresc branch-urile ca ramurile unui copac, cum se unesc înapoi în trunchi (main), și cum codul din main ajunge pe site-ul live pe care îl văd utilizatorii.</p>
+    <div class="section-tag">Tema 07</div>
+    <h1>Git & Control<br>de Versiuni</h1>
+    <p class="section-intro">Git este un sistem de control al versiunilor care urmărește fiecare modificare din codul tău, îți permite să experimentezi fără frică, și face posibilă colaborarea în echipă fără conflicte. Este instrumentul fundamental pentru orice dezvoltator modern.</p>
   </div>
 
-  <div class="analogy">
-    <strong>Gândește-te la un copac</strong>
-    <p>Trunchiul copacului e branch-ul <strong style="color:var(--main-color)">main</strong> — stabil, mereu verde. Din el cresc ramuri (<strong style="color:var(--feature-color)">feature branches</strong>) unde experimentezi. Când o ramură dă fructe bune, o unești înapoi în trunchi. Dacă nu, o tai. Trunchiul e mereu sănătos — și exact asta e codul care rulează în producție.</p>
+  <!-- WHY SECTION -->
+  <div id="de-ce-exista" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">De ce există controlul de versiuni?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Imaginează-te că lucrezi la un proiect de programare și faci o modificare care strică totul. Fără control de versiuni, singura ta opțiune este să încerci să îți amintești ce ai schimbat și să dai undo manual. Sau mai rău — ai pierdut codul funcțional pentru totdeauna.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Acum imaginează-te că lucrezi în echipă. Tu modifici un fișier, colegul tău modifică același fișier. Cum combinați modificările? Cine are versiunea corectă? Cum știi ce a schimbat fiecare persoană și de ce?
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Controlul de versiuni rezolvă aceste probleme fundamentale. Git păstrează un istoric complet al fiecărei modificări făcute în proiect — cine a făcut-o, când, și de ce. Poți reveni la orice versiune anterioară în orice moment. Poți experimenta cu idei noi pe "ramuri" separate fără să afectezi codul principal. Și când lucrezi în echipă, Git te ajută să combini modificările tuturor într-un mod controlat și transparent.
+    </p>
   </div>
 
-  <!-- ═══════ SVG GIT TREE ═══════ -->
+  <!-- WHAT IS GIT -->
+  <div id="ce-este-git" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Ce este Git?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Git este un sistem distribuit de control al versiunilor creat de Linus Torvalds în 2005 pentru dezvoltarea kernel-ului Linux. Spre deosebire de sistemele mai vechi (SVN, CVS), Git este distribuit — fiecare dezvoltator are o copie completă a întregului istoric al proiectului pe computerul său, nu doar ultima versiune.
+    </p>
+
+    <div class="analogy">
+      <strong style="color:var(--text);">Gândește-te la save-urile dintr-un joc video</strong>
+      <p style="color:var(--text);">Git funcționează similar cu sistemul de save-uri dintr-un joc video. Fiecare <strong style="color:var(--accent)">commit</strong> este ca un save point — un moment în timp la care ai salvat starea completă a proiectului. Poți oricând să te întorci la orice save anterior dacă ceva merge prost. <strong style="color:var(--accent3)">Branch-urile</strong> sunt ca save-uri paralele — creezi o copie separată unde poți experimenta cu idei riscante. Dacă experimentul reușește, îl integrezi înapoi în jocul principal (merge). Dacă nu, ștergi branch-ul și continui de unde ai rămas.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> Într-un joc, save-urile sunt de obicei liniare și personale. În Git, istoricul poate fi ramificat complex, cu zeci de branch-uri active simultan, și este partajat între toată echipa. Git nu doar salvează starea, ci și cine a făcut fiecare modificare, când, și de ce — oferind un audit trail complet al evoluției proiectului.
+      </p>
+    </div>
+  </div>
+
+  <!-- HOW GIT WORKS - CORE CONCEPTS -->
+  <div id="concepte-fundamentale" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Conceptele fundamentale ale Git</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Pentru a înțelege cum funcționează Git, trebuie să înțelegi trei concepte centrale: repository, commit, și branch. Acestea formează baza întregului sistem.
+    </p>
+
+  <!-- GIT CONCEPTS — detailed explanations -->
+  <div class="concept-grid" style="margin-bottom:2rem;">
+    <div class="concept-card">
+      <div class="concept-icon">📁</div>
+      <div class="concept-title">Repository (Repo)</div>
+      <div class="concept-desc" style="color:var(--text);">Un repository este folderul proiectului tău plus un folder ascuns <code>.git</code> care conține întregul istoric. Aici Git stochează toate commit-urile, branch-urile, și metadata. Fiecare dezvoltator are o copie completă a repo-ului pe computerul său.</div>
+      <div class="concept-example">git init  # creează un repo nou</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">📸</div>
+      <div class="concept-title">Commit</div>
+      <div class="concept-desc" style="color:var(--text);">Un commit este un snapshot complet al proiectului la un moment dat. Fiecare commit are un ID unic (hash SHA-1), un mesaj descriptiv, autorul, data, și referință la commit-ul părinte. Git nu salvează doar diferențele — salvează starea completă, dar optimizată.</div>
+      <div class="concept-example">git commit -m "Adaugă autentificare"</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🌿</div>
+      <div class="concept-title">Branch</div>
+      <div class="concept-desc" style="color:var(--text);">Un branch este un pointer mobil către un commit. Când creezi un branch, Git nu copiază fișierele — doar creează un nou pointer. Poți lucra pe branch-ul tău independent, iar modificările nu afectează alte branch-uri până când faci merge.</div>
+      <div class="concept-example">git checkout -b feature/login</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">☁️</div>
+      <div class="concept-title">Remote (GitHub/GitLab)</div>
+      <div class="concept-desc" style="color:var(--text);">Un remote este o versiune a repo-ului tău stocată pe un server (GitHub, GitLab, Bitbucket). Push trimite commit-urile tale la remote. Pull descarcă commit-urile altora. Astfel echipa sincronizează munca.</div>
+      <div class="concept-example">git push origin main</div>
+    </div>
+  </div>
+
+  <!-- ADDITIONAL ANALOGIES WITH LIMITATIONS -->
+  <div style="margin-bottom:3rem;">
+    <h3 style="font-size:1.3rem;margin-bottom:1rem;color:var(--text);">Analogii pentru conceptele Git</h3>
+    
+    <div style="display:flex;flex-direction:column;gap:1.2rem;">
+      <!-- Repository Analogy -->
+      <div class="analogy">
+        <strong style="color:var(--text);">Repository ca un folder de proiect cu mașină a timpului</strong>
+        <p style="color:var(--text);">Un repository este ca un folder normal de proiect, dar cu o mașină a timpului integrată. Folderul <code>.git</code> ascuns este mașina a timpului — păstrează fiecare versiune a fiecărui fișier pe care l-ai salvat vreodată. Poți călători înapoi în timp la orice moment din istoria proiectului.</p>
+        
+        <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text);font-size:0.88rem;line-height:1.6;">
+          <strong style="color:var(--accent2);">Limitările analogiei:</strong> Spre deosebire de o mașină a timpului care ar putea schimba trecutul, Git păstrează istoricul imutabil — nu poți șterge sau modifica commit-uri vechi fără să creezi probleme pentru echipă. De asemenea, repository-ul nu este doar local — există copii distribuite pe computerele tuturor dezvoltatorilor și pe servere remote.
+        </p>
+      </div>
+
+      <!-- Commit Analogy -->
+      <div class="analogy">
+        <strong style="color:var(--text);">Commit ca o fotografie panoramică a proiectului</strong>
+        <p style="color:var(--text);">Un commit este ca o fotografie completă a întregului proiect la un moment dat. Nu e doar o listă de modificări — e un snapshot complet. Fiecare fotografie are o etichetă (mesajul de commit), un timestamp, și numele fotografului (autorul). Poți oricând să te uiți la orice fotografie din trecut și să vezi exact cum arăta proiectul atunci.</p>
+        
+        <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text);font-size:0.88rem;line-height:1.6;">
+          <strong style="color:var(--accent2);">Limitările analogiei:</strong> Spre deosebire de o fotografie statică, commit-urile sunt legate între ele într-un lanț — fiecare commit "știe" care a fost commit-ul părinte. De asemenea, Git nu stochează efectiv copii complete ale fiecărui fișier (ar fi ineficient) — folosește algoritmi de compresie și delta encoding pentru a stoca doar diferențele, dar conceptual funcționează ca snapshots complete.
+        </p>
+      </div>
+
+      <!-- Branch Analogy -->
+      <div class="analogy">
+        <strong style="color:var(--text);">Branch ca o linie temporală paralelă</strong>
+        <p style="color:var(--text);">Un branch este ca o linie temporală paralelă din filmele sci-fi. Începi de la un punct în timp (un commit), apoi creezi o ramificație unde poți experimenta fără să afectezi linia temporală principală. Dacă experimentul reușește, combini cele două linii temporale (merge). Dacă nu, ștergi branch-ul și linia temporală paralelă dispare, iar linia principală rămâne neatinsă.</p>
+        
+        <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text);font-size:0.88rem;line-height:1.6;">
+          <strong style="color:var(--accent2);">Limitările analogiei:</strong> În realitate, branch-urile nu sunt copii ale codului — sunt doar pointeri către commit-uri. Crearea unui branch este instantanee și nu consumă spațiu suplimentar. De asemenea, poți avea zeci sau sute de branch-uri active simultan, și poți face merge între orice două branch-uri, nu doar înapoi în "linia principală". Branch-urile sunt mult mai flexibile decât sugerează analogia cu liniile temporale.
+        </p>
+      </div>
+
+      <!-- Merge Analogy -->
+      <div class="analogy">
+        <strong style="color:var(--text);">Merge ca îmbinarea a două versiuni ale unei povești</strong>
+        <p style="color:var(--text);">Merge-ul este ca și cum tu și un prieten ați scrie fiecare propria versiune a unei povești, pornind de la același capitol. Când vă întâlniți, trebuie să combinați cele două versiuni într-una singură. Dacă ați modificat paragrafe diferite, combinarea e automată. Dacă ați modificat același paragraf în moduri diferite, trebuie să decideți manual ce versiune să păstrați sau cum să le combinați.</p>
+        
+        <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--text);font-size:0.88rem;line-height:1.6;">
+          <strong style="color:var(--accent2);">Limitările analogiei:</strong> Git nu doar "combină" modificările — creează un nou commit special (merge commit) care are doi părinți în loc de unul. Acest commit păstrează istoricul complet al ambelor branch-uri. De asemenea, Git folosește algoritmi sofisticați de three-way merge care pot rezolva automat multe conflicte pe care oamenii le-ar considera complicate. Merge-ul nu este o simplă combinare — este o operație matematică precisă pe structuri de date.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW GIT WORKFLOW WORKS -->
+  <div id="workflow-git" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Cum funcționează workflow-ul Git</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Git organizează fișierele în trei "zone" principale, și înțelegerea acestora este esențială pentru a lucra eficient:
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">🗂️ Cele trei zone Git</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">1. Working Directory (Directorul de lucru)</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Fișierele pe care le vezi și le editezi. Aici faci modificările efective în cod. Git observă ce fișiere s-au schimbat, dar nu le salvează automat.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">2. Staging Area (Index)</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">O zonă intermediară unde pregătești modificările pentru commit. Folosești <code>git add</code> pentru a muta fișiere aici. Poți selecta exact ce modificări vrei să incluzi în următorul commit.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">3. Repository (Istoricul Git)</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Istoricul permanent al proiectului. Când faci <code>git commit</code>, modificările din staging area sunt salvate ca un nou commit în repository. Acesta este istoricul imutabil.</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Workflow-ul zilnic urmează acest pattern: modifici fișiere în working directory → adaugi modificările în staging area cu <code>git add</code> → creezi un commit cu <code>git commit</code> → trimiți commit-urile la remote cu <code>git push</code>. Această separare în zone îți dă control fin asupra a ce salvezi și când.
+    </p>
+  </div>
+
+  <!-- GIT WORKFLOW — visual flow -->
   <div class="diagram">
-    <h3>🌳 Arborele de Branch-uri — Vizualizare Completă</h3>
-    <div class="git-tree-container">
-      <svg class="git-tree-svg" viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="b"/>
-            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
+    <h3>Fluxul zilnic Git — vizual</h3>
+    <p style="color:var(--text);font-size:0.88rem;margin-bottom:1.2rem;line-height:1.6;">
+      Acesta este workflow-ul pe care îl vei folosi zilnic. Fiecare pas mută modificările tale printr-o zonă diferită până ajung în istoricul permanent și pe server.
+    </p>
+    <div class="http-flow">
+      <div class="flow-node" style="border-color:rgba(255,106,138,0.3);background:rgba(255,106,138,0.06);">
+        <div class="icon">✏️</div>
+        <div class="label" style="color:var(--accent2);">Editezi</div>
+        <div class="sublabel">Working Directory</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label req">git add .</div>
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#7c6aff" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(255,208,106,0.3);background:rgba(255,208,106,0.06);">
+        <div class="icon">📦</div>
+        <div class="label" style="color:var(--accent4);">Staged</div>
+        <div class="sublabel">Staging Area</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label" style="background:rgba(106,255,212,0.15);color:var(--accent3);">git commit</div>
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#6affd4" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(106,255,212,0.3);background:rgba(106,255,212,0.06);">
+        <div class="icon">📸</div>
+        <div class="label" style="color:var(--accent3);">Commit</div>
+        <div class="sublabel">Local Repository</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label" style="background:rgba(124,106,255,0.15);color:var(--accent);">git push</div>
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#7c6aff" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(124,106,255,0.3);background:rgba(124,106,255,0.06);">
+        <div class="icon">☁️</div>
+        <div class="label">Remote</div>
+        <div class="sublabel">GitHub/GitLab</div>
+      </div>
+    </div>
+  </div>
 
-        <!-- ═══ LANE STRIPES ═══ -->
-        <rect x="95" y="28" width="790" height="44" rx="4" fill="rgba(106,255,212,0.04)"/>
-        <rect x="95" y="98" width="790" height="44" rx="4" fill="rgba(255,208,106,0.03)"/>
-        <rect x="95" y="168" width="790" height="44" rx="4" fill="rgba(124,106,255,0.03)"/>
-        <rect x="95" y="238" width="790" height="44" rx="4" fill="rgba(199,146,234,0.03)"/>
-        <rect x="95" y="308" width="790" height="44" rx="4" fill="rgba(255,106,138,0.03)"/>
+  <!-- BASIC GIT COMMANDS -->
+  <div id="comenzi-esentiale" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Comenzile Git esențiale</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Git are zeci de comenzi, dar în practica zilnică vei folosi în principal aceste comenzi fundamentale. Să vedem ce face fiecare și când o folosești:
+    </p>
 
-        <!-- ═══ BRANCH LABELS (left column) ═══ -->
-        <rect x="8" y="38" width="78" height="24" rx="12" fill="rgba(106,255,212,0.12)" stroke="rgba(106,255,212,0.25)" stroke-width="1"/>
-        <text x="47" y="55" text-anchor="middle" class="branch-label" fill="#6affd4">main</text>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">🚀 Inițializare și clonare</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git init</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Creează un repository Git nou în folderul curent. Folosești asta când începi un proiect de la zero. Git creează folderul ascuns <code>.git</code> unde va stoca tot istoricul.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git clone &lt;url&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Descarcă un repository existent de pe GitHub/GitLab pe computerul tău. Primești întregul istoric al proiectului, nu doar ultima versiune. Exemplu: <code>git clone https://github.com/user/project.git</code></div>
+        </div>
+      </div>
+    </div>
 
-        <rect x="8" y="108" width="78" height="24" rx="12" fill="rgba(255,208,106,0.12)" stroke="rgba(255,208,106,0.25)" stroke-width="1"/>
-        <text x="47" y="125" text-anchor="middle" class="branch-label" fill="#ffd06a">develop</text>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">📅 Workflow zilnic</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git status</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Arată ce fișiere ai modificat, ce e în staging area, și pe ce branch ești. Prima comandă pe care o rulezi când vrei să vezi starea proiectului. Folosește-o des!</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git add &lt;fișier&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Adaugă fișiere în staging area. Poți adăuga fișiere individuale (<code>git add index.html</code>) sau toate modificările (<code>git add .</code>). Doar fișierele din staging area vor fi incluse în următorul commit.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git commit -m "mesaj"</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Creează un commit cu modificările din staging area. Mesajul trebuie să descrie ce ai schimbat și de ce. Exemplu bun: <code>"Adaugă validare pentru formularul de login"</code>. Exemplu prost: <code>"update"</code>.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git push origin &lt;branch&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Trimite commit-urile tale locale la remote (GitHub). <code>origin</code> este numele default al remote-ului, iar <code>&lt;branch&gt;</code> este branch-ul pe care vrei să-l trimiți (de obicei <code>main</code> sau <code>master</code>).</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git pull</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Descarcă ultimele commit-uri de la remote și le integrează în branch-ul tău local. Rulează asta înainte să începi să lucrezi pentru a avea ultimele modificări ale echipei. Este echivalent cu <code>git fetch</code> + <code>git merge</code>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <rect x="8" y="178" width="78" height="24" rx="12" fill="rgba(124,106,255,0.12)" stroke="rgba(124,106,255,0.25)" stroke-width="1"/>
-        <text x="47" y="195" text-anchor="middle" class="branch-label" fill="#7c6aff">feat/login</text>
+  <!-- BRANCHING AND MERGING -->
+  <div id="branching-merging" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Branching și Merging</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Branch-urile sunt una dintre cele mai puternice funcționalități ale Git. Ele îți permit să lucrezi la funcționalități noi sau experimente fără să afectezi codul stabil din branch-ul principal (<code>main</code> sau <code>master</code>).
+    </p>
 
-        <rect x="8" y="248" width="78" height="24" rx="12" fill="rgba(199,146,234,0.12)" stroke="rgba(199,146,234,0.25)" stroke-width="1"/>
-        <text x="47" y="265" text-anchor="middle" class="branch-label" fill="#c792ea">feat/dark</text>
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Gândește-te la branch-uri ca la linii temporale paralele. Branch-ul <code>main</code> conține codul stabil, de producție. Când vrei să adaugi o funcționalitate nouă, creezi un branch separat (de exemplu <code>feature/dark-mode</code>), lucrezi acolo, și când ești gata, combini (merge) modificările înapoi în <code>main</code>.
+    </p>
 
-        <rect x="8" y="318" width="78" height="24" rx="12" fill="rgba(255,106,138,0.12)" stroke="rgba(255,106,138,0.25)" stroke-width="1"/>
-        <text x="47" y="335" text-anchor="middle" class="branch-label" fill="#ff6a8a">hotfix</text>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">🌿 Comenzi pentru branch-uri</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git branch</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Listează toate branch-urile locale. Branch-ul curent este marcat cu <code>*</code>. Folosești asta pentru a vedea ce branch-uri există în proiect.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git checkout -b &lt;nume-branch&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Creează un branch nou și te mută pe el imediat. Exemplu: <code>git checkout -b feature/login</code>. Acum toate commit-urile tale vor fi pe acest branch nou, fără să afectezi <code>main</code>.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git checkout &lt;nume-branch&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Te mută pe un branch existent. Git schimbă fișierele din working directory pentru a reflecta starea acelui branch. Exemplu: <code>git checkout main</code> te duce înapoi pe branch-ul principal.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git merge &lt;nume-branch&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Combină modificările dintr-un branch în branch-ul curent. De obicei, te muți pe <code>main</code> și apoi faci <code>git merge feature/login</code> pentru a aduce modificările din branch-ul de feature.</div>
+        </div>
+        
+        <div>
+          <div style="font-size:0.88rem;color:var(--accent3);font-family:'DM Mono',monospace;margin-bottom:0.4rem;">git branch -d &lt;nume-branch&gt;</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Șterge un branch local după ce l-ai făcut merge. Este o practică bună să cureți branch-urile vechi pentru a menține repo-ul organizat.</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- ═══ MAIN LINE ═══ -->
-        <line x1="110" y1="50" x2="870" y2="50" stroke="#6affd4" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- MERGE CONFLICTS -->
+  <div id="conflicte-merge" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Cum rezolvi conflictele de merge</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Un conflict de merge apare când două branch-uri au modificat aceleași linii din același fișier în moduri diferite. Git nu poate decide automat ce versiune să păstreze, așa că îți cere să rezolvi conflictul manual.
+    </p>
 
-        <!-- ═══ DEVELOP LINE ═══ -->
-        <line x1="180" y1="50" x2="220" y2="120" stroke="#ffd06a" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        <line x1="220" y1="120" x2="640" y2="120" stroke="#ffd06a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8,4"/>
-        <line x1="640" y1="120" x2="680" y2="50" stroke="#ffd06a" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Când faci <code>git merge</code> și apare un conflict, Git marchează fișierele conflictuale și oprește procesul de merge. Trebuie să deschizi fișierele, să alegi ce cod să păstrezi, să marchezi conflictul ca rezolvat cu <code>git add</code>, și apoi să finalizezi merge-ul cu un commit.
+    </p>
 
-        <!-- ═══ FEATURE/LOGIN LINE ═══ -->
-        <line x1="260" y1="120" x2="300" y2="190" stroke="#7c6aff" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        <line x1="300" y1="190" x2="480" y2="190" stroke="#7c6aff" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="480" y1="190" x2="520" y2="120" stroke="#7c6aff" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">⚠️ Cum arată un conflict</div>
+      
+      <pre style="background:var(--code-bg);padding:1rem;border-radius:8px;overflow-x:auto;margin-bottom:1rem;"><code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--text);"><<<<<<< HEAD
+const title = "Aplicația Mea";
+=======
+const title = "My Application";
+>>>>>>> feature/translation</code></pre>
+      
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+        <p style="margin-bottom:0.8rem;">Git marchează conflictul cu markeri speciali:</p>
+        <ul style="margin-left:1.5rem;margin-bottom:1rem;">
+          <li style="margin-bottom:0.5rem;"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> — începutul versiunii tale (branch-ul curent)</li>
+          <li style="margin-bottom:0.5rem;"><code>=======</code> — separatorul între cele două versiuni</li>
+          <li style="margin-bottom:0.5rem;"><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/translation</code> — sfârșitul versiunii din branch-ul pe care îl mergi</li>
+        </ul>
+        <p>Pentru a rezolva: ștergi markerii, alegi ce cod să păstrezi (sau combini ambele versiuni), salvezi fișierul, apoi rulezi <code>git add &lt;fișier&gt;</code> și <code>git commit</code>.</p>
+      </div>
+    </div>
 
-        <!-- ═══ FEATURE/DARK LINE ═══ -->
-        <line x1="300" y1="120" x2="340" y2="260" stroke="#c792ea" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        <line x1="340" y1="260" x2="520" y2="260" stroke="#c792ea" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="520" y1="260" x2="560" y2="120" stroke="#c792ea" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <div style="background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.3);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;">
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+        <strong style="color:var(--accent3);">💡 Sfat:</strong> Multe editoare moderne (VS Code, IntelliJ, Sublime) detectează automat conflictele și îți oferă butoane pentru a alege "Accept Current", "Accept Incoming", sau "Accept Both". Acest lucru face rezolvarea conflictelor mult mai ușoară decât editarea manuală a markerilor.
+      </div>
+    </div>
+  </div>
 
-        <!-- ═══ HOTFIX LINE ═══ -->
-        <line x1="740" y1="50" x2="760" y2="330" stroke="#ff6a8a" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        <line x1="760" y1="330" x2="810" y2="330" stroke="#ff6a8a" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="810" y1="330" x2="830" y2="50" stroke="#ff6a8a" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <!-- WHEN TO USE GIT PATTERNS -->
+  <div id="cand-folosesti" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Când să folosești pattern-urile Git</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Acum că înțelegi conceptele și comenzile, să vedem când și cum să le folosești în practică:
+    </p>
 
-        <!-- ═══ COMMITS: MAIN ═══ -->
-        <circle cx="130" cy="50" r="7" fill="#6affd4" class="commit-dot"/>
-        <circle cx="180" cy="50" r="7" fill="#6affd4" class="commit-dot"/>
-        <circle cx="680" cy="50" r="9" fill="#0a0a0f" stroke="#6affd4" stroke-width="2.5"/>
-        <text x="680" y="54" text-anchor="middle" font-size="8" fill="#6affd4" font-weight="700">M</text>
-        <circle cx="830" cy="50" r="9" fill="#0a0a0f" stroke="#ff6a8a" stroke-width="2.5"/>
-        <text x="830" y="54" text-anchor="middle" font-size="8" fill="#ff6a8a" font-weight="700">M</text>
-        <circle cx="870" cy="50" r="5" fill="#6affd4" filter="url(#glow)"/>
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div style="background:var(--surface2);border-left:4px solid var(--accent);padding:1.2rem 1.5rem;border-radius:8px;">
+        <div style="font-weight:600;color:var(--text);margin-bottom:0.5rem;font-size:0.95rem;">📝 Commit des, cu mesaje clare</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          Fă commit-uri mici și frecvente, nu commit-uri uriașe la sfârșitul zilei. Fiecare commit ar trebui să reprezinte o unitate logică de lucru. Mesajele trebuie să explice <em>ce</em> ai schimbat și <em>de ce</em>, nu <em>cum</em> (codul arată cum).
+        </div>
+      </div>
 
-        <!-- ═══ COMMITS: DEVELOP ═══ -->
-        <circle cx="220" cy="120" r="6" fill="#ffd06a" class="commit-dot"/>
-        <circle cx="260" cy="120" r="6" fill="#ffd06a" class="commit-dot"/>
-        <circle cx="300" cy="120" r="6" fill="#ffd06a" class="commit-dot"/>
-        <circle cx="380" cy="120" r="4" fill="#ffd06a" opacity="0.4"/>
-        <circle cx="420" cy="120" r="4" fill="#ffd06a" opacity="0.4"/>
-        <circle cx="520" cy="120" r="7" fill="#0a0a0f" stroke="#7c6aff" stroke-width="2"/>
-        <text x="520" y="124" text-anchor="middle" font-size="7" fill="#7c6aff" font-weight="700">M</text>
-        <circle cx="560" cy="120" r="7" fill="#0a0a0f" stroke="#c792ea" stroke-width="2"/>
-        <text x="560" y="124" text-anchor="middle" font-size="7" fill="#c792ea" font-weight="700">M</text>
-        <circle cx="600" cy="120" r="6" fill="#ffd06a" class="commit-dot"/>
-        <circle cx="640" cy="120" r="6" fill="#ffd06a" class="commit-dot"/>
+      <div style="background:var(--surface2);border-left:4px solid var(--accent3);padding:1.2rem 1.5rem;border-radius:8px;">
+        <div style="font-weight:600;color:var(--text);margin-bottom:0.5rem;font-size:0.95rem;">🌿 Folosește branch-uri pentru orice funcționalitate nouă</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          Nu lucra direct pe <code>main</code>. Creează un branch pentru fiecare feature, bug fix, sau experiment. Astfel, <code>main</code> rămâne mereu stabil și funcțional. Când feature-ul e gata și testat, faci merge în <code>main</code>.
+        </div>
+      </div>
 
-        <!-- ═══ COMMITS: FEATURE/LOGIN ═══ -->
-        <circle cx="340" cy="190" r="5" fill="#7c6aff" class="commit-dot"/>
-        <circle cx="400" cy="190" r="5" fill="#7c6aff" class="commit-dot"/>
-        <circle cx="460" cy="190" r="5" fill="#7c6aff" class="commit-dot"/>
+      <div style="background:var(--surface2);border-left:4px solid var(--accent4);padding:1.2rem 1.5rem;border-radius:8px;">
+        <div style="font-weight:600;color:var(--text);margin-bottom:0.5rem;font-size:0.95rem;">🔄 Pull înainte să începi să lucrezi</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          Înainte să începi munca zilnică, rulează <code>git pull</code> pentru a descărca ultimele modificări ale echipei. Astfel eviți conflicte mari mai târziu și lucrezi pe codul cel mai recent.
+        </div>
+      </div>
 
-        <!-- ═══ COMMITS: FEATURE/DARK ═══ -->
-        <circle cx="380" cy="260" r="5" fill="#c792ea" class="commit-dot"/>
-        <circle cx="440" cy="260" r="5" fill="#c792ea" class="commit-dot"/>
-        <circle cx="500" cy="260" r="5" fill="#c792ea" class="commit-dot"/>
+      <div style="background:var(--surface2);border-left:4px solid var(--accent2);padding:1.2rem 1.5rem;border-radius:8px;">
+        <div style="font-weight:600;color:var(--text);margin-bottom:0.5rem;font-size:0.95rem;">🚀 Push regulat la remote</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          Nu păstra commit-urile doar local. Push-uiește la GitHub/GitLab cel puțin o dată pe zi. Astfel codul tău este backup-uit, și echipa poate vedea progresul tău. Dacă ți se strică computerul, nu pierzi munca.
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- ═══ COMMITS: HOTFIX ═══ -->
-        <circle cx="780" cy="330" r="5" fill="#ff6a8a" class="commit-dot"/>
-        <circle cx="810" cy="330" r="5" fill="#ff6a8a" class="commit-dot"/>
+  <div class="diagram">
+    <h3>Istoric vizual de commit-uri</h3>
+    <p style="color:var(--text);font-size:0.88rem;margin-bottom:1.2rem;line-height:1.6;">
+      Fiecare commit are un ID unic (hash), un mesaj, și un pointer către commit-ul părinte. Branch-urile sunt doar pointeri către commit-uri specifice.
+    </p>
+    <div style="display:flex;gap:1.5rem;align-items:flex-start;padding:1rem 0;overflow-x:auto;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+        <div style="width:2px;height:16px;background:var(--accent);"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--accent);"></div>
+        <div style="width:2px;height:32px;background:var(--accent);"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--accent);"></div>
+        <div style="width:2px;height:32px;background:var(--accent);"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--accent);"></div>
+        <div style="width:2px;height:32px;background:var(--accent);"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--accent2);border:2px solid var(--accent2);"></div>
+        <div style="width:2px;height:32px;background:var(--accent);"></div>
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--accent4);border:2px solid var(--accent4);"></div>
+      </div>
+      <div style="flex:1;padding-top:10px;">
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);">a1b2c3d</div>
+          <div style="font-size:0.85rem;color:var(--text);">Commit inițial — structura de bază</div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);">d4e5f6g</div>
+          <div style="font-size:0.85rem;color:var(--text);">Adaugă componenta navbar</div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);">g7h8i9j</div>
+          <div style="font-size:0.85rem;color:var(--text);">Implementează formularul de login</div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);">j0k1l2m</div>
+          <div style="font-size:0.85rem;color:var(--text);">Merge: feature/dark-mode → main <span class="commit-tag tag-feature">merged</span></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);">m3n4o5p</div>
+          <div style="font-size:0.85rem;color:var(--text);">Fix: corectează bug în footer <span class="commit-tag tag-main">main</span> <span class="commit-tag tag-head">HEAD</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- ═══ TAGS ═══ -->
-        <rect x="655" y="16" width="50" height="18" rx="9" fill="rgba(106,255,212,0.15)" stroke="rgba(106,255,212,0.3)" stroke-width="1"/>
-        <text x="680" y="29" text-anchor="middle" class="tag-badge" fill="#6affd4">v1.0.0</text>
-        <rect x="805" y="16" width="50" height="18" rx="9" fill="rgba(255,106,138,0.15)" stroke="rgba(255,106,138,0.3)" stroke-width="1"/>
-        <text x="830" y="29" text-anchor="middle" class="tag-badge" fill="#ff6a8a">v1.0.1</text>
-        <rect x="849" y="40" width="38" height="18" rx="9" fill="rgba(106,255,212,0.15)"/>
-        <text x="868" y="53" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" font-weight="600" fill="#6affd4">HEAD</text>
-
-        <!-- ═══ COMMIT LABELS ═══ -->
-        <text x="340" y="210" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">form</text>
-        <text x="400" y="210" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">valid.</text>
-        <text x="460" y="210" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">done ✓</text>
-        <text x="380" y="280" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">toggle</text>
-        <text x="440" y="280" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">css</text>
-        <text x="500" y="280" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">done ✓</text>
-        <text x="780" y="350" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">fix</text>
-        <text x="810" y="350" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#6b6b85">done ✓</text>
-
-        <!-- ═══ LEGEND ═══ -->
-        <rect x="110" y="370" width="650" height="26" rx="13" fill="rgba(13,13,20,0.85)" stroke="#2a2a3a" stroke-width="1"/>
-        <g transform="translate(130,387)">
-          <circle r="4" fill="#6affd4"/><text x="10" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">main</text>
-          <circle cx="65" r="4" fill="#ffd06a"/><text x="75" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">develop</text>
-          <circle cx="155" r="4" fill="#7c6aff"/><text x="165" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">feature</text>
-          <circle cx="230" r="4" fill="#c792ea"/><text x="240" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">feature 2</text>
-          <circle cx="320" r="4" fill="#ff6a8a"/><text x="330" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">hotfix</text>
-          <circle cx="395" r="6" fill="none" stroke="#6b6b85" stroke-width="1.5"/>
-          <text x="395" text-anchor="middle" font-size="6" fill="#6b6b85" font-weight="700">M</text>
-          <text x="407" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">merge</text>
-          <circle cx="470" r="4" fill="#6b6b85"/><text x="480" font-family="DM Sans,sans-serif" font-size="10" fill="#e8e8f0">commit</text>
-        </g>
+  <!-- BRANCH AND MERGE DIAGRAM -->
+  <div class="diagram">
+    <h3>Vizualizare Branch și Merge</h3>
+    <p style="color:var(--text);font-size:0.88rem;margin-bottom:1.2rem;line-height:1.6;">
+      Acest diagram arată cum funcționează branch-urile și merge-ul. Branch-ul <code>feature</code> se ramifică de la <code>main</code>, primește commit-uri noi, apoi este integrat înapoi în <code>main</code>.
+    </p>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2rem;overflow-x:auto;">
+      <svg width="100%" height="280" viewBox="0 0 800 280" style="max-width:800px;margin:0 auto;display:block;">
+        <!-- Main branch line -->
+        <line x1="50" y1="140" x2="750" y2="140" stroke="#7c6aff" stroke-width="3" />
+        
+        <!-- Main branch commits -->
+        <circle cx="100" cy="140" r="12" fill="#7c6aff" stroke="#7c6aff" stroke-width="2"/>
+        <text x="100" y="170" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C1</text>
+        <text x="100" y="185" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Initial</text>
+        
+        <circle cx="250" cy="140" r="12" fill="#7c6aff" stroke="#7c6aff" stroke-width="2"/>
+        <text x="250" y="170" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C2</text>
+        <text x="250" y="185" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Add navbar</text>
+        
+        <circle cx="550" cy="140" r="12" fill="#ff6a8a" stroke="#ff6a8a" stroke-width="2"/>
+        <text x="550" y="170" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C6</text>
+        <text x="550" y="185" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Merge commit</text>
+        
+        <circle cx="700" cy="140" r="12" fill="#7c6aff" stroke="#7c6aff" stroke-width="2"/>
+        <text x="700" y="170" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C7</text>
+        <text x="700" y="185" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Continue work</text>
+        
+        <!-- Feature branch -->
+        <path d="M 250 140 Q 300 100, 350 60" stroke="#6affd4" stroke-width="3" fill="none"/>
+        <line x1="350" y1="60" x2="500" y2="60" stroke="#6affd4" stroke-width="3"/>
+        <path d="M 500 60 Q 525 100, 550 140" stroke="#6affd4" stroke-width="3" fill="none"/>
+        
+        <!-- Feature branch commits -->
+        <circle cx="350" cy="60" r="12" fill="#6affd4" stroke="#6affd4" stroke-width="2"/>
+        <text x="350" y="45" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C3</text>
+        <text x="350" y="30" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Start feature</text>
+        
+        <circle cx="425" cy="60" r="12" fill="#6affd4" stroke="#6affd4" stroke-width="2"/>
+        <text x="425" y="45" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C4</text>
+        <text x="425" y="30" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Work on feature</text>
+        
+        <circle cx="500" cy="60" r="12" fill="#6affd4" stroke="#6affd4" stroke-width="2"/>
+        <text x="500" y="45" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#666">C5</text>
+        <text x="500" y="30" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#999">Finish feature</text>
+        
+        <!-- Branch labels -->
+        <rect x="680" y="115" width="60" height="20" rx="4" fill="rgba(124,106,255,0.15)" stroke="#7c6aff"/>
+        <text x="710" y="129" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#7c6aff" font-weight="600">main</text>
+        
+        <rect x="480" y="35" width="80" height="20" rx="4" fill="rgba(106,255,212,0.15)" stroke="#6affd4"/>
+        <text x="520" y="49" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#6affd4" font-weight="600">feature/login</text>
+        
+        <!-- Annotations -->
+        <text x="300" y="240" font-family="DM Sans" font-size="12" fill="#666">1. Creezi branch de la main</text>
+        <text x="400" y="260" font-family="DM Sans" font-size="12" fill="#666">2. Lucrezi pe branch-ul tău</text>
+        <text x="550" y="240" font-family="DM Sans" font-size="12" fill="#666">3. Merge înapoi în main</text>
       </svg>
     </div>
   </div>
 
-  <!-- ═══════ PAȘII DIN DIAGRAMĂ ═══════ -->
+  <!-- MERGE CONFLICT RESOLUTION DIAGRAM -->
   <div class="diagram">
-    <h3>📍 Pașii din diagramă — ordinea operațiilor</h3>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;">
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(255,208,106,0.15);border:1.5px solid #ffd06a;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#ffd06a;">1</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;">Se creează <span style="color:#ffd06a;font-family:'DM Mono',monospace;font-size:0.75rem;">develop</span> din main</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(124,106,255,0.15);border:1.5px solid #7c6aff;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#7c6aff;">2</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;">Se creează <span style="color:#7c6aff;font-family:'DM Mono',monospace;font-size:0.75rem;">feature/*</span> branches</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(199,146,234,0.06);border:1px solid rgba(199,146,234,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(199,146,234,0.15);border:1.5px solid #c792ea;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#c792ea;">3</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;">Se lucrează, se fac commit-uri</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(255,208,106,0.15);border:1.5px solid #ffd06a;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#ffd06a;">4</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;">Merge feature → <span style="color:#ffd06a;font-family:'DM Mono',monospace;font-size:0.75rem;">develop</span></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(106,255,212,0.15);border:1.5px solid #6affd4;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#6affd4;">5</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;">Merge develop → <span style="color:#6affd4;font-family:'DM Mono',monospace;font-size:0.75rem;">main</span> + tag</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.15);border-radius:10px;">
-        <div style="flex-shrink:0;width:28px;height:28px;border-radius:50%;background:rgba(255,106,138,0.15);border:1.5px solid #ff6a8a;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:#ff6a8a;">6</div>
-        <div style="font-size:0.8rem;color:#e8e8f0;line-height:1.4;"><span style="color:#ff6a8a;font-family:'DM Mono',monospace;font-size:0.75rem;">hotfix</span> dacă e urgență</div>
-      </div>
-    </div>
-  </div>
-  <div class="concept-grid">
-    <div class="concept-card">
-      <div class="concept-icon">🌿</div>
-      <div class="concept-title" style="color:var(--main-color);">main / master</div>
-      <div class="concept-desc">Trunchiul copacului. Codul de aici e mereu stabil și gata de producție. Nimeni nu scrie direct pe main — totul vine prin merge din alte branch-uri, după code review.</div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">🔧</div>
-      <div class="concept-title" style="color:var(--develop-color);">develop</div>
-      <div class="concept-desc">Branch-ul de integrare. Aici se adună toate feature-urile terminate. Când develop e stabil și testat, se face merge în main și se face deploy.</div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">✨</div>
-      <div class="concept-title" style="color:var(--feature-color);">feature/*</div>
-      <div class="concept-desc">Ramurile noi. Fiecare feature nouă are branch-ul ei: <code style="color:var(--feature-color)">feature/login</code>, <code style="color:#c792ea">feature/dark-mode</code>. Când e gata, se face merge înapoi în develop.</div>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">🚨</div>
-      <div class="concept-title" style="color:var(--hotfix-color);">hotfix/*</div>
-      <div class="concept-desc">Urgențe. Când e un bug critic în producție, se creează un hotfix direct din main, se repară, și se face merge înapoi în main + develop. Rapid și chirurgical.</div>
-    </div>
-  </div>
-
-  <!-- ═══════ MAIN → PRODUCTION ═══════ -->
-  <div class="diagram">
-    <h3>🚀 Cum ajunge codul din main pe site-ul de producție</h3>
-    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">
-      Când faci merge în <span style="color:var(--main-color);font-family:'DM Mono',monospace;">main</span>, se declanșează automat un pipeline CI/CD care testează, construiește și publică codul pe serverele live.
+    <h3>Procesul de rezolvare a conflictelor</h3>
+    <p style="color:var(--text);font-size:0.88rem;margin-bottom:1.2rem;line-height:1.6;">
+      Când Git întâlnește un conflict, îți cere să alegi manual ce cod să păstrezi. Iată pașii pentru rezolvare:
     </p>
-    <div class="prod-flow">
-      <div class="prod-node" style="border-color:rgba(124,106,255,0.3);">
-        <div class="icon">👨‍💻</div>
-        <div class="label" style="color:var(--feature-color);">Developer</div>
-        <div class="sublabel">Scrie cod pe feature branch</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">⚠️</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);margin-bottom:0.5rem;">PAS 1</div>
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Git detectează conflict</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Merge-ul se oprește și marchează fișierele conflictuale</div>
       </div>
-      <div class="prod-arrow">
-        <div class="arrow-label" style="background:rgba(124,106,255,0.15);color:var(--feature-color);">Pull Request</div>
-        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#7c6aff" stroke-width="2" fill="none"/></svg>
+      
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">🔍</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);margin-bottom:0.5rem;">PAS 2</div>
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Deschizi fișierul</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Vezi markerii &lt;&lt;&lt;, ===, &gt;&gt;&gt; care arată conflictul</div>
       </div>
-      <div class="prod-node" style="border-color:rgba(255,208,106,0.3);">
-        <div class="icon">👀</div>
-        <div class="label" style="color:var(--develop-color);">Code Review</div>
-        <div class="sublabel">Echipa verifică codul</div>
+      
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">✏️</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);margin-bottom:0.5rem;">PAS 3</div>
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Rezolvi manual</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Ștergi markerii și alegi ce cod să păstrezi</div>
       </div>
-      <div class="prod-arrow">
-        <div class="arrow-label" style="background:rgba(255,208,106,0.15);color:var(--develop-color);">Approve + Merge</div>
-        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#ffd06a" stroke-width="2" fill="none"/></svg>
-      </div>
-      <div class="prod-node" style="border-color:rgba(106,255,212,0.3);">
-        <div class="icon">🌿</div>
-        <div class="label" style="color:var(--main-color);">main</div>
-        <div class="sublabel">Cod stabil, testat</div>
-      </div>
-      <div class="prod-arrow">
-        <div class="arrow-label" style="background:rgba(106,255,212,0.15);color:var(--main-color);">CI/CD Auto</div>
-        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#6affd4" stroke-width="2" fill="none"/></svg>
-      </div>
-      <div class="prod-node" style="border-color:rgba(255,106,138,0.3);background:rgba(255,106,138,0.06);">
-        <div class="icon">🌍</div>
-        <div class="label" style="color:var(--hotfix-color);">PRODUCȚIE</div>
-        <div class="sublabel">Site-ul live!</div>
+      
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">✅</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);margin-bottom:0.5rem;">PAS 4</div>
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Marchezi ca rezolvat</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">git add + git commit finalizează merge-ul</div>
       </div>
     </div>
   </div>
 
-  <!-- ═══════ CI/CD PIPELINE DETAIL ═══════ -->
-  <div class="diagram">
-    <h3>⚙️ Ce se întâmplă în pipeline-ul CI/CD</h3>
-    <div style="display:flex;flex-direction:column;gap:0.6rem;">
-      <div style="display:flex;gap:0.8rem;align-items:center;padding:0.8rem 1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem;color:white;">1</div>
-        <div style="flex:1;font-size:0.85rem;color:var(--text);">🔍 <strong style="color:var(--accent)">Teste automate</strong> — rulează toate testele (unit, integration)</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;">npm test</div>
-      </div>
-      <div style="display:flex;gap:0.8rem;align-items:center;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--accent4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem;color:var(--bg);">2</div>
-        <div style="flex:1;font-size:0.85rem;color:var(--text);">📦 <strong style="color:var(--accent4)">Build</strong> — compilează codul, optimizează, minifică</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;">npm run build</div>
-      </div>
-      <div style="display:flex;gap:0.8rem;align-items:center;padding:0.8rem 1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--accent3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem;color:var(--bg);">3</div>
-        <div style="flex:1;font-size:0.85rem;color:var(--text);">🐳 <strong style="color:var(--accent3)">Docker image</strong> — împachetează aplicația într-un container</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;">docker build</div>
-      </div>
-      <div style="display:flex;gap:0.8rem;align-items:center;padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem;color:white;">4</div>
-        <div style="flex:1;font-size:0.85rem;color:var(--text);">🚀 <strong style="color:var(--accent2)">Deploy</strong> — publică pe servere, utilizatorii văd noua versiune</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;">kubectl apply</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════ BITBUCKET/GITHUB STYLE PR ═══════ -->
-  <div class="diagram">
-    <h3>📋 Cum arată un Pull Request (Bitbucket / GitHub)</h3>
-    <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
-      <!-- PR Header -->
-      <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;">
-        <div style="background:rgba(106,255,212,0.15);color:var(--main-color);font-family:'DM Mono',monospace;font-size:0.72rem;padding:3px 10px;border-radius:20px;">✅ OPEN</div>
-        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--text);">feat: Add dark mode toggle</div>
-        <div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);">#42</div>
-      </div>
-      <!-- PR Details -->
-      <div style="padding:1rem 1.5rem;display:flex;gap:2rem;flex-wrap:wrap;">
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;">Branch</div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.82rem;">
-            <span style="color:#c792ea;">feature/dark-mode</span>
-            <span style="color:var(--muted);margin:0 0.3rem;">→</span>
-            <span style="color:var(--main-color);">main</span>
-          </div>
-        </div>
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;">Commits</div>
-          <div style="font-size:0.85rem;color:var(--text);">3 commits</div>
-        </div>
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;">Fișiere modificate</div>
-          <div style="font-size:0.85rem;"><span style="color:var(--accent3);">+142</span> <span style="color:var(--accent2);">-23</span></div>
-        </div>
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;">Reviewers</div>
-          <div style="font-size:0.85rem;color:var(--text);">👤 Maria, 👤 Alex</div>
-        </div>
-      </div>
-      <!-- PR Checks -->
-      <div style="padding:0.8rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:1rem;flex-wrap:wrap;">
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);">✅ Tests passed</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);">✅ Build OK</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);">✅ No conflicts</div>
-        <div style="margin-left:auto;background:var(--accent3);color:var(--bg);font-family:'DM Mono',monospace;font-size:0.75rem;font-weight:600;padding:0.4rem 1rem;border-radius:8px;cursor:pointer;">Merge Pull Request</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════ COMENZI GIT ESENȚIALE ═══════ -->
-  <div class="diagram">
-    <h3>💻 Comenzile Git pentru fiecare pas</h3>
-    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">
-      Pașii numerotați din diagramă, traduși în comenzi reale pe care le rulezi în terminal.
+  <!-- INTERACTIVE EXAMPLES -->
+  <div id="exemple-interactive" style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Exemple interactive</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Să vedem cum funcționează Git în practică prin câteva simulări interactive:
     </p>
-    <div style="display:flex;flex-direction:column;gap:0.5rem;">
 
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--develop-color);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:var(--bg);">1</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Creezi branch-ul develop din main</div>
-          <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--develop-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout -b develop</code>
+    <!-- Interactive Example 1: Git Workflow Simulator -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <h3 style="font-size:1.1rem;margin-bottom:0.8rem;color:var(--text);">📸 Simulator de workflow Git</h3>
+      <p style="color:var(--text);font-size:0.88rem;line-height:1.6;margin-bottom:1.2rem;">
+        Acest simulator arată cum se mișcă fișierele prin cele trei zone Git. Apasă butoanele pentru a vedea cum funcționează fiecare comandă.
+      </p>
+      
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+        <div id="working-dir" style="background:rgba(255,106,138,0.1);border:2px solid rgba(255,106,138,0.3);border-radius:8px;padding:1rem;min-height:120px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);margin-bottom:0.8rem;font-weight:600;">WORKING DIRECTORY</div>
+          <div id="working-files" style="font-size:0.82rem;color:var(--text);"></div>
+        </div>
+        
+        <div id="staging-area" style="background:rgba(255,208,106,0.1);border:2px solid rgba(255,208,106,0.3);border-radius:8px;padding:1rem;min-height:120px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);margin-bottom:0.8rem;font-weight:600;">STAGING AREA</div>
+          <div id="staged-files" style="font-size:0.82rem;color:var(--text);"></div>
+        </div>
+        
+        <div id="repository" style="background:rgba(106,255,212,0.1);border:2px solid rgba(106,255,212,0.3);border-radius:8px;padding:1rem;min-height:120px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">REPOSITORY</div>
+          <div id="committed-files" style="font-size:0.82rem;color:var(--text);"></div>
         </div>
       </div>
-
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--feature-color);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:white;">2</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Creezi un feature branch din develop</div>
-          <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--feature-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout -b feature/login</code>
-        </div>
+      
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+        <button onclick="gitEdit()" style="background:var(--accent2);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">
+          ✏️ Editează fișier
+        </button>
+        <button onclick="gitAdd()" style="background:var(--accent4);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">
+          📦 git add
+        </button>
+        <button onclick="gitCommit()" style="background:var(--accent3);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">
+          📸 git commit
+        </button>
+        <button onclick="gitReset()" style="background:var(--muted);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">
+          🔄 Reset
+        </button>
       </div>
+      
+      <div id="git-output" style="margin-top:1.2rem;padding:1rem;background:var(--code-bg);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);min-height:60px;line-height:1.6;"></div>
+    </div>
 
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(199,146,234,0.06);border:1px solid rgba(199,146,234,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#c792ea;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:var(--bg);">3</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Lucrezi și faci commit-uri pe feature branch</div>
-          <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:#c792ea;background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git add .</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:#c792ea;background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git commit -m "Add login form"</code>
+    <!-- Interactive Example 2: Branch Visualizer -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <h3 style="font-size:1.1rem;margin-bottom:0.8rem;color:var(--text);">🌿 Vizualizator de branch-uri</h3>
+      <p style="color:var(--text);font-size:0.88rem;line-height:1.6;margin-bottom:1.2rem;">
+        Creează branch-uri și vezi cum se ramifică istoricul. Fiecare branch are propria sa linie de commit-uri.
+      </p>
+      
+      <div id="branch-viz" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1.2rem;min-height:200px;overflow-x:auto;">
+        <div id="branch-display"></div>
+      </div>
+      
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <button onclick="branchCommit()" style="background:var(--accent);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;">
+          📸 Commit pe branch curent
+        </button>
+        <button onclick="branchCreate()" style="background:var(--accent3);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;">
+          🌿 Creează branch nou
+        </button>
+        <button onclick="branchSwitch()" style="background:var(--accent4);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;">
+          🔀 Schimbă branch
+        </button>
+        <button onclick="branchReset()" style="background:var(--muted);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;">
+          🔄 Reset
+        </button>
+      </div>
+      
+      <div id="branch-output" style="padding:1rem;background:var(--code-bg);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.6;"></div>
+    </div>
+
+    <!-- Interactive Example 3: Merge Conflict Demo -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <h3 style="font-size:1.1rem;margin-bottom:0.8rem;color:var(--text);">⚠️ Demonstrație conflict de merge</h3>
+      <p style="color:var(--text);font-size:0.88rem;line-height:1.6;margin-bottom:1.2rem;">
+        Vezi cum arată un conflict de merge și cum îl rezolvi. Două branch-uri modifică același fișier în moduri diferite.
+      </p>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem;">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);margin-bottom:0.5rem;font-weight:600;">BRANCH: main</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;">
+            <pre style="margin:0;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.6;" id="main-code">const appName = "My App";\nconst version = "1.0";</pre>
+          </div>
+        </div>
+        
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);margin-bottom:0.5rem;font-weight:600;">BRANCH: feature/rename</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;">
+            <pre style="margin:0;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.6;" id="feature-code">const appName = "Aplicația Mea";\nconst version = "1.0";</pre>
           </div>
         </div>
       </div>
-
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--develop-color);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:var(--bg);">4</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Merge feature branch înapoi în develop</div>
-          <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--develop-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout develop</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--develop-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git merge feature/login</code>
-          </div>
-        </div>
+      
+      <button onclick="showConflict()" style="background:var(--accent2);color:#fff;border:none;padding:0.7rem 1.2rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer;margin-bottom:1rem;">
+        🔀 Încearcă merge (va crea conflict)
+      </button>
+      
+      <div id="conflict-display" style="background:var(--code-bg);border:2px solid var(--accent2);border-radius:8px;padding:1rem;margin-bottom:1rem;display:none;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);margin-bottom:0.8rem;font-weight:600;">⚠️ CONFLICT în config.js:</div>
+        <pre style="margin:0;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.6;" id="conflict-code"></pre>
       </div>
-
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--main-color);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:var(--bg);">5</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Merge develop în main și creezi un tag de versiune</div>
-          <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--main-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout main</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--main-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git merge develop</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--main-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git tag v1.0.0</code>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--hotfix-color);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;color:white;">6</div>
-        <div style="flex:1;">
-          <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.4rem;">Hotfix: repari urgent un bug din producție</div>
-          <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout -b hotfix/bug main</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git commit -m "Fix critical bug"</code>
-            <code style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);background:var(--code-bg);padding:0.3rem 0.6rem;border-radius:6px;display:inline-block;">git checkout main && git merge hotfix/bug</code>
-          </div>
-        </div>
-      </div>
-
+      
+      <div id="conflict-output" style="padding:1rem;background:rgba(255,106,138,0.1);border:1px solid rgba(255,106,138,0.3);border-radius:8px;font-size:0.85rem;color:var(--text);line-height:1.6;display:none;"></div>
     </div>
   </div>
 
-  <!-- ═══════ GREȘELI FRECVENTE ═══════ -->
-  <div class="diagram">
-    <h3>⚠️ Greșeli frecvente — ce să NU faci</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
-
-      <div style="padding:1rem 1.2rem;background:rgba(255,106,138,0.05);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="font-size:1.2rem;margin-bottom:0.4rem;">🚫</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);margin-bottom:0.4rem;">Commit direct pe main</div>
-        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Main e sacru. Codul ajunge acolo doar prin merge, după ce a fost testat și revizuit de echipă.</div>
-      </div>
-
-      <div style="padding:1rem 1.2rem;background:rgba(255,106,138,0.05);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="font-size:1.2rem;margin-bottom:0.4rem;">🚫</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);margin-bottom:0.4rem;">Merge fără code review</div>
-        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Întotdeauna faci Pull Request și aștepți cel puțin un approve înainte de merge. Patru ochi văd mai bine decât doi.</div>
-      </div>
-
-      <div style="padding:1rem 1.2rem;background:rgba(255,106,138,0.05);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="font-size:1.2rem;margin-bottom:0.4rem;">🚫</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);margin-bottom:0.4rem;">Branch-uri cu nume vagi</div>
-        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Folosește convenții clare: <code style="color:var(--feature-color);font-size:0.78rem;">feature/</code>, <code style="color:var(--hotfix-color);font-size:0.78rem;">hotfix/</code>, <code style="color:var(--develop-color);font-size:0.78rem;">bugfix/</code>. Nu "test123" sau "my-branch".</div>
-      </div>
-
-      <div style="padding:1rem 1.2rem;background:rgba(255,106,138,0.05);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
-        <div style="font-size:1.2rem;margin-bottom:0.4rem;">🚫</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--hotfix-color);margin-bottom:0.4rem;">Branch-uri vechi, neșterse</div>
-        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">După merge, șterge branch-ul. Altfel ajungi cu zeci de branch-uri moarte care creează confuzie: <code style="color:var(--muted);font-size:0.78rem;">git branch -d feature/login</code></div>
-      </div>
-
-    </div>
+  <!-- KEY TAKEAWAYS -->
+  <div style="background:linear-gradient(135deg, rgba(124,106,255,0.08) 0%, rgba(106,255,212,0.08) 100%);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:3rem;">
+    <h3 style="font-size:1.3rem;margin-bottom:1.2rem;color:var(--text);">🎯 Puncte cheie de reținut</h3>
+    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.8rem;">
+      <li style="padding-left:1.5rem;position:relative;color:var(--text);font-size:0.9rem;line-height:1.7;">
+        <span style="position:absolute;left:0;color:var(--accent);">✓</span>
+        Git păstrează un istoric complet al fiecărei modificări — poți reveni la orice versiune anterioară
+      </li>
+      <li style="padding-left:1.5rem;position:relative;color:var(--text);font-size:0.9rem;line-height:1.7;">
+        <span style="position:absolute;left:0;color:var(--accent);">✓</span>
+        Workflow-ul de bază: modifici fișiere → <code>git add</code> → <code>git commit</code> → <code>git push</code>
+      </li>
+      <li style="padding-left:1.5rem;position:relative;color:var(--text);font-size:0.9rem;line-height:1.7;">
+        <span style="position:absolute;left:0;color:var(--accent);">✓</span>
+        Branch-urile îți permit să experimentezi fără să afectezi codul stabil din <code>main</code>
+      </li>
+      <li style="padding-left:1.5rem;position:relative;color:var(--text);font-size:0.9rem;line-height:1.7;">
+        <span style="position:absolute;left:0;color:var(--accent);">✓</span>
+        Conflictele de merge apar când două branch-uri modifică aceleași linii — le rezolvi manual
+      </li>
+      <li style="padding-left:1.5rem;position:relative;color:var(--text);font-size:0.9rem;line-height:1.7;">
+        <span style="position:absolute;left:0;color:var(--accent);">✓</span>
+        Commit des cu mesaje clare, folosește branch-uri pentru features, și push regulat la remote
+      </li>
+    </ul>
   </div>
 
-</div>
+  <!-- NEXT STEPS — TRANSITION TO COMMUNICATION -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? Imaginea completă a comunicării web</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Acum știi cum să gestionezi versiuni ale codului cu Git — cum să salvezi modificări, să creezi branch-uri pentru experimente, să rezolvi conflicte, și să colaborezi cu alți dezvoltatori. Ai învățat toate piesele fundamentale: cum funcționează Internet-ul, cum comunică browser-ul cu servere prin HTTP, cum gestionezi operațiuni asincrone cu Promises și Async/Await, cum faci cereri cu Fetch API, cum construiești interfețe cu Frontend development, și cum gestionezi codul cu Git.
+    </p>
 
-<footer style="text-align:center;padding:2.5rem 2rem;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted);">
-  <div style="margin-bottom:0.8rem;">
-    <span style="color:var(--accent);font-weight:600;">learn.dev</span> — ghid vizual pentru developeri
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Dar cum se leagă toate aceste concepte într-o aplicație reală? Cum comunică efectiv frontend-ul cu backend-ul? Ce pattern-uri de comunicare există (REST, WebSockets, Server-Sent Events)? Cum funcționează un sistem complet de la click-ul utilizatorului până la răspunsul serverului? Lecția finală — <strong style="color:var(--accent3);">Comunicare Frontend ↔ Backend</strong> — sintetizează tot ce ai învățat și îți arată imaginea completă.
+    </p>
+
+    <a href="communication.html" style="display:block;text-decoration:none;">
+      <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">💬</div>
+        <div style="flex:1;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+          <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Comunicare Frontend ↔ Backend</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Vezi cum toate conceptele se unesc — de la Internet și HTTP la aplicații web complete cu comunicare în timp real.</div>
+        </div>
+        <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+      </div>
+    </a>
   </div>
-  <div style="display:flex;justify-content:center;gap:1.5rem;margin-bottom:0.6rem;">
-    <a href="../index.html" style="color:var(--muted);text-decoration:none;">Acasă</a>
-    <a href="frontend.html" style="color:var(--muted);text-decoration:none;">Frontend</a>
-    <a href="git.html" style="color:var(--muted);text-decoration:none;">Git</a>
-    <a href="communication.html" style="color:var(--muted);text-decoration:none;">Comunicare</a>
-  </div>
-  <div style="color:#2a2a3a;">Făcut cu 💜 pentru a învăța mai ușor</div>
-</footer>
+</section>
 
-<a href="#" id="scrollTop" aria-label="Scroll to top" style="position:fixed;bottom:2rem;right:2rem;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--accent);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;visibility:hidden;transition:all 0.3s;z-index:999;text-decoration:none;">↑</a>
-
-<script src="../js/navbar.js"></script>
+<!-- Sidebar active state based on scroll position -->
 <script>
-  const scrollBtn = document.getElementById('scrollTop');
-  window.addEventListener('scroll', () => {
-    scrollBtn.style.opacity = window.scrollY > 400 ? '1' : '0';
-    scrollBtn.style.visibility = window.scrollY > 400 ? 'visible' : 'hidden';
-  }, { passive: true });
-  scrollBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = Array.from(document.querySelectorAll('[id]')).filter(el => {
+  const id = el.getAttribute('id');
+  return ['de-ce-exista', 'ce-este-git', 'concepte-fundamentale', 'workflow-git', 'comenzi-esentiale', 'branching-merging', 'conflicte-merge', 'cand-folosesti', 'exemple-interactive'].includes(id);
+});
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
   });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+});
 </script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+
+  // ===== INTERACTIVE EXAMPLES =====
+
+  // Git Workflow Simulator
+  let workingFiles = [];
+  let stagedFiles = [];
+  let committedFiles = [];
+  let commitCount = 0;
+
+  function updateGitDisplay() {
+    document.getElementById('working-files').innerHTML = workingFiles.length > 0 
+      ? workingFiles.map(f => `<div style="margin-bottom:0.3rem;">📄 ${f}</div>`).join('') 
+      : '<div style="color:var(--muted);font-size:0.8rem;">Niciun fișier modificat</div>';
+    
+    document.getElementById('staged-files').innerHTML = stagedFiles.length > 0 
+      ? stagedFiles.map(f => `<div style="margin-bottom:0.3rem;">📄 ${f}</div>`).join('') 
+      : '<div style="color:var(--muted);font-size:0.8rem;">Niciun fișier staged</div>';
+    
+    document.getElementById('committed-files').innerHTML = committedFiles.length > 0 
+      ? committedFiles.map(c => `<div style="margin-bottom:0.3rem;">${c}</div>`).join('') 
+      : '<div style="color:var(--muted);font-size:0.8rem;">Niciun commit</div>';
+  }
+
+  function gitEdit() {
+    const fileName = `index.html`;
+    if (!workingFiles.includes(fileName)) {
+      workingFiles.push(fileName);
+    }
+    document.getElementById('git-output').innerHTML = `<span style="color:var(--accent2);">✏️ Ai modificat ${fileName}</span>\n<span style="color:var(--muted);">Rulează 'git add' pentru a pregăti fișierul pentru commit.</span>`;
+    updateGitDisplay();
+  }
+
+  function gitAdd() {
+    if (workingFiles.length === 0) {
+      document.getElementById('git-output').innerHTML = `<span style="color:var(--accent4);">⚠️ Nu există fișiere modificate de adăugat.</span>`;
+      return;
+    }
+    stagedFiles = [...workingFiles];
+    workingFiles = [];
+    document.getElementById('git-output').innerHTML = `<span style="color:var(--accent4);">📦 Fișierele au fost adăugate în staging area.</span>\n<span style="color:var(--muted);">Rulează 'git commit' pentru a salva modificările.</span>`;
+    updateGitDisplay();
+  }
+
+  function gitCommit() {
+    if (stagedFiles.length === 0) {
+      document.getElementById('git-output').innerHTML = `<span style="color:var(--accent3);">⚠️ Nu există fișiere în staging area.</span>`;
+      return;
+    }
+    commitCount++;
+    committedFiles.push(`📸 Commit #${commitCount}: ${stagedFiles.join(', ')}`);
+    stagedFiles = [];
+    document.getElementById('git-output').innerHTML = `<span style="color:var(--accent3);">✅ Commit creat cu succes!</span>\n<span style="color:var(--muted);">Modificările sunt acum în istoricul Git.</span>`;
+    updateGitDisplay();
+  }
+
+  function gitReset() {
+    workingFiles = [];
+    stagedFiles = [];
+    committedFiles = [];
+    commitCount = 0;
+    document.getElementById('git-output').innerHTML = `<span style="color:var(--muted);">🔄 Simulator resetat. Începe din nou!</span>`;
+    updateGitDisplay();
+  }
+
+  // Branch Visualizer
+  let branches = { main: [] };
+  let currentBranch = 'main';
+  let branchCommitCount = 0;
+  let branchCounter = 1;
+
+  function updateBranchDisplay() {
+    let html = '<div style="font-family:\'DM Mono\',monospace;font-size:0.85rem;line-height:2;">';
+    
+    for (let branch in branches) {
+      const isCurrent = branch === currentBranch;
+      const color = branch === 'main' ? 'var(--accent)' : 'var(--accent3)';
+      html += `<div style="margin-bottom:1rem;">`;
+      html += `<div style="color:${color};font-weight:600;margin-bottom:0.5rem;">${isCurrent ? '→ ' : '  '}${branch} ${isCurrent ? '(current)' : ''}</div>`;
+      html += `<div style="padding-left:1.5rem;color:var(--text);">`;
+      if (branches[branch].length > 0) {
+        html += branches[branch].map(c => `<div>📸 ${c}</div>`).join('');
+      } else {
+        html += `<div style="color:var(--muted);font-size:0.8rem;">Niciun commit</div>`;
+      }
+      html += `</div></div>`;
+    }
+    
+    html += '</div>';
+    document.getElementById('branch-display').innerHTML = html;
+  }
+
+  function branchCommit() {
+    branchCommitCount++;
+    const commitMsg = `Commit #${branchCommitCount} pe ${currentBranch}`;
+    branches[currentBranch].push(commitMsg);
+    document.getElementById('branch-output').innerHTML = `<span style="color:var(--accent);">✅ Commit creat pe branch-ul '${currentBranch}'</span>`;
+    updateBranchDisplay();
+  }
+
+  function branchCreate() {
+    const newBranchName = `feature-${branchCounter}`;
+    branchCounter++;
+    branches[newBranchName] = [...branches[currentBranch]];
+    currentBranch = newBranchName;
+    document.getElementById('branch-output').innerHTML = `<span style="color:var(--accent3);">🌿 Branch nou creat: '${newBranchName}'</span>\n<span style="color:var(--muted);">Ai fost mutat automat pe noul branch.</span>`;
+    updateBranchDisplay();
+  }
+
+  function branchSwitch() {
+    const branchNames = Object.keys(branches);
+    const currentIndex = branchNames.indexOf(currentBranch);
+    const nextIndex = (currentIndex + 1) % branchNames.length;
+    currentBranch = branchNames[nextIndex];
+    document.getElementById('branch-output').innerHTML = `<span style="color:var(--accent4);">🔀 Ai trecut pe branch-ul '${currentBranch}'</span>`;
+    updateBranchDisplay();
+  }
+
+  function branchReset() {
+    branches = { main: [] };
+    currentBranch = 'main';
+    branchCommitCount = 0;
+    branchCounter = 1;
+    document.getElementById('branch-output').innerHTML = `<span style="color:var(--muted);">🔄 Vizualizator resetat.</span>`;
+    updateBranchDisplay();
+  }
+
+  // Merge Conflict Demo
+  function showConflict() {
+    const conflictCode = `<<<<<<< HEAD (main)
+const appName = "My App";
+=======
+const appName = "Aplicația Mea";
+>>>>>>> feature/rename
+const version = "1.0";`;
+    
+    document.getElementById('conflict-code').textContent = conflictCode;
+    document.getElementById('conflict-display').style.display = 'block';
+    document.getElementById('conflict-output').style.display = 'block';
+    document.getElementById('conflict-output').innerHTML = `
+      <strong style="color:var(--accent2);">⚠️ CONFLICT detectat!</strong><br><br>
+      Git nu poate decide automat ce versiune să păstreze pentru <code>appName</code>.<br><br>
+      <strong>Pentru a rezolva:</strong><br>
+      1. Deschide fișierul și șterge markerii (&lt;&lt;&lt;, ===, &gt;&gt;&gt;)<br>
+      2. Alege ce cod să păstrezi (sau combină ambele versiuni)<br>
+      3. Rulează <code>git add config.js</code><br>
+      4. Rulează <code>git commit</code> pentru a finaliza merge-ul
+    `;
+  }
+
+  // Initialize displays
+  updateGitDisplay();
+  updateBranchDisplay();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Async/Await — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* Async/Await specific styles */
+  .async-comparison {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  
+  @media (max-width: 768px) {
+    .async-comparison {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .async-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem;
+  }
+  .async-box .box-title {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 0.8rem;
+  }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item active" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce async/await?</a></li>
+      <li><a href="#cum-functioneaza">Cum funcționează?</a></li>
+      <li><a href="#exemple-baza">Exemple de bază</a></li>
+      <li><a href="#gestionare-erori">Gestionarea erorilor</a></li>
+      <li><a href="#diagrame">Diagrame vizuale</a></li>
+      <li><a href="#scenarii-reale">Scenarii reale</a></li>
+      <li><a href="#best-practices">Best Practices</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="async">
+  <div class="section-header">
+    <div class="section-tag">Tema 05</div>
+    <h1>Async / Await în<br>JavaScript</h1>
+    <p class="section-intro">Async/await e sintaxa modernă pentru lucrul cu cod asincron în JavaScript. Transformă lanțuri complicate de .then() într-un cod care arată sincron și e mult mai ușor de citit și de întreținut.</p>
+  </div>
+
+<!-- ============================================ -->
+<!-- 1. QUICK START SUMMARY -->
+<!-- ============================================ -->
+  <div class="diagram" style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;margin-bottom:2rem;">
+    <h3 style="margin-top:0;color:var(--accent3);">⚡ Pe scurt</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:0;">Async/await e o sintaxă modernă care face codul asincron să arate ca și cum ar fi sincron. În loc să scrii lanțuri de <code>.then()</code>, scrii cod liniar cu <code>await</code> care așteaptă rezultatul. Sub capotă, tot Promises sunt — async/await e doar "zahăr sintactic" care face codul mai ușor de citit și de scris.</p>
+  </div>
+
+<!-- ============================================ -->
+<!-- 2. WHY DOES THIS EXIST? -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2 id="de-ce-exista">🤔 De ce a fost introdus async/await?</h2>
+    
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Promises au rezolvat problema "callback hell", dar lanțurile de <code>.then()</code> pot deveni greu de citit când ai multe operații asincrone. Trebuia să te gândești în termeni de "ce fac când se termină", nu "fă asta, apoi fă aia". Async/await a fost introdus în ES2017 ca să rezolve această problemă.</p>
+
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Problema principală cu Promises era că, deși mai bune decât callbacks, codul tot nu arăta natural. Trebuia să înțelegi conceptul de "chaining" și să te obișnuiești cu sintaxa <code>.then()</code>. Pentru operații simple, era OK. Dar când aveai 5-6 operații asincrone care depindeau una de alta, codul devenea complicat.</p>
+
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Async/await rezolvă asta făcând codul asincron să arate ca și cum ar fi sincron. Citești de sus în jos, pas cu pas, exact ca în codul normal. Nu mai ai nevoie de <code>.then()</code> chains — doar pui <code>await</code> în fața operațiilor care durează și JavaScript așteaptă automat rezultatul.</p>
+
+    <div class="compare">
+      <div class="compare-card old">
+        <div class="compare-card-header">Cu Promises — mai greu de urmărit</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="fn">fetch</span>(<span class="str">"/api/user"</span>)
+  .<span class="fn">then</span>(res => res.<span class="fn">json</span>())
+  .<span class="fn">then</span>(user => {
+    <span class="kw">return</span> <span class="fn">fetch</span>(<span class="str">`/api/posts/${user.id}`</span>);
+  })
+  .<span class="fn">then</span>(res => res.<span class="fn">json</span>())
+  .<span class="fn">then</span>(posts => {
+    console.<span class="fn">log</span>(posts);
+  })
+  .<span class="fn">catch</span>(err => console.<span class="fn">error</span>(err));
+        </div>
+      </div>
+      <div class="compare-card new">
+        <div class="compare-card-header">Cu async/await — citești ca o poveste</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">async function</span> <span class="fn">loadPosts</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user"</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">const</span> postsRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/posts/${user.id}`</span>);
+    <span class="kw">const</span> posts = <span class="kw">await</span> postsRes.<span class="fn">json</span>();
+    console.<span class="fn">log</span>(posts);
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(err);
+  }
+}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- 3. WHAT IS IT? (with analogy) -->
+<!-- ============================================ -->
+  <div class="analogy">
+    <strong>Gândește-te la o coadă la cafenea</strong>
+    <p>Când stai la coadă la cafenea, tu <strong>aștepți</strong> (await) să-ți vină rândul. În timp ce tu aștepți, restul cafenelei funcționează normal — alți oameni comandă, barista face cafele, muzica cântă. Tu ești blocat în așteptare, dar lumea merge înainte. Exact așa funcționează <code>await</code> — funcția ta așteaptă, dar restul aplicației continuă să ruleze.</p>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:0.8rem;"><strong>Limitarea analogiei:</strong> În realitate, JavaScript nu "blochează" nimic — doar pauzează execuția funcției tale până când Promise-ul se rezolvă, dar event loop-ul continuă să proceseze alte task-uri.</p>
+  </div>
+
+  <div class="diagram" style="background:rgba(255,208,106,0.06);border:2px solid rgba(255,208,106,0.25);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent4);">Ce este async/await?</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Async/await e o sintaxă construită peste Promises. Nu e un mecanism nou — e doar o modalitate mai clară de a scrie cod care folosește Promises. Când pui <code>async</code> în fața unei funcții, acea funcție returnează automat un Promise. Când pui <code>await</code> în fața unui Promise, JavaScript așteaptă ca Promise-ul să se rezolve și îți dă valoarea directă.</p>
+    
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:0;"><strong>Important:</strong> Sub capotă, async/await folosește exact același mecanism ca Promises. E doar "machiaj" peste Promises care face codul mai ușor de citit. Diferența e cum <em>scrii</em> codul, nu cum <em>funcționează</em>.</p>
+  </div>
+
+<!-- ============================================ -->
+<!-- 4. HOW DOES IT WORK? (Technical Depth) -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2 id="cum-functioneaza">⚙️ Cum funcționează async/await?</h2>
+    
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Să vedem pas cu pas ce se întâmplă când folosești async/await și cum se transformă codul tău în Promises sub capotă.</p>
+
+    <h3>Cuvântul cheie <code>async</code></h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Când pui <code>async</code> în fața unei funcții, JavaScript transformă automat funcția să returneze un Promise. Chiar dacă tu scrii <code>return "text"</code>, JavaScript învelește rezultatul într-un Promise.</p>
+
+    <div class="compare">
+      <div class="compare-card old">
+        <div class="compare-card-header">Ce scrii tu</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">async function</span> <span class="fn">getName</span>() {
+  <span class="kw">return</span> <span class="str">"Maria"</span>;
+}
+        </div>
+      </div>
+      <div class="compare-card new">
+        <div class="compare-card-header">Ce face JavaScript de fapt</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">function</span> <span class="fn">getName</span>() {
+  <span class="kw">return</span> Promise.<span class="fn">resolve</span>(<span class="str">"Maria"</span>);
+}
+        </div>
+      </div>
+    </div>
+
+    <div style="margin:1.5rem 0;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+      <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">💡 Asta înseamnă că poți folosi .then() pe funcții async</div>
+      <div class="code-block" style="margin:0.5rem 0 0 0;">
+<span class="fn">getName</span>().<span class="fn">then</span>(name => {
+  console.<span class="fn">log</span>(name); <span class="cmt">// "Maria"</span>
+});
+
+<span class="cmt">// Sau cu await (dacă ești într-o funcție async)</span>
+<span class="kw">const</span> name = <span class="kw">await</span> <span class="fn">getName</span>();
+console.<span class="fn">log</span>(name); <span class="cmt">// "Maria"</span>
+      </div>
+    </div>
+
+    <h3>Cuvântul cheie <code>await</code></h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Când pui <code>await</code> în fața unui Promise, JavaScript "despachetează" Promise-ul și îți dă valoarea din interior. E ca și cum ai deschide o cutie și ai lua ce e înăuntru. Funcția ta se pauzează pe linia aia până când Promise-ul se rezolvă, dar restul aplicației continuă să ruleze normal.</p>
+
+    <div class="code-block">
+<span class="cmt">// Fără await — primești Promise-ul (cutia închisă)</span>
+<span class="kw">const</span> promiseBox = <span class="fn">fetch</span>(<span class="str">"/api/data"</span>);
+console.<span class="fn">log</span>(promiseBox); <span class="cmt">// Promise {&lt;pending&gt;} — nu poți folosi direct</span>
+
+<span class="cmt">// Cu await — primești valoarea (ce e în cutie)</span>
+<span class="kw">const</span> actualData = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/data"</span>);
+console.<span class="fn">log</span>(actualData); <span class="cmt">// Response object — poți lucra cu el</span>
+    </div>
+
+    <div style="background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.3);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">⚠️ Regula de aur</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;"><code>await</code> funcționează DOAR în funcții <code>async</code>. Dacă încerci să-l folosești în afara unei funcții async, JavaScript aruncă eroare. E ca și cum ai încerca să deschizi o ușă fără cheie.</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>Ce înseamnă fiecare cuvânt?</h3>
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <div style="padding:1rem 1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.5rem;">
+          <code style="font-family:'DM Mono',monospace;font-size:1rem;color:var(--accent);font-weight:600;">async</code>
+          <span style="font-size:0.85rem;color:var(--text);">= "funcția asta va avea operații care durează"</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Pui <code>async</code> în fața funcției ca să-i spui JavaScript-ului: "atenție, înăuntru o să aștept niște lucruri". Fără <code>async</code>, nu poți folosi <code>await</code>. Funcția returnează automat un Promise.</div>
+      </div>
+      <div style="padding:1rem 1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.5rem;">
+          <code style="font-family:'DM Mono',monospace;font-size:1rem;color:var(--accent3);font-weight:600;">await</code>
+          <span style="font-size:0.85rem;color:var(--text);">= "stai aici până se termină, apoi continuă"</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Pui <code>await</code> în fața oricărui Promise. JavaScript-ul se oprește pe linia aia, așteaptă rezultatul, și apoi merge mai departe. Restul paginii NU se blochează — doar funcția ta așteaptă.</div>
+      </div>
+      <div style="padding:1rem 1.2rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.5rem;">
+          <code style="font-family:'DM Mono',monospace;font-size:1rem;color:var(--accent4);font-weight:600;">try/catch</code>
+          <span style="font-size:0.85rem;color:var(--text);">= "dacă ceva merge prost, prinde eroarea"</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Înlocuiește <code>.catch()</code> de la Promises. Pui codul în <code>try { }</code> și dacă ceva eșuează, sare automat în <code>catch { }</code>. E error handling natural, ca în codul sincron.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="diagram">
+    <h3>📝 Sintaxa funcțiilor async — toate variantele</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Poți declara funcții async în mai multe moduri. Toate fac același lucru — returnează un Promise automat.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.5rem;">FUNCȚIE CLASICĂ</div>
+        <div style="background:var(--code-bg);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;"><span class="kw">async function</span> <span class="fn">getData</span>() {
+  <span class="kw">return</span> <span class="str">"date"</span>;
+}</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">ARROW FUNCTION</div>
+        <div style="background:var(--code-bg);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;"><span class="kw">const</span> <span class="fn">getData</span> = <span class="kw">async</span> () => {
+  <span class="kw">return</span> <span class="str">"date"</span>;
+};</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.5rem;">METODĂ ÎN OBIECT</div>
+        <div style="background:var(--code-bg);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;"><span class="kw">const</span> api = {
+  <span class="kw">async</span> <span class="fn">getData</span>() {
+    <span class="kw">return</span> <span class="str">"date"</span>;
+  }
+};</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">METODĂ ÎN CLASĂ</div>
+        <div style="background:var(--code-bg);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;"><span class="kw">class</span> <span class="cls">API</span> {
+  <span class="kw">async</span> <span class="fn">getData</span>() {
+    <span class="kw">return</span> <span class="str">"date"</span>;
+  }
+}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram" style="background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.2);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;">⚡ Comportamentul funcțiilor async</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">O funcție <code>async</code> are câteva caracteristici speciale care o fac diferită de o funcție normală:</p>
+    
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.3rem;">1. Returnează întotdeauna un Promise</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Chiar dacă scrii <code>return "text"</code>, JavaScript învelește automat rezultatul într-un Promise. E ca și cum ai scrie <code>return Promise.resolve("text")</code>.</div>
+      </div>
+
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">2. Poți folosi await înăuntru</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Doar în funcțiile <code>async</code> poți folosi <code>await</code>. Dacă încerci să folosești <code>await</code> într-o funcție normală, primești eroare.</div>
+      </div>
+
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent4);font-weight:600;margin-bottom:0.3rem;">3. Execuția se "pauzează" la await</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Când ajunge la <code>await</code>, funcția așteaptă rezultatul, dar <strong>nu blochează</strong> restul aplicației. Alte funcții pot rula în paralel.</div>
+      </div>
+
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent2);font-weight:600;margin-bottom:0.3rem;">4. Erorile se prind cu try/catch</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Dacă un Promise eșuează (reject), eroarea se aruncă ca o excepție normală pe care o prinzi cu <code>catch</code>.</div>
+      </div>
+    </div>
+  </div>
+
+<!-- ============================================ -->
+<!-- 5. BASIC EXAMPLES (Progressive) -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2 id="exemple-baza">📚 Exemple de bază</h2>
+    
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Să vedem cum folosești async/await în practică, începând cu exemple simple și crescând în complexitate.</p>
+
+    <h3>Exemplu 1: Încarcă date de pe un server</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Cel mai comun caz de utilizare: faci un request HTTP și aștepți răspunsul.</p>
+
+    <div class="code-block">
+<span class="cmt">// Pas 1: pui "async" ca să poți folosi "await" înăuntru</span>
+<span class="kw">async function</span> <span class="fn">loadProfile</span>() {
+  <span class="kw">try</span> {
+    <span class="cmt">// Pas 2: await = "stai aici până vine răspunsul"</span>
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/profile"</span>);
+    <span class="kw">const</span> profile = <span class="kw">await</span> response.<span class="fn">json</span>();
+    
+    <span class="cmt">// Pas 3: acum ai datele, le folosești normal</span>
+    console.<span class="fn">log</span>(profile.name);
+    <span class="kw">return</span> profile;
+    
+  } <span class="kw">catch</span> (error) {
+    <span class="cmt">// Pas 4: dacă ceva nu merge, ajungi aici</span>
+    console.<span class="fn">error</span>(<span class="str">"Nu am putut încărca profilul"</span>, error);
+    <span class="kw">return</span> <span class="kw">null</span>;
+  }
+}
+
+<span class="fn">loadProfile</span>(); <span class="cmt">// Chemăm funcția</span>
+    </div>
+
+    <h3>Exemplu 2: Multiple operații în secvență</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Când ai nevoie de rezultatul primei operații pentru a face a doua.</p>
+
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">loadUserPosts</span>() {
+  <span class="kw">try</span> {
+    <span class="cmt">// Pas 1: Ia userul (ai nevoie de ID-ul lui)</span>
+    <span class="kw">const</span> userRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/me"</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> userRes.<span class="fn">json</span>();
+    
+    <span class="cmt">// Pas 2: Acum poți încărca postările lui (ai ID-ul)</span>
+    <span class="kw">const</span> postsRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${user.id}/posts`</span>);
+    <span class="kw">const</span> posts = <span class="kw">await</span> postsRes.<span class="fn">json</span>();
+    
+    <span class="kw">return</span> { user, posts };
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">error</span>(<span class="str">"Eroare:"</span>, error);
+    <span class="kw">return</span> <span class="kw">null</span>;
+  }
+}
+    </div>
+
+    <h3>Exemplu 3: Operații paralele cu Promise.all()</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Când ai operații independente care pot rula simultan pentru performanță mai bună.</p>
+
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">loadDashboard</span>() {
+  <span class="kw">try</span> {
+    <span class="cmt">// Pornește toate 3 cereri simultan — mult mai rapid!</span>
+    <span class="kw">const</span> [usersRes, postsRes, tagsRes] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+      <span class="fn">fetch</span>(<span class="str">"/api/users"</span>),
+      <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>),
+      <span class="fn">fetch</span>(<span class="str">"/api/tags"</span>)
+    ]);
+    
+    <span class="cmt">// Parsează toate răspunsurile</span>
+    <span class="kw">const</span> [users, posts, tags] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+      usersRes.<span class="fn">json</span>(),
+      postsRes.<span class="fn">json</span>(),
+      tagsRes.<span class="fn">json</span>()
+    ]);
+    
+    <span class="kw">return</span> { users, posts, tags };
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">error</span>(<span class="str">"Eroare:"</span>, error);
+    <span class="kw">return</span> <span class="kw">null</span>;
+  }
+}
+    </div>
+
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">💡 Avantaj de performanță</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Dacă fiecare request durează 1 secundă, execuția secvențială durează 3 secunde (1+1+1), dar cu <code>Promise.all()</code> durează doar 1 secundă (toate în paralel). E de 3x mai rapid!</div>
+    </div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- COMMON MISTAKES -->
+<!-- ============================================ -->
+  <div class="diagram" style="background:rgba(255,106,138,0.06);border:2px solid rgba(255,106,138,0.25);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent2);">⚠️ Greșeli comune și cum să le eviți</h3>
+    
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">1. Await în loop fără să-ți dai seama că e lent</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Problema: Pui await într-un for loop și faci operațiile pe rând în loc de paralel.</div>
+        <div class="compare" style="margin:0;">
+          <div class="compare-card old">
+            <div class="compare-card-header">❌ GREȘIT — foarte lent</div>
+            <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">const</span> ids = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+<span class="kw">const</span> users = [];
+<span class="kw">for</span> (<span class="kw">const</span> id <span class="kw">of</span> ids) {
+  <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(id);
+  users.<span class="fn">push</span>(user);
+}
+<span class="cmt">// Durează: 5 × 200ms = 1000ms</span>
+            </div>
+          </div>
+          <div class="compare-card new">
+            <div class="compare-card-header">✅ CORECT — rapid</div>
+            <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">const</span> ids = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+<span class="kw">const</span> users = <span class="kw">await</span> Promise.<span class="fn">all</span>(
+  ids.<span class="fn">map</span>(id => <span class="fn">fetchUser</span>(id))
+);
+<span class="cmt">// Durează: 200ms (toate în paralel)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">2. Uiți să pui async pe funcție</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Problema: Încerci să folosești await într-o funcție care nu e async.</div>
+        <div class="code-block" style="margin:0;">
+<span class="cmt">// ❌ GREȘIT — eroare!</span>
+<span class="kw">function</span> <span class="fn">loadData</span>() {
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/data"</span>); <span class="cmt">// SyntaxError!</span>
+}
+
+<span class="cmt">// ✅ CORECT — adaugă async</span>
+<span class="kw">async function</span> <span class="fn">loadData</span>() {
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/data"</span>); <span class="cmt">// Funcționează!</span>
+}
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">3. Nu verifici response.ok la fetch()</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Problema: fetch() NU aruncă eroare pentru 404 sau 500 — trebuie să verifici manual.</div>
+        <div class="code-block" style="margin:0;">
+<span class="cmt">// ❌ GREȘIT — nu prinde erorile HTTP</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user"</span>);
+<span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>(); <span class="cmt">// Poate eșua dacă res e 404!</span>
+
+<span class="cmt">// ✅ CORECT — verifică status-ul</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user"</span>);
+<span class="kw">if</span> (!res.<span class="prop">ok</span>) {
+  <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`HTTP error: ${res.status}`</span>);
+}
+<span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">4. Uiți să pui await</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Problema: Uiți await și primești un Promise în loc de valoarea așteptată.</div>
+        <div class="code-block" style="margin:0;">
+<span class="cmt">// ❌ GREȘIT — uiți await</span>
+<span class="kw">const</span> user = <span class="fn">fetchUser</span>(); <span class="cmt">// Promise {&lt;pending&gt;}</span>
+console.<span class="fn">log</span>(user.name); <span class="cmt">// undefined — user e Promise, nu obiect!</span>
+
+<span class="cmt">// ✅ CORECT — adaugă await</span>
+<span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(); <span class="cmt">// Obiect user</span>
+console.<span class="fn">log</span>(user.name); <span class="cmt">// Funcționează!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- ============================================ -->
+<!-- WHEN TO USE -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2>🎯 Când folosești async/await vs Promises?</h2>
+    
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Async/await și Promises fac același lucru sub capotă, dar sintaxa diferită face fiecare mai potrivit pentru anumite situații.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Folosește async/await când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+          <li>Ai multiple operații asincrone în secvență</li>
+          <li>Vrei cod care arată sincron și e ușor de citit</li>
+          <li>Ai nevoie de try/catch pentru error handling</li>
+          <li>Lucrezi cu logică complexă (if/else, loops)</li>
+          <li>Scrii cod nou — e standardul modern</li>
+        </ul>
+      </div>
+      
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">Folosește Promises (.then) când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+          <li>Ai o singură operație simplă</li>
+          <li>Vrei să returnezi direct un Promise</li>
+          <li>Lucrezi cu cod vechi care folosește Promises</li>
+          <li>Ai nevoie de Promise.race() sau Promise.any()</li>
+          <li>Vrei să eviți funcții async în unele cazuri</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">💡 Recomandare generală</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Pentru cod nou, folosește async/await — e mai ușor de citit și de întreținut. Poți combina cu Promises când ai nevoie (de exemplu, <code>await Promise.all()</code>). Nu trebuie să alegi unul sau altul — le poți folosi împreună!</div>
+    </div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- DETAILED ERROR HANDLING SECTION -->
+<!-- ============================================ -->
+  <div class="diagram" style="background:linear-gradient(135deg, rgba(255,106,138,0.08) 0%, rgba(255,208,106,0.08) 100%);border:2px solid rgba(255,106,138,0.3);border-radius:16px;padding:2rem;margin:2rem 0;">
+    <h2 id="gestionare-erori" style="margin-top:0;font-size:1.8rem;color:var(--accent2);">🛡️ Gestionarea Erorilor cu try/catch</h2>
+    <p style="font-size:0.95rem;color:var(--text);line-height:1.7;margin-bottom:0;">Când lucrezi cu async/await, gestionarea erorilor devine mult mai naturală decât cu Promises. Folosești <code>try/catch</code> exact ca în codul sincron, dar cu câteva considerații speciale pentru operațiile asincrone. Să vedem în detaliu cum să gestionezi erorile corect.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🤔 De ce try/catch în loc de .catch()?</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Cu async/await, JavaScript transformă erorile din Promises în excepții normale. Asta înseamnă că poți folosi <code>try/catch</code> — exact ca pentru orice alt cod JavaScript. E mai natural și mai consistent cu restul limbajului.</p>
+    
+    <div class="compare">
+      <div class="compare-card old">
+        <div class="compare-card-header">Cu Promises — .catch()</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="fn">fetch</span>(<span class="str">"/api/data"</span>)
+  .<span class="fn">then</span>(res => res.<span class="fn">json</span>())
+  .<span class="fn">then</span>(data => {
+    console.<span class="fn">log</span>(data);
+  })
+  .<span class="fn">catch</span>(error => {
+    console.<span class="fn">error</span>(<span class="str">"Eroare:"</span>, error);
+  });
+        </div>
+      </div>
+      <div class="compare-card new">
+        <div class="compare-card-header">Cu async/await — try/catch</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">try</span> {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/data"</span>);
+  <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+  console.<span class="fn">log</span>(data);
+} <span class="kw">catch</span> (error) {
+  console.<span class="fn">error</span>(<span class="str">"Eroare:"</span>, error);
+}
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1rem;padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+      <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">✨ Avantajul principal</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Cu <code>try/catch</code>, un singur bloc prinde erorile de la TOATE <code>await</code>-urile din interior. Nu mai trebuie să pui <code>.catch()</code> la fiecare Promise în parte.</div>
+    </div>
+  </div>
+
+  <div class="diagram" style="background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.2);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;">📍 Unde plasezi try/catch și de ce?</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Plasarea corectă a blocurilor <code>try/catch</code> e crucială. Ai trei opțiuni principale, fiecare cu avantajele ei.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <!-- Opțiunea 1: Un singur try/catch pentru toată funcția -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">1️⃣ Un singur try/catch pentru toată funcția</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;"><strong>Când:</strong> Vrei să tratezi toate erorile la fel, sau să le propagezi mai departe.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">loadUserProfile</span>(userId) {
+  <span class="kw">try</span> {
+    <span class="cmt">// Toate operațiile în același try</span>
+    <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(userId);
+    <span class="kw">const</span> posts = <span class="kw">await</span> <span class="fn">fetchPosts</span>(userId);
+    <span class="kw">const</span> friends = <span class="kw">await</span> <span class="fn">fetchFriends</span>(userId);
+    
+    <span class="kw">return</span> { user, posts, friends };
+  } <span class="kw">catch</span> (error) {
+    <span class="cmt">// Prinde orice eroare de la oricare await</span>
+    console.<span class="fn">error</span>(<span class="str">"Nu am putut încărca profilul:"</span>, error);
+    <span class="kw">throw</span> error; <span class="cmt">// Re-aruncă eroarea mai departe</span>
+  }
+}
+        </div>
+        <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">✅ Avantaje</div>
+          <div style="font-size:0.75rem;color:var(--text);line-height:1.5;">Cod simplu, curat. Bun când toate operațiile sunt la fel de importante și vrei să oprești totul la prima eroare.</div>
+        </div>
+      </div>
+
+      <!-- Opțiunea 2: Try/catch separate pentru fiecare operație -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">2️⃣ Try/catch separate pentru fiecare operație</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;"><strong>Când:</strong> Vrei să tratezi fiecare eroare diferit, sau să continui chiar dacă una eșuează.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">loadDashboard</span>(userId) {
+  <span class="kw">let</span> user, posts, notifications;
+  
+  <span class="cmt">// Încarcă userul — CRITIC, oprește dacă eșuează</span>
+  <span class="kw">try</span> {
+    user = <span class="kw">await</span> <span class="fn">fetchUser</span>(userId);
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">error</span>(<span class="str">"Eroare critică"</span>, error);
+    <span class="kw">return</span> <span class="kw">null</span>; <span class="cmt">// Oprește totul</span>
+  }
+  
+  <span class="cmt">// Încarcă postările — OPȚIONAL, continuă dacă eșuează</span>
+  <span class="kw">try</span> {
+    posts = <span class="kw">await</span> <span class="fn">fetchPosts</span>(userId);
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">warn</span>(<span class="str">"Nu am putut încărca postările"</span>, error);
+    posts = []; <span class="cmt">// Valoare default</span>
+  }
+  
+  <span class="cmt">// Încarcă notificările — OPȚIONAL</span>
+  <span class="kw">try</span> {
+    notifications = <span class="kw">await</span> <span class="fn">fetchNotifications</span>(userId);
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">warn</span>(<span class="str">"Nu am putut încărca notificările"</span>, error);
+    notifications = [];
+  }
+  
+  <span class="kw">return</span> { user, posts, notifications };
+}
+        </div>
+        <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(255,208,106,0.06);border-radius:8px;">
+          <div style="font-size:0.75rem;color:var(--accent4);font-weight:600;margin-bottom:0.3rem;">✅ Avantaje</div>
+          <div style="font-size:0.75rem;color:var(--text);line-height:1.5;">Control granular. Poți decide ce e critic și ce e opțional. Aplicația continuă să funcționeze chiar dacă unele părți eșuează.</div>
+        </div>
+      </div>
+
+      <!-- Opțiunea 3: Try/catch pentru grupuri logice -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">3️⃣ Try/catch pentru grupuri logice de operații</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;"><strong>Când:</strong> Ai operații care aparțin logic împreună și vrei să le tratezi ca un grup.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">setupUserSession</span>(userId) {
+  <span class="kw">let</span> userData, preferences;
+  
+  <span class="cmt">// Grup 1: Date esențiale de user</span>
+  <span class="kw">try</span> {
+    userData = <span class="kw">await</span> <span class="fn">fetchUser</span>(userId);
+    preferences = <span class="kw">await</span> <span class="fn">fetchPreferences</span>(userId);
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">error</span>(<span class="str">"Nu am putut încărca datele de bază"</span>, error);
+    <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Sesiune invalidă"</span>);
+  }
+  
+  <span class="cmt">// Grup 2: Date opționale (analytics, tracking)</span>
+  <span class="kw">try</span> {
+    <span class="kw">await</span> <span class="fn">trackLogin</span>(userId);
+    <span class="kw">await</span> <span class="fn">updateLastSeen</span>(userId);
+  } <span class="kw">catch</span> (error) {
+    <span class="cmt">// Nu e critic — doar logăm</span>
+    console.<span class="fn">warn</span>(<span class="str">"Analytics failed"</span>, error);
+  }
+  
+  <span class="kw">return</span> { userData, preferences };
+}
+        </div>
+        <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(124,106,255,0.06);border-radius:8px;">
+          <div style="font-size:0.75rem;color:var(--accent);font-weight:600;margin-bottom:0.3rem;">✅ Avantaje</div>
+          <div style="font-size:0.75rem;color:var(--text);line-height:1.5;">Echilibru între simplitate și control. Grupezi operații similare și le tratezi împreună.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="diagram" style="background:rgba(255,208,106,0.06);border:2px solid rgba(255,208,106,0.25);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent4);">🎯 Ghid de decizie: Care abordare să folosești?</h3>
+    
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.3rem;">Folosește UN SINGUR try/catch când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0.3rem 0 0 1.2rem;">
+          <li>Toate operațiile sunt la fel de importante</li>
+          <li>Dacă una eșuează, vrei să oprești totul</li>
+          <li>Tratezi toate erorile la fel</li>
+          <li>Codul e simplu și nu ai multe ramificații</li>
+        </ul>
+      </div>
+
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent4);font-weight:600;margin-bottom:0.3rem;">Folosește TRY/CATCH SEPARATE când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0.3rem 0 0 1.2rem;">
+          <li>Unele operații sunt critice, altele opționale</li>
+          <li>Vrei să continui chiar dacă unele eșuează</li>
+          <li>Fiecare eroare necesită tratament diferit</li>
+          <li>Ai valori default pentru date opționale</li>
+        </ul>
+      </div>
+
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">Folosește GRUPURI LOGICE când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0.3rem 0 0 1.2rem;">
+          <li>Ai operații care aparțin logic împreună</li>
+          <li>Vrei echilibru între simplitate și control</li>
+          <li>Ai mai multe "faze" în funcție (setup, main, cleanup)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>📋 Pattern-uri multiple de error handling</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Iată cele mai comune pattern-uri pe care le vei folosi în aplicații reale. Fiecare are scopul lui specific.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <!-- Pattern 1: Basic try/catch cu return -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">1️⃣ Try/catch de bază cu valoare default</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Prinde eroarea și returnează o valoare default. Bun pentru date opționale.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">loadUserSettings</span>(userId) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${userId}/settings`</span>);
+    <span class="kw">const</span> settings = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> settings;
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">warn</span>(<span class="str">"Nu am putut încărca setările"</span>, error);
+    <span class="kw">return</span> { theme: <span class="str">"light"</span>, language: <span class="str">"ro"</span> }; <span class="cmt">// Valori default</span>
+  }
+}
+        </div>
+      </div>
+
+      <!-- Pattern 2: Verificare status HTTP -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">2️⃣ Verificare status HTTP explicit</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Verifică dacă serverul a returnat eroare (404, 500, etc.) și aruncă eroare customizată.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">getUser</span>(id) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${id}`</span>);
+    
+    <span class="cmt">// fetch() NU aruncă eroare pentru 404/500!</span>
+    <span class="cmt">// Trebuie să verifici manual res.ok</span>
+    <span class="kw">if</span> (!res.<span class="prop">ok</span>) {
+      <span class="kw">if</span> (res.<span class="prop">status</span> === <span class="num">404</span>) {
+        <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Userul ${id} nu există`</span>);
+      }
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Eroare server: ${res.status}`</span>);
+    }
+    
+    <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> user;
+  } <span class="kw">catch</span> (error) {
+    console.<span class="fn">error</span>(<span class="str">"Eroare la încărcare user:"</span>, error.<span class="prop">message</span>);
+    <span class="kw">throw</span> error; <span class="cmt">// Re-aruncă pentru apelant</span>
+  }
+}
+        </div>
+      </div>
+
+      <!-- Pattern 3: Finally pentru cleanup -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">3️⃣ Finally pentru cleanup (loading spinners, etc.)</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Folosește <code>finally</code> pentru cod care trebuie să ruleze ÎNTOTDEAUNA — cu sau fără erori.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">loadDataWithSpinner</span>() {
+  <span class="fn">showLoadingSpinner</span>(); <span class="cmt">// Arată loading indicator</span>
+  
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/data"</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="fn">displayData</span>(data);
+    <span class="kw">return</span> data;
+  } <span class="kw">catch</span> (error) {
+    <span class="fn">showErrorMessage</span>(<span class="str">"Nu am putut încărca datele"</span>);
+    console.<span class="fn">error</span>(error);
+  } <span class="kw">finally</span> {
+    <span class="cmt">// Rulează ÎNTOTDEAUNA — cu sau fără erori</span>
+    <span class="fn">hideLoadingSpinner</span>();
+  }
+}
+        </div>
+        <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">💡 Când folosești finally?</div>
+          <div style="font-size:0.75rem;color:var(--text);line-height:1.5;">Perfect pentru cleanup: ascunde loading spinners, închide conexiuni, eliberează resurse. Codul din <code>finally</code> rulează ÎNTOTDEAUNA, chiar dacă ai <code>return</code> în <code>try</code> sau <code>catch</code>.</div>
+        </div>
+      </div>
+
+      <!-- Pattern 4: Re-throw cu context adițional -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+        <div style="font-size:0.9rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">4️⃣ Re-throw cu context adițional</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;">Prinde eroarea, adaugă context util, apoi re-aruncă mai departe.</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">processOrder</span>(orderId) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> order = <span class="kw">await</span> <span class="fn">fetchOrder</span>(orderId);
+    <span class="kw">const</span> payment = <span class="kw">await</span> <span class="fn">processPayment</span>(order);
+    <span class="kw">return</span> payment;
+  } <span class="kw">catch</span> (error) {
+    <span class="cmt">// Adaugă context util pentru debugging</span>
+    console.<span class="fn">error</span>(<span class="str">`Eroare la procesare comanda ${orderId}:`</span>, error);
+    
+    <span class="cmt">// Creează eroare nouă cu mai mult context</span>
+    <span class="kw">const</span> detailedError = <span class="kw">new</span> <span class="cls">Error</span>(
+      <span class="str">`Nu am putut procesa comanda ${orderId}: ${error.message}`</span>
+    );
+    detailedError.<span class="prop">originalError</span> = error;
+    detailedError.<span class="prop">orderId</span> = orderId;
+    
+    <span class="kw">throw</span> detailedError; <span class="cmt">// Re-aruncă cu mai mult context</span>
+  }
+}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔄 Error handling în loops</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Când procesezi multiple elemente într-un loop, trebuie să decizi: oprești totul la prima eroare sau continui cu restul?</p>
+    
+    <div class="compare">
+      <div class="compare-card old">
+        <div class="compare-card-header">Oprește la prima eroare</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">async function</span> <span class="fn">processUsers</span>(userIds) {
+  <span class="kw">const</span> results = [];
+  
+  <span class="kw">for</span> (<span class="kw">const</span> id <span class="kw">of</span> userIds) {
+    <span class="cmt">// Dacă unul eșuează, oprește totul</span>
+    <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(id);
+    results.<span class="fn">push</span>(user);
+  }
+  
+  <span class="kw">return</span> results;
+}
+        </div>
+      </div>
+      <div class="compare-card new">
+        <div class="compare-card-header">Continuă cu restul</div>
+        <div class="code-block" style="border:none;border-radius:0;margin:0;">
+<span class="kw">async function</span> <span class="fn">processUsers</span>(userIds) {
+  <span class="kw">const</span> results = [];
+  
+  <span class="kw">for</span> (<span class="kw">const</span> id <span class="kw">of</span> userIds) {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUser</span>(id);
+      results.<span class="fn">push</span>(user);
+    } <span class="kw">catch</span> (error) {
+      <span class="cmt">// Logăm eroarea dar continuăm</span>
+      console.<span class="fn">warn</span>(<span class="str">`User ${id} failed`</span>, error);
+    }
+  }
+  
+  <span class="kw">return</span> results;
+}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>📤 Error propagation (propagarea erorilor)</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Uneori vrei să prinzi eroarea, să o loghezi, dar să o lași să se propage mai departe pentru ca apelantul să o poată gestiona.</p>
+    
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">fetchUserData</span>(userId) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${userId}`</span>);
+    <span class="kw">if</span> (!res.<span class="prop">ok</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`HTTP ${res.status}`</span>);
+    }
+    <span class="kw">return await</span> res.<span class="fn">json</span>();
+  } <span class="kw">catch</span> (error) {
+    <span class="cmt">// Loghează local pentru debugging</span>
+    console.<span class="fn">error</span>(<span class="str">"fetchUserData failed:"</span>, error);
+    
+    <span class="cmt">// Re-aruncă eroarea pentru apelant</span>
+    <span class="kw">throw</span> error;
+  }
+}
+
+<span class="cmt">// Apelantul poate gestiona eroarea</span>
+<span class="kw">try</span> {
+  <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">fetchUserData</span>(<span class="num">123</span>);
+} <span class="kw">catch</span> (error) {
+  <span class="cmt">// Gestionează eroarea la nivel înalt</span>
+  <span class="fn">showErrorToUser</span>(<span class="str">"Nu am putut încărca datele"</span>);
+}
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💬 Best practices pentru mesaje de eroare</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Mesajele de eroare bune ajută la debugging și oferă feedback util utilizatorilor.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">✅ Bine: Mesaj specific și util</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Nu am putut încărca userul ${userId}: ${error.message}`</span>);
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">❌ Rău: Mesaj generic</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Ceva nu a mers bine"</span>);
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram" style="background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.2);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;">⚖️ Când folosești .catch() vs try/catch?</h3>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">Folosește .catch() când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+          <li>Lucrezi cu Promises direct (fără async/await)</li>
+          <li>Vrei să prinzi eroarea pentru un singur Promise</li>
+          <li>Codul e simplu și nu ai multe await-uri</li>
+        </ul>
+      </div>
+      
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Folosește try/catch când:</div>
+        <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+          <li>Folosești async/await</li>
+          <li>Ai multiple await-uri în aceeași funcție</li>
+          <li>Vrei să prinzi toate erorile într-un singur loc</li>
+          <li>Ai nevoie de finally pentru cleanup</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- VISUAL DIAGRAMS SECTION -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2 id="diagrame">📊 Diagrame vizuale</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Să vedem vizual cum funcționează async/await și cum se compară cu alte abordări.</p>
+  </div>
+
+  <!-- Diagram 1: Async/await vs promise chain comparison -->
+  <div class="diagram">
+    <h3>🔄 Comparație: Async/await vs Promise chain</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Același cod, două sintaxe diferite. Observă cum async/await face codul să arate liniar.</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1rem;">
+      <!-- Promise chain -->
+      <div style="background:rgba(255,106,138,0.06);border:2px solid rgba(255,106,138,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="text-align:center;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:1rem;">PROMISE CHAIN</div>
+        
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);">fetch(url)</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Pornește request</div>
+          </div>
+          
+          <div style="text-align:center;color:var(--muted);">↓ .then()</div>
+          
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);">res.json()</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Parsează răspuns</div>
+          </div>
+          
+          <div style="text-align:center;color:var(--muted);">↓ .then()</div>
+          
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);">process(data)</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Folosește datele</div>
+          </div>
+          
+          <div style="text-align:center;color:var(--muted);">↓ .catch()</div>
+          
+          <div style="background:rgba(255,106,138,0.1);border:1px solid rgba(255,106,138,0.3);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);">handle error</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Prinde erori</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Async/await -->
+      <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="text-align:center;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:1rem;">ASYNC/AWAIT</div>
+        
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div style="background:rgba(106,255,212,0.1);border:1px solid rgba(106,255,212,0.3);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">try {</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Începe bloc protejat</div>
+          </div>
+          
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;margin-left:1rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">await fetch(url)</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Așteaptă request</div>
+          </div>
+          
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;margin-left:1rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">await res.json()</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Așteaptă parsing</div>
+          </div>
+          
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.8rem;margin-left:1rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">process(data)</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Folosește datele</div>
+          </div>
+          
+          <div style="background:rgba(255,106,138,0.1);border:1px solid rgba(255,106,138,0.3);border-radius:8px;padding:0.8rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);">} catch (error) {</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Prinde erori</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">💡 Diferența cheie</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Cu async/await, codul e liniar — citești de sus în jos. Cu Promises, trebuie să urmărești lanțul de <code>.then()</code>. Ambele fac același lucru, dar async/await e mai ușor de citit.</div>
+    </div>
+  </div>
+
+  <!-- Diagram 2: Execution flow with await timeline -->
+  <div class="diagram">
+    <h3>⏱️ Timeline de execuție cu await</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Să vedem pas cu pas ce se întâmplă când funcția ta așteaptă cu await.</p>
+    
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <!-- Pas 1 -->
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="min-width:60px;text-align:center;padding:0.5rem;background:rgba(124,106,255,0.1);border:1px solid rgba(124,106,255,0.3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);">t = 0ms</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Funcția pornește</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Execută cod normal până la primul <code>await</code></div>
+            <div style="background:var(--code-bg);border-radius:6px;padding:0.5rem;margin-top:0.5rem;font-family:'DM Mono',monospace;font-size:0.7rem;"><span style="color:#c792ea;">const</span> res = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/data"</span>);</div>
+          </div>
+        </div>
+
+        <div style="border-left:2px dashed var(--border);height:20px;margin-left:30px;"></div>
+
+        <!-- Pas 2 -->
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="min-width:60px;text-align:center;padding:0.5rem;background:rgba(255,208,106,0.1);border:1px solid rgba(255,208,106,0.3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);">t = 1ms</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Funcția se pauzează</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">JavaScript pornește fetch() și pauzează funcția. Restul aplicației continuă să ruleze normal.</div>
+          </div>
+        </div>
+
+        <div style="border-left:2px dashed var(--border);height:20px;margin-left:30px;"></div>
+
+        <!-- Pas 3 -->
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="min-width:60px;text-align:center;padding:0.5rem;background:rgba(255,208,106,0.1);border:1px solid rgba(255,208,106,0.3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);">t = 200ms</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Așteaptă răspunsul...</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Funcția rămâne pauzată. Event loop-ul procesează alte task-uri. Utilizatorul poate interacționa cu pagina.</div>
+          </div>
+        </div>
+
+        <div style="border-left:2px dashed var(--border);height:20px;margin-left:30px;"></div>
+
+        <!-- Pas 4 -->
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="min-width:60px;text-align:center;padding:0.5rem;background:rgba(106,255,212,0.1);border:1px solid rgba(106,255,212,0.3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">t = 250ms</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Promise se rezolvă</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Răspunsul vine de la server. JavaScript "despachetează" Promise-ul și pune valoarea în <code>res</code>.</div>
+          </div>
+        </div>
+
+        <div style="border-left:2px dashed var(--border);height:20px;margin-left:30px;"></div>
+
+        <!-- Pas 5 -->
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="min-width:60px;text-align:center;padding:0.5rem;background:rgba(106,255,212,0.1);border:1px solid rgba(106,255,212,0.3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">t = 251ms</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Funcția continuă</div>
+            <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Execuția reia de unde a rămas. Codul după <code>await</code> rulează cu valoarea primită.</div>
+            <div style="background:var(--code-bg);border-radius:6px;padding:0.5rem;margin-top:0.5rem;font-family:'DM Mono',monospace;font-size:0.7rem;"><span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> res.<span style="color:#82aaff;">json</span>();</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">🔑 Punct cheie</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Funcția ta se pauzează, dar aplicația NU se blochează. Event loop-ul continuă să proceseze evenimente, alte funcții pot rula, utilizatorul poate interacționa cu pagina. E asincron, nu sincron!</div>
+    </div>
+  </div>
+
+  <!-- Diagram 3: Try/catch block placement options -->
+  <div class="diagram">
+    <h3>🎯 Opțiuni de plasare try/catch</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Vizualizare a celor trei abordări principale pentru plasarea blocurilor try/catch.</p>
+    
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;">
+      <!-- Opțiunea 1 -->
+      <div style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1rem;">
+        <div style="text-align:center;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:1rem;">UN SINGUR TRY/CATCH</div>
+        <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:8px;padding:1rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;margin-bottom:0.5rem;color:var(--accent);">try {</div>
+          <div style="margin-left:1rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <div style="background:var(--code-bg);padding:0.4rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.65rem;">await op1()</div>
+            <div style="background:var(--code-bg);padding:0.4rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.65rem;">await op2()</div>
+            <div style="background:var(--code-bg);padding:0.4rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.65rem;">await op3()</div>
+          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;margin-top:0.5rem;color:var(--accent2);">} catch (e) {</div>
+          <div style="margin-left:1rem;background:rgba(255,106,138,0.1);padding:0.4rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.65rem;margin-top:0.3rem;">handle all</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.7rem;margin-top:0.3rem;">}</div>
+        </div>
+        <div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:0.8rem;">Simplu, curat</div>
+      </div>
+
+      <!-- Opțiunea 2 -->
+      <div style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1rem;">
+        <div style="text-align:center;font-size:0.8rem;color:var(--accent4);font-weight:600;margin-bottom:1rem;">TRY/CATCH SEPARATE</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:8px;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent4);">try { await op1() }</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent2);">catch { handle1 }</div>
+          </div>
+          <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:8px;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent4);">try { await op2() }</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent2);">catch { handle2 }</div>
+          </div>
+          <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:8px;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent4);">try { await op3() }</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent2);">catch { handle3 }</div>
+          </div>
+        </div>
+        <div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:0.8rem;">Control granular</div>
+      </div>
+
+      <!-- Opțiunea 3 -->
+      <div style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1rem;">
+        <div style="text-align:center;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:1rem;">GRUPURI LOGICE</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:8px;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent3);">try {</div>
+            <div style="margin-left:0.5rem;font-family:'DM Mono',monospace;font-size:0.6rem;">await op1()</div>
+            <div style="margin-left:0.5rem;font-family:'DM Mono',monospace;font-size:0.6rem;">await op2()</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent2);">} catch { ... }</div>
+          </div>
+          <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:8px;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent3);">try {</div>
+            <div style="margin-left:0.5rem;font-family:'DM Mono',monospace;font-size:0.6rem;">await op3()</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent2);">} catch { ... }</div>
+          </div>
+        </div>
+        <div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:0.8rem;">Echilibrat</div>
+      </div>
+    </div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- PERFORMANCE COMPARISON -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2>⚡ Execuție secvențială vs paralelă</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Când ai mai multe operații async, trebuie să decizi: le faci pe rând (secvențial) sau toate odată (paralel)? Diferența de performanță poate fi uriașă.</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">🐌 SECVENȚIAL — 3 secunde</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">const</span> a = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/users"</span>);  <span style="color:#546e7a;">// 1s</span>
+<span style="color:#c792ea;">const</span> b = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/posts"</span>);  <span style="color:#546e7a;">// 1s</span>
+<span style="color:#c792ea;">const</span> c = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/tags"</span>);   <span style="color:#546e7a;">// 1s</span></div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">Așteaptă prima, apoi a doua, apoi a treia. Total: 1+1+1 = 3s</div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">🚀 PARALEL — 1 secundă</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">const</span> [a, b, c] =
+  <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/users"</span>),
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/posts"</span>),
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/tags"</span>)
+  ]);</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">Pornește toate 3 simultan. Total: max(1,1,1) = 1s</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">💡 Regula simplă</div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">Dacă operațiile <strong>nu depind</strong> una de alta (nu ai nevoie de rezultatul primei pentru a face a doua), folosește <code>Promise.all()</code> pentru execuție paralelă. E de 3x mai rapid!</div>
+    </div>
+  </div>
+
+<!-- ============================================ -->
+<!-- INTERACTIVE EXAMPLES -->
+<!-- ============================================ -->
+  <div class="diagram">
+    <h2>🎮 Exemple interactive</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Experimentează cu async/await în browser. Apasă butoanele pentru a vedea cum funcționează fiecare exemplu.</p>
+  </div>
+
+  <!-- Interactive Example 1: Promise chain converted to async/await -->
+  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent);">Exemplu 1: Promise chain → async/await</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Compară cum arată același cod cu Promises vs async/await. Ambele fac același lucru.</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      <div>
+        <div style="font-size:0.8rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">Cu Promises</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">function</span> <span class="fn">fetchUserPromise</span>() {
+  <span class="kw">return</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>)
+    .<span class="fn">then</span>(r => r.<span class="fn">json</span>())
+    .<span class="fn">then</span>(user => {
+      <span class="kw">return</span> user.name;
+    })
+    .<span class="fn">catch</span>(err => {
+      <span class="kw">return</span> <span class="str">"Eroare"</span>;
+    });
+}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Cu async/await</div>
+        <div class="code-block" style="margin:0;">
+<span class="kw">async function</span> <span class="fn">fetchUserAsync</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> r.<span class="fn">json</span>();
+    <span class="kw">return</span> user.name;
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">return</span> <span class="str">"Eroare"</span>;
+  }
+}
+        </div>
+      </div>
+    </div>
+
+    <button onclick="runExample1()" style="background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează ambele</button>
+    <div id="output1" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+  </div>
+
+  <!-- Interactive Example 2: Multiple await calls in sequence -->
+  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent4);">Exemplu 2: Multiple await în secvență</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Când ai nevoie de rezultatul primei operații pentru a face a doua.</p>
+    
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">loadUserAndPosts</span>() {
+  <span class="kw">try</span> {
+    <span class="cmt">// Pas 1: Ia userul</span>
+    <span class="kw">const</span> userRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> userRes.<span class="fn">json</span>();
+    
+    <span class="cmt">// Pas 2: Ia postările lui (ai nevoie de user.id)</span>
+    <span class="kw">const</span> postsRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${user.id}/posts`</span>);
+    <span class="kw">const</span> posts = <span class="kw">await</span> postsRes.<span class="fn">json</span>();
+    
+    <span class="kw">return</span> { user, posts };
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">return</span> { error: err.<span class="prop">message</span> };
+  }
+}
+    </div>
+
+    <button onclick="runExample2()" style="background:var(--accent4);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează exemplul</button>
+    <div id="output2" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+  </div>
+
+  <!-- Interactive Example 3: Parallel execution with Promise.all() -->
+  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent);">Exemplu 3: Execuție paralelă cu Promise.all()</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Când ai operații independente care pot rula simultan. Observă diferența de timp!</p>
+    
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">loadDashboardParallel</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> start = Date.<span class="fn">now</span>();
+    
+    <span class="cmt">// Pornește toate 3 cereri simultan</span>
+    <span class="kw">const</span> [usersRes, postsRes, tagsRes] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+      <span class="fn">fetch</span>(<span class="str">"/api/users"</span>),
+      <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>),
+      <span class="fn">fetch</span>(<span class="str">"/api/tags"</span>)
+    ]);
+    
+    <span class="kw">const</span> [users, posts, tags] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+      usersRes.<span class="fn">json</span>(),
+      postsRes.<span class="fn">json</span>(),
+      tagsRes.<span class="fn">json</span>()
+    ]);
+    
+    <span class="kw">const</span> duration = Date.<span class="fn">now</span>() - start;
+    <span class="kw">return</span> { users, posts, tags, duration };
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">return</span> { error: err.<span class="prop">message</span> };
+  }
+}
+    </div>
+
+    <button onclick="runExample3()" style="background:var(--accent);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează paralel</button>
+    <div id="output3" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+  </div>
+
+  <!-- Interactive Example 4: Error handling with try/catch -->
+  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent2);">Exemplu 4: Error handling cu try/catch</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Cum să gestionezi erorile corect. Încearcă să încarci un user care nu există.</p>
+    
+    <div class="code-block">
+<span class="kw">async function</span> <span class="fn">loadUserWithErrorHandling</span>(userId) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/user/${userId}`</span>);
+    
+    <span class="cmt">// Verifică status HTTP</span>
+    <span class="kw">if</span> (!res.<span class="prop">ok</span>) {
+      <span class="kw">if</span> (res.<span class="prop">status</span> === <span class="num">404</span>) {
+        <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Userul ${userId} nu există`</span>);
+      }
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Eroare HTTP: ${res.status}`</span>);
+    }
+    
+    <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> { success: <span class="kw">true</span>, user };
+  } <span class="kw">catch</span> (error) {
+    <span class="kw">return</span> { success: <span class="kw">false</span>, error: error.<span class="prop">message</span> };
+  }
+}
+    </div>
+
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+      <button onclick="runExample4(1)" style="background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User valid (1)</button>
+      <button onclick="runExample4(999)" style="background:var(--accent2);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User invalid (999)</button>
+    </div>
+    <div id="output4" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+  </div>
+
+
+<!-- ============================================ -->
+<!-- KEY TAKEAWAYS -->
+<!-- ============================================ -->
+  <div class="diagram" style="background:linear-gradient(135deg, rgba(124,106,255,0.08) 0%, rgba(106,255,212,0.08) 100%);border:2px solid rgba(124,106,255,0.3);border-radius:16px;padding:2rem;margin:2rem 0;">
+    <h2 style="margin-top:0;font-size:1.8rem;color:var(--accent);">🎯 Puncte cheie de reținut</h2>
+    
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">1. Async/await e zahăr sintactic peste Promises</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Nu e un mecanism nou — e doar o sintaxă mai clară pentru a lucra cu Promises. Sub capotă, tot Promises sunt.</div>
+      </div>
+
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">2. Funcțiile async returnează întotdeauna Promises</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Chiar dacă scrii <code>return "text"</code>, JavaScript învelește automat rezultatul într-un Promise.</div>
+      </div>
+
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">3. Await funcționează doar în funcții async</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Nu poți folosi <code>await</code> în afara unei funcții <code>async</code>. E regula de aur.</div>
+      </div>
+
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">4. Try/catch pentru error handling</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Folosește <code>try/catch</code> în loc de <code>.catch()</code>. E mai natural și mai consistent cu restul JavaScript-ului.</div>
+      </div>
+
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">5. Promise.all() pentru operații paralele</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">Când ai operații independente, folosește <code>await Promise.all()</code> pentru performanță mult mai bună.</div>
+      </div>
+
+      <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+        <div style="font-size:0.9rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">6. Verifică response.ok la fetch()</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;"><code>fetch()</code> NU aruncă eroare pentru 404 sau 500 — trebuie să verifici manual <code>response.ok</code>.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;padding:1.5rem;background:rgba(106,255,212,0.1);border-radius:12px;">
+      <div style="font-size:1rem;color:var(--accent3);font-weight:600;margin-bottom:0.8rem;">📚 Ce urmează?</div>
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">Acum că știi async/await, următorul pas e să înveți <a href="fetch-api.html" style="color:var(--accent3);text-decoration:underline;">Fetch API</a> — cum să faci request-uri HTTP reale către servere. Vei folosi async/await împreună cu fetch() pentru a construi aplicații care comunică cu backend-ul.</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- JavaScript for Interactive Examples -->
+<script>
+// Mock API responses pentru exemple
+const mockAPI = {
+  users: [
+    { id: 1, name: "Maria Popescu", email: "maria@example.com" },
+    { id: 2, name: "Ion Ionescu", email: "ion@example.com" }
+  ],
+  posts: [
+    { id: 1, userId: 1, title: "Primul meu post", content: "Conținut..." },
+    { id: 2, userId: 1, title: "Al doilea post", content: "Mai mult conținut..." }
+  ],
+  tags: ["JavaScript", "Async", "Web Development"]
+};
+
+// Helper pentru simulare delay
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Mock fetch pentru exemple
+async function mockFetch(url) {
+  await delay(100); // Simulează latență de rețea
+  
+  if (url.includes('/api/user/1')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => mockAPI.users[0]
+    };
+  }
+  
+  if (url.includes('/api/user/999')) {
+    return {
+      ok: false,
+      status: 404,
+      json: async () => ({ error: "Not found" })
+    };
+  }
+  
+  if (url.includes('/api/users/1/posts')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => mockAPI.posts
+    };
+  }
+  
+  if (url.includes('/api/users')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => mockAPI.users
+    };
+  }
+  
+  if (url.includes('/api/posts')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => mockAPI.posts
+    };
+  }
+  
+  if (url.includes('/api/tags')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => mockAPI.tags
+    };
+  }
+  
+  return {
+    ok: false,
+    status: 404,
+    json: async () => ({ error: "Not found" })
+  };
+}
+
+// Example 1: Promise chain vs async/await
+async function runExample1() {
+  const output = document.getElementById('output1');
+  output.textContent = 'Rulează...';
+  
+  try {
+    // Cu Promises
+    const promiseResult = await mockFetch("/api/user/1")
+      .then(r => r.json())
+      .then(user => user.name)
+      .catch(err => "Eroare");
+    
+    // Cu async/await
+    const asyncResult = await (async function() {
+      try {
+        const r = await mockFetch("/api/user/1");
+        const user = await r.json();
+        return user.name;
+      } catch (err) {
+        return "Eroare";
+      }
+    })();
+    
+    output.textContent = `✅ Rezultat cu Promises: "${promiseResult}"\n✅ Rezultat cu async/await: "${asyncResult}"\n\n💡 Ambele returnează același rezultat!`;
+  } catch (error) {
+    output.textContent = `❌ Eroare: ${error.message}`;
+  }
+}
+
+// Example 2: Multiple await in sequence
+async function runExample2() {
+  const output = document.getElementById('output2');
+  output.textContent = 'Rulează...';
+  
+  try {
+    const start = Date.now();
+    
+    // Pas 1: Ia userul
+    const userRes = await mockFetch("/api/user/1");
+    const user = await userRes.json();
+    
+    // Pas 2: Ia postările lui
+    const postsRes = await mockFetch(`/api/users/${user.id}/posts`);
+    const posts = await postsRes.json();
+    
+    const duration = Date.now() - start;
+    
+    output.textContent = `✅ User: ${user.name}\n✅ Posts: ${posts.length} postări\n⏱️ Durată: ${duration}ms\n\n💡 Operațiile au rulat secvențial (una după alta)`;
+  } catch (error) {
+    output.textContent = `❌ Eroare: ${error.message}`;
+  }
+}
+
+// Example 3: Parallel execution
+async function runExample3() {
+  const output = document.getElementById('output3');
+  output.textContent = 'Rulează...';
+  
+  try {
+    const start = Date.now();
+    
+    // Pornește toate 3 cereri simultan
+    const [usersRes, postsRes, tagsRes] = await Promise.all([
+      mockFetch("/api/users"),
+      mockFetch("/api/posts"),
+      mockFetch("/api/tags")
+    ]);
+    
+    const [users, posts, tags] = await Promise.all([
+      usersRes.json(),
+      postsRes.json(),
+      tagsRes.json()
+    ]);
+    
+    const duration = Date.now() - start;
+    
+    output.textContent = `✅ Users: ${users.length} useri\n✅ Posts: ${posts.length} postări\n✅ Tags: ${tags.length} tag-uri\n⏱️ Durată: ${duration}ms\n\n🚀 Toate au rulat în paralel! Mult mai rapid decât secvențial.`;
+  } catch (error) {
+    output.textContent = `❌ Eroare: ${error.message}`;
+  }
+}
+
+// Example 4: Error handling
+async function runExample4(userId) {
+  const output = document.getElementById('output4');
+  output.textContent = 'Rulează...';
+  
+  try {
+    const res = await mockFetch(`/api/user/${userId}`);
+    
+    // Verifică status HTTP
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error(`Userul ${userId} nu există`);
+      }
+      throw new Error(`Eroare HTTP: ${res.status}`);
+    }
+    
+    const user = await res.json();
+    output.textContent = `✅ Success!\n\nUser găsit:\n  ID: ${user.id}\n  Nume: ${user.name}\n  Email: ${user.email}\n\n💡 Request-ul a reușit și am verificat status-ul HTTP.`;
+  } catch (error) {
+    output.textContent = `❌ Eroare prinsă în catch:\n\n${error.message}\n\n💡 Try/catch a prins eroarea și am putut gestiona-o elegant.`;
+  }
+}
+</script>
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = document.querySelectorAll('section h2[id], section h3[id], section div[id]');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (window.pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+</body>
+</html>

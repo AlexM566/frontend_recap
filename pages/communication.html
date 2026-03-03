@@ -7,6 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/navbar.css">
+<link rel="stylesheet" href="../css/shared.css">
+<link rel="stylesheet" href="../css/sidebar.css">
+<link rel="stylesheet" href="../css/responsive-utilities.css">
 <style>
   :root {
     --bg: #0a0a0f;
@@ -28,8 +31,33 @@
   }
 </style>
 <style>
-  .page-content { padding: 96px 2rem 4rem; max-width: 1100px; margin: 0 auto; animation: fadeUp 0.4s ease; }
+  .page-content { padding: 96px 2rem 4rem; max-width: 1100px; margin: 0 auto; animation: fadeUp 0.4s ease; overflow-x: hidden; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  
+  /* Prevent horizontal overflow in all containers */
+  .diagram, .explanation-block, .analogy, .interactive-example, .concept-card {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  
+  /* Ensure code blocks don't overflow */
+  pre, code {
+    max-width: 100%;
+    overflow-x: auto;
+    word-wrap: break-word;
+  }
+  
+  /* Break long inline code */
+  code {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  /* Ensure step list items don't overflow */
+  .step-list li {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
 
   .section-header { margin-bottom: 3rem; }
   .section-tag {
@@ -188,6 +216,25 @@
   <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
 </nav>
 
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există comunicarea?</a></li>
+      <li><a href="#cum-se-leaga">Cum se leagă conceptele</a></li>
+      <li><a href="#frontend-backend">Frontend & Backend</a></li>
+      <li><a href="#rest-api">REST API</a></li>
+      <li><a href="#graphql">GraphQL</a></li>
+      <li><a href="#websocket">WebSocket</a></li>
+      <li><a href="#sse">Server-Sent Events</a></li>
+      <li><a href="#securitate">Securitate</a></li>
+      <li><a href="#best-practices">Best Practices</a></li>
+    </ul>
+  </nav>
+</aside>
+
 <div class="page-content">
   <div class="section-header">
     <div class="section-tag">Comunicare — Frontend ↔ Backend ↔ Securitate</div>
@@ -195,10 +242,65 @@
     <p class="section-intro">Frontend-ul, backend-ul și stratul de securitate nu sunt izolate — ele vorbesc constant între ele. Înțelege cum comunică și vei ști cum să construiești aplicații care funcționează de la cap la coadă.</p>
   </div>
 
+  <!-- ═══════ DE CE EXISTĂ COMUNICAREA? ═══════ -->
+  <h2 id="de-ce-exista">🤔 De ce există comunicarea între componente?</h2>
+
+  <div class="explanation-block">
+    <p>Până acum ai învățat despre <span class="highlight">Internet</span> (cum ajung datele de la A la B), <span class="highlight">HTTP</span> (protocolul de comunicare), <span class="highlight">Promises și Async/Await</span> (cum gestionezi operații asincrone), și <span class="highlight">Fetch API</span> (cum faci cereri din JavaScript). Toate acestea sunt piese ale unui puzzle mai mare: <span class="highlight">comunicarea între componentele unei aplicații</span>.</p>
+    <p>O aplicație web modernă nu e un singur program care rulează într-un singur loc. E un sistem distribuit: <span class="highlight">frontend-ul rulează în browser-ul utilizatorului</span> (pe laptop-ul sau telefonul lui), iar <span class="highlight">backend-ul rulează pe un server undeva în cloud</span> (poate în alt oraș, altă țară). Între ele e internetul — o rețea nesigură, imprevizibilă, unde orice poate merge prost.</p>
+    <p>De ce nu punem totul într-un singur loc? Pentru că fiecare componentă are un rol specific: frontend-ul se ocupă de interfață și experiența utilizatorului, backend-ul gestionează logica de business și baza de date, iar securitatea protejează datele sensibile. Separarea asta aduce flexibilitate, scalabilitate, și securitate — dar necesită o comunicare bine gândită.</p>
+  </div>
+
   <!-- ═══════ ANALOGIE GENERALĂ ═══════ -->
   <div class="analogy">
     <strong>Gândește-te la un restaurant</strong>
     <p>Frontend-ul e sala restaurantului — ce vede clientul. Backend-ul e bucătăria — unde se pregătește totul. API-ul e chelnerul — duce comenzi și aduce mâncare. Securitatea e bodyguard-ul de la intrare — verifică cine are voie să intre și ce poate comanda.</p>
+    <p><strong style="color:var(--accent3);">De ce nu gătește clientul singur în sală?</strong> Pentru că bucătăria are echipament specializat, ingrediente proaspete, și bucătari profesioniști. La fel, backend-ul are acces la baza de date, poate face calcule complexe, și protejează datele sensibile — lucruri pe care frontend-ul nu le poate (sau nu ar trebui să le) facă.</p>
+  </div>
+
+  <h2 id="cum-se-leaga">🔗 Cum se leagă conceptele pe care le-ai învățat</h2>
+
+  <div class="explanation-block">
+    <p>Hai să vedem cum toate conceptele din paginile anterioare se îmbină într-o aplicație reală:</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🎯 Fluxul complet: de la click la date afișate</h3>
+    <ol class="step-list">
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">1</span>
+        <div><strong style="color:var(--accent);">User-ul apasă un buton</strong> — "Încarcă profilul meu". Asta declanșează un event listener în JavaScript (DOM manipulation din pagina Frontend).</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(106,255,212,0.2);color:var(--accent3);">2</span>
+        <div><strong style="color:var(--accent3);">Frontend-ul face o cerere cu Fetch API</strong> — <code style="font-family:'DM Mono',monospace;color:var(--accent3);">await fetch("/api/profile")</code>. Asta e o operație asincronă (Promises/Async-Await), deci codul nu se blochează.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,208,106,0.2);color:var(--accent4);">3</span>
+        <div><strong style="color:var(--accent4);">Cererea călătorește prin Internet</strong> — Browser-ul face DNS lookup (din pagina Internet), stabilește conexiune TCP/IP, trimite cererea HTTP (din pagina HTTP) către server.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,106,138,0.2);color:var(--accent2);">4</span>
+        <div><strong style="color:var(--accent2);">Securitatea verifică cererea</strong> — Serverul verifică HTTPS (conexiune criptată), CORS (originea e permisă?), JWT token (user-ul e autentificat?). Dacă ceva lipsește, returnează 401 sau 403.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(106,255,212,0.2);color:var(--accent3);">5</span>
+        <div><strong style="color:var(--accent3);">Backend-ul procesează cererea</strong> — Caută user-ul în baza de date, construiește răspunsul JSON cu datele profilului.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">6</span>
+        <div><strong style="color:var(--accent);">Răspunsul călătorește înapoi</strong> — Prin același drum (Internet, HTTP), datele ajung la browser. Promise-ul se rezolvă, <code style="font-family:'DM Mono',monospace;color:var(--accent3);">await</code> returnează răspunsul.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,208,106,0.2);color:var(--accent4);">7</span>
+        <div><strong style="color:var(--accent4);">Frontend-ul afișează datele</strong> — Parse-ezi JSON-ul (<code style="font-family:'DM Mono',monospace;color:var(--accent3);">await response.json()</code>), actualizezi DOM-ul, user-ul vede profilul.</div>
+      </li>
+    </ol>
+    <div style="margin-top:1rem;padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+        <strong style="color:var(--accent3);">Observație importantă:</strong> Fiecare pas poate eșua. Rețeaua poate cădea (pas 3), serverul poate fi down (pas 5), token-ul poate expira (pas 4). De aceea <span class="highlight">error handling</span> (din paginile Promises, Async/Await, Fetch) e esențial — nu e un bonus, e o necesitate.
+      </div>
+    </div>
   </div>
 
   <!-- ═══════ DIAGRAMA COMPLETĂ DE COMUNICARE ═══════ -->
@@ -253,7 +355,7 @@
   </div>
 
   <!-- ═══════ SECȚIUNEA 1: FRONTEND ↔ BACKEND ═══════ -->
-  <h2>🖥️ ↔ 🔧 Frontend & Backend</h2>
+  <h2 id="frontend-backend">🖥️ ↔ 🔧 Frontend & Backend</h2>
 
   <div class="analogy">
     <strong>Contractul API</strong>
@@ -295,6 +397,186 @@ app.<span style="color:#82aaff;">post</span>(<span style="color:#c3e88d;">"/api/
     </div>
   </div>
 
+  <!-- ═══════ REST API PRINCIPLES — DETALIAT ═══════ -->
+  <h3 class="sub-section" id="rest-api">📡 REST API — Principiile fundamentale</h3>
+
+  <div class="explanation-block">
+    <p><span class="highlight">REST (Representational State Transfer)</span> nu e un protocol sau o tehnologie — e un stil arhitectural, un set de principii pentru a construi API-uri. Ideea centrală: <span class="highlight">totul e o resursă</span>. Un user e o resursă. Un post e o resursă. O comandă e o resursă. Fiecare resursă are un URL unic și poți interacționa cu ea folosind metodele HTTP standard.</p>
+    <p>De ce REST e atât de popular? Pentru că e <strong style="color:var(--accent3);">simplu</strong>, <strong style="color:var(--accent3);">predictibil</strong>, și <strong style="color:var(--accent3);">scalabil</strong>. Odată ce înțelegi principiile, poți lucra cu orice API RESTful fără să citești documentația în detaliu — știi deja că <code style="font-family:'DM Mono',monospace;color:var(--accent3);">GET /users</code> returnează lista de useri, iar <code style="font-family:'DM Mono',monospace;color:var(--accent4);">POST /users</code> creează unul nou.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🗂️ Resurse & URL-uri — Totul are o adresă</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>În REST, fiecare resursă are un URL (Uniform Resource Locator) care o identifică unic. URL-urile sunt ierarhice și intuitive — citind URL-ul, înțelegi ce resursă reprezintă.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.6rem;">📦 COLECȚII (plural)</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.8;">
+          <code style="color:var(--accent3);">/api/users</code> — toți userii<br>
+          <code style="color:var(--accent3);">/api/posts</code> — toate postările<br>
+          <code style="color:var(--accent3);">/api/products</code> — toate produsele
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">📄 RESURSE INDIVIDUALE (cu ID)</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.8;">
+          <code style="color:var(--accent3);">/api/users/42</code> — user-ul cu ID 42<br>
+          <code style="color:var(--accent3);">/api/posts/123</code> — postarea 123<br>
+          <code style="color:var(--accent3);">/api/products/xyz</code> — produsul xyz
+        </div>
+      </div>
+    </div>
+    <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.6rem;">🔗 RESURSE NESTED (ierarhice)</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text);line-height:1.8;">
+        <code style="color:var(--accent3);">/api/users/42/posts</code> — toate postările user-ului 42<br>
+        <code style="color:var(--accent3);">/api/posts/123/comments</code> — toate comentariile la postarea 123<br>
+        <code style="color:var(--accent3);">/api/orders/99/items</code> — toate produsele din comanda 99
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;">Când o resursă "aparține" alteia, URL-ul reflectă această relație. Citind URL-ul, înțelegi imediat structura datelor.</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔧 Metodele HTTP — Verbele acțiunilor</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>REST folosește metodele HTTP pentru a specifica ce acțiune vrei să faci cu resursa. Același URL poate face lucruri diferite în funcție de metoda HTTP. Asta se numește <span class="highlight">CRUD</span>: Create, Read, Update, Delete.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr;gap:0.8rem;">
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:1rem;padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;align-items:start;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent3);padding:0.3rem 0.6rem;background:rgba(106,255,212,0.15);border-radius:6px;text-align:center;">GET</div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;"><strong>Citește</strong> resurse. Nu modifică nimic pe server. Idempotent (poți apela de 100 de ori, rezultatul e același).</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            <code style="color:var(--accent3);">GET /api/users</code> → returnează lista de useri<br>
+            <code style="color:var(--accent3);">GET /api/users/42</code> → returnează user-ul 42
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:1rem;padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;align-items:start;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent);padding:0.3rem 0.6rem;background:rgba(124,106,255,0.15);border-radius:6px;text-align:center;">POST</div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;"><strong>Creează</strong> o resursă nouă. Trimite datele în body (de obicei JSON). Serverul generează ID-ul.</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            <code style="color:var(--accent);">POST /api/users</code> + body: <code style="color:var(--accent4);">{ name, email }</code><br>
+            → Serverul creează user-ul și returnează <code style="color:var(--accent3);">201 Created</code> + noul user cu ID
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:1rem;padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;align-items:start;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent4);padding:0.3rem 0.6rem;background:rgba(255,208,106,0.15);border-radius:6px;text-align:center;">PUT</div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;"><strong>Înlocuiește complet</strong> o resursă existentă. Trimiți toate câmpurile, chiar și cele nemodificate.</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            <code style="color:var(--accent4);">PUT /api/users/42</code> + body: <code style="color:var(--accent4);">{ name, email, role }</code><br>
+            → Înlocuiește complet user-ul 42 cu datele noi
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:1rem;padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;align-items:start;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent4);padding:0.3rem 0.6rem;background:rgba(255,208,106,0.15);border-radius:6px;text-align:center;">PATCH</div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;"><strong>Modifică parțial</strong> o resursă. Trimiți doar câmpurile pe care vrei să le schimbi.</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            <code style="color:var(--accent4);">PATCH /api/users/42</code> + body: <code style="color:var(--accent4);">{ email: "nou@email" }</code><br>
+            → Schimbă doar email-ul, restul câmpurilor rămân neschimbate
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:1rem;padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;align-items:start;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent2);padding:0.3rem 0.6rem;background:rgba(255,106,138,0.15);border-radius:6px;text-align:center;">DELETE</div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;"><strong>Șterge</strong> o resursă. De obicei nu are body. Idempotent (dacă apeliîn din nou, resursa e deja ștearsă).</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);line-height:1.6;">
+            <code style="color:var(--accent2);">DELETE /api/users/42</code><br>
+            → Șterge user-ul 42, returnează <code style="color:var(--accent3);">204 No Content</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>📊 Coduri de status HTTP — Limbajul răspunsurilor</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>Fiecare răspuns HTTP vine cu un <span class="highlight">status code</span> — un număr de 3 cifre care spune ce s-a întâmplat. Nu trebuie să citești body-ul pentru a ști dacă cererea a reușit sau a eșuat — codul de status îți spune totul.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.8rem;">✅ 2xx — SUCCES</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">200 OK</strong> — Cererea a reușit. Cel mai comun răspuns pentru GET.<br>
+          <strong style="color:var(--accent3);">201 Created</strong> — Resursa a fost creată (POST). Body conține noua resursă.<br>
+          <strong style="color:var(--accent3);">204 No Content</strong> — Succes, dar fără body (de obicei DELETE).
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.8rem;">🔄 3xx — REDIRECT</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent4);">301 Moved Permanently</strong> — Resursa s-a mutat definitiv la alt URL.<br>
+          <strong style="color:var(--accent4);">302 Found</strong> — Redirect temporar.<br>
+          <strong style="color:var(--accent4);">304 Not Modified</strong> — Resursa nu s-a schimbat (caching).
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.8rem;">❌ 4xx — EROARE CLIENT</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent2);">400 Bad Request</strong> — Cererea e invalidă (date lipsă, format greșit).<br>
+          <strong style="color:var(--accent2);">401 Unauthorized</strong> — Nu ești autentificat (lipsește token-ul).<br>
+          <strong style="color:var(--accent2);">403 Forbidden</strong> — Ești autentificat, dar nu ai permisiuni.<br>
+          <strong style="color:var(--accent2);">404 Not Found</strong> — Resursa nu există.<br>
+          <strong style="color:var(--accent2);">429 Too Many Requests</strong> — Ai depășit rate limit-ul.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.8rem;">💥 5xx — EROARE SERVER</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent2);">500 Internal Server Error</strong> — Ceva s-a stricat pe server (bug).<br>
+          <strong style="color:var(--accent2);">502 Bad Gateway</strong> — Serverul intermediar a primit răspuns invalid.<br>
+          <strong style="color:var(--accent2);">503 Service Unavailable</strong> — Serverul e temporar indisponibil (mentenanță).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>✅ Best Practices REST API</h3>
+    <div style="display:grid;grid-template-columns:1fr;gap:0.8rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Folosește substantive, nu verbe</strong> — URL-ul descrie resursa, nu acțiunea. ✅ <code style="font-family:'DM Mono',monospace;color:var(--accent3);">/api/users</code> ❌ <code style="font-family:'DM Mono',monospace;color:var(--accent2);">/api/getUsers</code>
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Folosește plural pentru colecții</strong> — ✅ <code style="font-family:'DM Mono',monospace;color:var(--accent3);">/api/users</code> ❌ <code style="font-family:'DM Mono',monospace;color:var(--accent2);">/api/user</code>
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Folosește coduri de status corecte</strong> — Nu returna <code style="font-family:'DM Mono',monospace;color:var(--accent3);">200 OK</code> pentru o eroare. Folosește <code style="font-family:'DM Mono',monospace;color:var(--accent2);">400</code>, <code style="font-family:'DM Mono',monospace;color:var(--accent2);">404</code>, <code style="font-family:'DM Mono',monospace;color:var(--accent2);">500</code> etc.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Versioning în URL</strong> — <code style="font-family:'DM Mono',monospace;color:var(--accent3);">/api/v1/users</code> — când schimbi API-ul, creezi o versiune nouă fără a strica clienții vechi.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Filtrare, sortare, paginare prin query params</strong> — <code style="font-family:'DM Mono',monospace;color:var(--accent3);">/api/users?role=admin&sort=name&page=2</code>
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Returnează resursa creată/modificată</strong> — După POST/PUT/PATCH, returnează resursa completă în body — frontend-ul nu trebuie să facă un GET suplimentar.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══════ TIPURI DE COMUNICARE ═══════ -->
   <div class="concept-grid">
     <div class="concept-card">
@@ -316,6 +598,124 @@ app.<span style="color:#82aaff;">post</span>(<span style="color:#c3e88d;">"/api/
       <div class="concept-icon">📨</div>
       <div class="concept-title">Server-Sent Events</div>
       <div class="concept-desc">Serverul trimite actualizări în timp real, dar doar într-o direcție (server → client). Mai simplu decât WebSocket. Bun pentru feed-uri live.</div>
+    </div>
+  </div>
+
+  <!-- ═══════ GRAPHQL VS REST — COMPARAȚIE DETALIATĂ ═══════ -->
+  <h3 class="sub-section" id="graphql">🔮 GraphQL vs REST — Când folosești ce?</h3>
+
+  <div class="explanation-block">
+    <p>REST e simplu și predictibil, dar are o problemă: <span class="warn">over-fetching</span> și <span class="warn">under-fetching</span>. Când ceri <code style="font-family:'DM Mono',monospace;color:var(--accent3);">GET /api/users/42</code>, primești TOATE câmpurile user-ului — chiar dacă tu ai nevoie doar de nume și avatar. Sau, mai rău, trebuie să faci 3 cereri separate pentru a obține user-ul, postările lui, și comentariile — asta se numește "N+1 problem".</p>
+    <p><span class="highlight">GraphQL</span> rezolvă asta elegant: ai un singur endpoint (<code style="font-family:'DM Mono',monospace;color:var(--accent3);">/graphql</code>) și tu specifici exact ce date vrei, în ce structură. Serverul returnează exact ce ai cerut — nici mai mult, nici mai puțin. E ca și cum ai comanda la restaurant: în loc să primești un meniu fix (REST), tu alegi exact ce ingrediente vrei pe pizza (GraphQL).</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔮 GraphQL vs 📡 REST — Comparație side-by-side</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div style="padding:1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent);font-weight:600;margin-bottom:0.8rem;">📡 REST</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">Endpoint-uri multiple</strong> — Fiecare resursă are URL-ul ei: <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">/users</code>, <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">/posts</code>, <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">/comments</code>.<br><br>
+          <strong style="color:var(--accent3);">Structură fixă</strong> — Serverul decide ce câmpuri returnează. Primești tot, chiar dacă ai nevoie doar de 2 câmpuri.<br><br>
+          <strong style="color:var(--accent3);">Cereri multiple</strong> — Pentru date complexe (user + posts + comments), faci 3 cereri separate.<br><br>
+          <strong style="color:var(--accent3);">Versioning necesar</strong> — Când schimbi structura, creezi <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">/api/v2/users</code>.
+        </div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);font-weight:600;margin-bottom:0.8rem;">🔮 GraphQL</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">Un singur endpoint</strong> — Tot traficul merge la <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">/graphql</code>. Query-ul specifică ce vrei.<br><br>
+          <strong style="color:var(--accent3);">Structură flexibilă</strong> — Tu decizi ce câmpuri vrei. Ceri doar <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);">{ name, avatar }</code> și primești doar alea.<br><br>
+          <strong style="color:var(--accent3);">O singură cerere</strong> — Poți cere user + posts + comments într-un singur query. Serverul rezolvă tot.<br><br>
+          <strong style="color:var(--accent3);">Fără versioning</strong> — Adaugi câmpuri noi fără a strica clienții vechi. Depreciation graduală.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 Exemplu concret — Aceeași cerere în REST și GraphQL</h3>
+    <div style="margin-bottom:1rem;padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+        <strong style="color:var(--accent4);">Scenariul:</strong> Vrei să afișezi profilul unui user: numele, avatar-ul, și ultimele 3 postări (doar titlul și data).
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">📡 REST — 2 cereri</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#546e7a;">// Cererea 1: User-ul</span>
+<span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/users/42"</span>)
+  .<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());
+<span style="color:#546e7a;">// Primești: { id, name, email, avatar,</span>
+<span style="color:#546e7a;">//   bio, createdAt, role, ... }</span>
+<span style="color:#546e7a;">// (multe câmpuri de care nu ai nevoie)</span>
+
+<span style="color:#546e7a;">// Cererea 2: Postările</span>
+<span style="color:#c792ea;">const</span> posts = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/users/42/posts"</span>)
+  .<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());
+<span style="color:#546e7a;">// Primești array cu TOATE postările</span>
+<span style="color:#546e7a;">// și TOATE câmpurile fiecărei postări</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">
+          ❌ <strong>Over-fetching:</strong> Primești multe câmpuri inutile.<br>
+          ❌ <strong>Multiple cereri:</strong> 2 round-trips la server.<br>
+          ❌ <strong>Filtrare client-side:</strong> Trebuie să iei doar primele 3 postări în JavaScript.
+        </div>
+      </div>
+      <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔮 GraphQL — 1 cerere</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">const</span> query = <span style="color:#c3e88d;">`
+  query {
+    user(id: 42) {
+      name
+      avatar
+      posts(limit: 3) {
+        title
+        createdAt
+      }
+    }
+  }
+`</span>;
+
+<span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/graphql"</span>, {
+  <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+  <span style="color:var(--accent3);">body</span>: JSON.<span style="color:#82aaff;">stringify</span>({ query })
+}).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());
+
+<span style="color:#546e7a;">// Primești EXACT ce ai cerut:</span>
+<span style="color:#546e7a;">// { user: { name, avatar,</span>
+<span style="color:#546e7a;">//   posts: [{ title, createdAt }, ...] }}</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">
+          ✅ <strong>Exact ce ai nevoie:</strong> Doar câmpurile cerute.<br>
+          ✅ <strong>O singură cerere:</strong> Un round-trip la server.<br>
+          ✅ <strong>Filtrare server-side:</strong> Serverul returnează doar 3 postări.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🤔 Când folosești REST vs GraphQL?</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.6rem;">✅ FOLOSEȘTE REST CÂND:</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • API-ul e simplu, cu resurse clare (CRUD)<br>
+          • Structura datelor e stabilă și predictibilă<br>
+          • Vrei caching HTTP standard (GET e ușor de cache-uit)<br>
+          • Echipa e mică și nu ai nevoie de flexibilitate extremă<br>
+          • Vrei să folosești tooling standard (Postman, Swagger)
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">✅ FOLOSEȘTE GRAPHQL CÂND:</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • Ai date complexe, nested, cu multe relații<br>
+          • Frontend-ul are nevoi variate (mobile, web, desktop)<br>
+          • Vrei să eviți over-fetching și under-fetching<br>
+          • Echipa e mare — frontend și backend lucrează independent<br>
+          • Vrei introspection și documentație auto-generată
+        </div>
+      </div>
     </div>
   </div>
 
@@ -344,10 +744,351 @@ app.<span style="color:#82aaff;">post</span>(<span style="color:#c3e88d;">"/api/
     </div>
   </div>
 
+  <!-- ═══════ WEBSOCKET — DETALIAT CU COD ═══════ -->
+  <h3 class="sub-section" id="websocket">⚡ WebSocket — Comunicare în timp real</h3>
+
+  <div class="explanation-block">
+    <p>REST e perfect pentru majoritatea cazurilor, dar are o limitare fundamentală: <span class="highlight">e unidirecțional</span>. Clientul cere, serverul răspunde, conexiunea se închide. Dacă vrei să afli când apare un mesaj nou în chat, trebuie să faci polling — să întrebi serverul la fiecare 2 secunde "Ai ceva nou?" Asta e ineficient și lent.</p>
+    <p><span class="highlight">WebSocket</span> schimbă complet paradigma: în loc de cereri separate, deschizi o <span class="highlight">conexiune permanentă, bidirecțională</span> între client și server. Odată stabilită conexiunea, ambele părți pot trimite mesaje oricând, fără să aștepte o cerere. E ca un apel telefonic — vorbești liber, nu trimiți SMS-uri.</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Gândește-te la un walkie-talkie</strong>
+    <p>REST e ca SMS-urile — trimiți un mesaj, aștepți răspuns, trimiți altul. WebSocket e ca un walkie-talkie — ții butonul apăsat și vorbești continuu. Ambele părți pot vorbi oricând, fără să aștepte.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>⚡ Cum funcționează WebSocket — Pas cu pas</h3>
+    <ol class="step-list">
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">1</span>
+        <div><strong style="color:var(--accent);">Handshake HTTP</strong> — Conexiunea începe ca o cerere HTTP normală, dar cu header special: <code style="font-family:'DM Mono',monospace;color:var(--accent3);">Upgrade: websocket</code>. Clientul spune: "Vreau să upgrade-ez la WebSocket".</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(106,255,212,0.2);color:var(--accent3);">2</span>
+        <div><strong style="color:var(--accent3);">Serverul acceptă</strong> — Dacă serverul suportă WebSocket, răspunde cu <code style="font-family:'DM Mono',monospace;color:var(--accent3);">101 Switching Protocols</code>. De acum, conexiunea HTTP devine o conexiune WebSocket.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,208,106,0.2);color:var(--accent4);">3</span>
+        <div><strong style="color:var(--accent4);">Conexiune permanentă</strong> — Conexiunea rămâne deschisă. Nu mai e nevoie de handshake pentru fiecare mesaj. Ambele părți pot trimite date oricând.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">4</span>
+        <div><strong style="color:var(--accent);">Mesaje bidirecționale</strong> — Clientul trimite mesaje cu <code style="font-family:'DM Mono',monospace;color:var(--accent3);">socket.send()</code>. Serverul trimite mesaje când vrea. Clientul le primește prin event listener <code style="font-family:'DM Mono',monospace;color:var(--accent3);">socket.onmessage</code>.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,106,138,0.2);color:var(--accent2);">5</span>
+        <div><strong style="color:var(--accent2);">Închidere</strong> — Când nu mai e nevoie, oricare parte poate închide conexiunea cu <code style="font-family:'DM Mono',monospace;color:var(--accent2);">socket.close()</code>.</div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 WebSocket în practică — Cod Frontend (JavaScript)</h3>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Client-side — Conectare și trimitere mesaje</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Conectare la server WebSocket</span>
+<span style="color:#c792ea;">const</span> socket = <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">WebSocket</span>(<span style="color:#c3e88d;">"wss://chat.example.com"</span>);
+
+<span style="color:#546e7a;">// Event: conexiunea s-a deschis</span>
+socket.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"open"</span>, () => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"✅ Conectat la server"</span>);
+  
+  <span style="color:#546e7a;">// Trimite un mesaj</span>
+  socket.<span style="color:#82aaff;">send</span>(JSON.<span style="color:#82aaff;">stringify</span>({
+    <span style="color:var(--accent3);">type</span>: <span style="color:#c3e88d;">"join"</span>,
+    <span style="color:var(--accent3);">user</span>: <span style="color:#c3e88d;">"Maria"</span>,
+    <span style="color:var(--accent3);">room</span>: <span style="color:#c3e88d;">"general"</span>
+  }));
+});
+
+<span style="color:#546e7a;">// Event: primești mesaj de la server</span>
+socket.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"message"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> data = JSON.<span style="color:#82aaff;">parse</span>(event.data);
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"📨 Mesaj primit:"</span>, data);
+  
+  <span style="color:#546e7a;">// Afișează mesajul în UI</span>
+  <span style="color:#c792ea;">if</span> (data.type === <span style="color:#c3e88d;">"message"</span>) {
+    <span style="color:#82aaff;">displayMessage</span>(data.user, data.text);
+  }
+});
+
+<span style="color:#546e7a;">// Event: eroare</span>
+socket.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"error"</span>, (error) => {
+  console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"❌ Eroare WebSocket:"</span>, error);
+});
+
+<span style="color:#546e7a;">// Event: conexiunea s-a închis</span>
+socket.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"close"</span>, () => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"🔌 Deconectat de la server"</span>);
+});
+
+<span style="color:#546e7a;">// Funcție pentru a trimite mesaj în chat</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">sendMessage</span>(text) {
+  <span style="color:#c792ea;">if</span> (socket.readyState === WebSocket.OPEN) {
+    socket.<span style="color:#82aaff;">send</span>(JSON.<span style="color:#82aaff;">stringify</span>({
+      <span style="color:var(--accent3);">type</span>: <span style="color:#c3e88d;">"message"</span>,
+      <span style="color:var(--accent3);">text</span>: text
+    }));
+  }
+}</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔧 WebSocket pe Server — Exemplu Node.js (ws library)</h3>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔧 Server-side — Gestionare conexiuni</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// npm install ws</span>
+<span style="color:#c792ea;">const</span> WebSocket = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">"ws"</span>);
+<span style="color:#c792ea;">const</span> wss = <span style="color:#c792ea;">new</span> WebSocket.<span style="color:#82aaff;">Server</span>({ <span style="color:var(--accent3);">port</span>: <span style="color:#f78c6c;">8080</span> });
+
+<span style="color:#c792ea;">const</span> clients = <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Set</span>(); <span style="color:#546e7a;">// Toți clienții conectați</span>
+
+<span style="color:#546e7a;">// Event: client nou conectat</span>
+wss.<span style="color:#82aaff;">on</span>(<span style="color:#c3e88d;">"connection"</span>, (socket) => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"✅ Client nou conectat"</span>);
+  clients.<span style="color:#82aaff;">add</span>(socket);
+
+  <span style="color:#546e7a;">// Primește mesaj de la client</span>
+  socket.<span style="color:#82aaff;">on</span>(<span style="color:#c3e88d;">"message"</span>, (data) => {
+    <span style="color:#c792ea;">const</span> message = JSON.<span style="color:#82aaff;">parse</span>(data);
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"📨 Mesaj primit:"</span>, message);
+
+    <span style="color:#546e7a;">// Broadcast la toți clienții (chat)</span>
+    clients.<span style="color:#82aaff;">forEach</span>((client) => {
+      <span style="color:#c792ea;">if</span> (client.readyState === WebSocket.OPEN) {
+        client.<span style="color:#82aaff;">send</span>(JSON.<span style="color:#82aaff;">stringify</span>({
+          <span style="color:var(--accent3);">type</span>: <span style="color:#c3e88d;">"message"</span>,
+          <span style="color:var(--accent3);">user</span>: message.user,
+          <span style="color:var(--accent3);">text</span>: message.text,
+          <span style="color:var(--accent3);">timestamp</span>: <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Date</span>().<span style="color:#82aaff;">toISOString</span>()
+        }));
+      }
+    });
+  });
+
+  <span style="color:#546e7a;">// Client deconectat</span>
+  socket.<span style="color:#82aaff;">on</span>(<span style="color:#c3e88d;">"close"</span>, () => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"🔌 Client deconectat"</span>);
+    clients.<span style="color:#82aaff;">delete</span>(socket);
+  });
+});</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🎯 Cazuri de utilizare WebSocket</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">💬</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">CHAT ÎN TIMP REAL</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Mesajele apar instant pentru toți participanții. Fără polling, fără întârziere. Slack, Discord, WhatsApp Web — toate folosesc WebSocket.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🔔</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">NOTIFICĂRI LIVE</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Serverul trimite notificări instant când se întâmplă ceva (like nou, comentariu, follow). User-ul vede notificarea fără să refresh-uiască pagina.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🎮</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">JOCURI MULTIPLAYER</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Sincronizare în timp real între jucători. Fiecare mișcare e transmisă instant. Latență minimă — esențial pentru jocuri competitive.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📊</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">DASHBOARD-URI LIVE</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Grafice și metrici care se actualizează automat (analytics, monitoring, trading). Datele noi apar fără să faci refresh.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">✍️</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">EDITARE COLABORATIVĂ</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Google Docs, Figma, Notion — vezi ce scriu alții în timp real. Fiecare tastă apăsată e sincronizată instant cu toți colaboratorii.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📍</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">TRACKING ÎN TIMP REAL</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Uber, Bolt — vezi mașina pe hartă în timp real. Serverul trimite coordonatele GPS la fiecare secundă. Harta se actualizează fluid.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SERVER-SENT EVENTS — DETALIAT CU COD ═══════ -->
+  <h3 class="sub-section" id="sse">📨 Server-Sent Events (SSE) — Stream unidirecțional</h3>
+
+  <div class="explanation-block">
+    <p>WebSocket e puternic, dar uneori e overkill. Dacă ai nevoie doar ca <span class="highlight">serverul să trimită actualizări către client</span> (nu și invers), există o soluție mai simplă: <span class="highlight">Server-Sent Events (SSE)</span>. E ca un WebSocket, dar într-o singură direcție — server → client.</p>
+    <p>SSE folosește o conexiune HTTP normală, deschisă permanent, prin care serverul trimite evenimente text (de obicei JSON). E perfect pentru feed-uri live, notificări, progress bars, sau orice situație în care serverul "împinge" date către client, dar clientul nu trebuie să răspundă în timp real.</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Gândește-te la un buletin de știri live</strong>
+    <p>SSE e ca un TV — primești știri în continuu, dar tu nu poți răspunde înapoi prin TV. WebSocket e ca un apel video — ambele părți vorbesc. Dacă ai nevoie doar să "asculți", SSE e mai simplu.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>📨 SSE vs WebSocket — Diferențele cheie</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div style="padding:1.2rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent4);font-weight:600;margin-bottom:0.8rem;">📨 Server-Sent Events</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">Unidirecțional</strong> — Doar server → client. Clientul nu poate trimite mesaje prin SSE (dar poate face cereri HTTP separate).<br><br>
+          <strong style="color:var(--accent3);">HTTP standard</strong> — Folosește conexiune HTTP normală. Funcționează cu orice server HTTP.<br><br>
+          <strong style="color:var(--accent3);">Reconnect automat</strong> — Dacă conexiunea cade, browser-ul reconectează automat.<br><br>
+          <strong style="color:var(--accent3);">Text only</strong> — Trimite doar text (de obicei JSON). Nu suportă date binare.
+        </div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);font-weight:600;margin-bottom:0.8rem;">⚡ WebSocket</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">Bidirecțional</strong> — Ambele părți pot trimite mesaje oricând. Full-duplex communication.<br><br>
+          <strong style="color:var(--accent3);">Protocol dedicat</strong> — Upgrade de la HTTP la protocol WebSocket. Mai complex de configurat.<br><br>
+          <strong style="color:var(--accent3);">Reconnect manual</strong> — Trebuie să implementezi tu logica de reconnect.<br><br>
+          <strong style="color:var(--accent3);">Text & binar</strong> — Suportă atât text cât și date binare (imagini, fișiere).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 SSE în practică — Cod Frontend (JavaScript)</h3>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Client-side — Ascultare evenimente</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Conectare la endpoint SSE</span>
+<span style="color:#c792ea;">const</span> eventSource = <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">EventSource</span>(<span style="color:#c3e88d;">"/api/events"</span>);
+
+<span style="color:#546e7a;">// Ascultă evenimente de tip "message" (default)</span>
+eventSource.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"message"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> data = JSON.<span style="color:#82aaff;">parse</span>(event.data);
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"📨 Eveniment primit:"</span>, data);
+});
+
+<span style="color:#546e7a;">// Ascultă evenimente custom (cu nume specific)</span>
+eventSource.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"notification"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> notification = JSON.<span style="color:#82aaff;">parse</span>(event.data);
+  <span style="color:#82aaff;">showNotification</span>(notification.title, notification.body);
+});
+
+<span style="color:#546e7a;">// Ascultă evenimente de tip "update"</span>
+eventSource.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"update"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> update = JSON.<span style="color:#82aaff;">parse</span>(event.data);
+  <span style="color:#82aaff;">updateDashboard</span>(update);
+});
+
+<span style="color:#546e7a;">// Event: conexiunea s-a deschis</span>
+eventSource.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"open"</span>, () => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"✅ Conectat la stream SSE"</span>);
+});
+
+<span style="color:#546e7a;">// Event: eroare (conexiune pierdută)</span>
+eventSource.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"error"</span>, (error) => {
+  console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"❌ Eroare SSE:"</span>, error);
+  <span style="color:#546e7a;">// Browser-ul va încerca să reconecteze automat</span>
+});
+
+<span style="color:#546e7a;">// Închide conexiunea când nu mai ai nevoie</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">cleanup</span>() {
+  eventSource.<span style="color:#82aaff;">close</span>();
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"🔌 Deconectat de la stream"</span>);
+}</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔧 SSE pe Server — Exemplu Node.js (Express)</h3>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔧 Server-side — Trimitere evenimente</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">const</span> express = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">"express"</span>);
+<span style="color:#c792ea;">const</span> app = <span style="color:#82aaff;">express</span>();
+
+<span style="color:#c792ea;">const</span> clients = []; <span style="color:#546e7a;">// Lista de clienți conectați</span>
+
+<span style="color:#546e7a;">// Endpoint SSE</span>
+app.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"/api/events"</span>, (req, res) => {
+  <span style="color:#546e7a;">// Setează headere pentru SSE</span>
+  res.<span style="color:#82aaff;">setHeader</span>(<span style="color:#c3e88d;">"Content-Type"</span>, <span style="color:#c3e88d;">"text/event-stream"</span>);
+  res.<span style="color:#82aaff;">setHeader</span>(<span style="color:#c3e88d;">"Cache-Control"</span>, <span style="color:#c3e88d;">"no-cache"</span>);
+  res.<span style="color:#82aaff;">setHeader</span>(<span style="color:#c3e88d;">"Connection"</span>, <span style="color:#c3e88d;">"keep-alive"</span>);
+
+  <span style="color:#546e7a;">// Adaugă clientul în listă</span>
+  clients.<span style="color:#82aaff;">push</span>(res);
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`✅ Client conectat. Total: ${clients.length}`</span>);
+
+  <span style="color:#546e7a;">// Trimite mesaj inițial</span>
+  res.<span style="color:#82aaff;">write</span>(<span style="color:#c3e88d;">`data: ${JSON.stringify({ message: "Conectat" })}\n\n`</span>);
+
+  <span style="color:#546e7a;">// Când clientul se deconectează</span>
+  req.<span style="color:#82aaff;">on</span>(<span style="color:#c3e88d;">"close"</span>, () => {
+    <span style="color:#c792ea;">const</span> index = clients.<span style="color:#82aaff;">indexOf</span>(res);
+    clients.<span style="color:#82aaff;">splice</span>(index, <span style="color:#f78c6c;">1</span>);
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`🔌 Client deconectat. Total: ${clients.length}`</span>);
+  });
+});
+
+<span style="color:#546e7a;">// Funcție pentru a trimite evenimente la toți clienții</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">sendEventToAll</span>(eventName, data) {
+  <span style="color:#c792ea;">const</span> message = <span style="color:#c3e88d;">`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`</span>;
+  
+  clients.<span style="color:#82aaff;">forEach</span>((client) => {
+    client.<span style="color:#82aaff;">write</span>(message);
+  });
+}
+
+<span style="color:#546e7a;">// Exemplu: trimite notificare la fiecare 5 secunde</span>
+<span style="color:#82aaff;">setInterval</span>(() => {
+  <span style="color:#82aaff;">sendEventToAll</span>(<span style="color:#c3e88d;">"notification"</span>, {
+    <span style="color:var(--accent3);">title</span>: <span style="color:#c3e88d;">"Update"</span>,
+    <span style="color:var(--accent3);">body</span>: <span style="color:#c3e88d;">"Ai un mesaj nou"</span>,
+    <span style="color:var(--accent3);">timestamp</span>: <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Date</span>().<span style="color:#82aaff;">toISOString</span>()
+  });
+}, <span style="color:#f78c6c;">5000</span>);
+
+app.<span style="color:#82aaff;">listen</span>(<span style="color:#f78c6c;">3000</span>, () => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"🚀 Server SSE pornit"</span>));</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🎯 Când folosești SSE?</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">✅ FOLOSEȘTE SSE CÂND:</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • Ai nevoie doar de server → client (nu și invers)<br>
+          • Feed-uri live (știri, social media, sport scores)<br>
+          • Notificări push în browser<br>
+          • Progress bars pentru task-uri lungi<br>
+          • Monitoring dashboards (metrici, logs)<br>
+          • Vrei reconnect automat (SSE face asta gratis)
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">❌ NU FOLOSI SSE CÂND:</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • Ai nevoie de comunicare bidirecțională (chat, jocuri) → folosește WebSocket<br>
+          • Trebuie să trimiți date binare (imagini, fișiere) → WebSocket<br>
+          • Ai nevoie de latență ultra-mică (< 10ms) → WebSocket<br>
+          • Vrei control total asupra reconnect logic → WebSocket
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══════════════════════════════════════════════════════ -->
   <!-- ═══════ SECȚIUNEA 2: SECURITATE (EXTINSĂ) ═══════════ -->
   <!-- ═══════════════════════════════════════════════════════ -->
-  <h2>🛡️ Securitate — Cine are voie și cum</h2>
+  <h2 id="securitate">🛡️ Securitate — Cine are voie și cum</h2>
 
   <div class="explanation-block">
     <p>Când construiești o aplicație web, securitatea nu e un bonus — e fundația. Fiecare cerere care pleacă din browser-ul utilizatorului spre server trece prin mai multe "straturi de protecție". Dacă unul lipsește, aplicația ta e vulnerabilă. Hai să le luăm pe rând, ca o poveste: de la momentul în care user-ul apasă un buton, până când datele ajung în siguranță la server și înapoi.</p>
@@ -520,6 +1261,188 @@ app.<span style="color:#82aaff;">post</span>(<span style="color:#c3e88d;">"/api/
     </div>
   </div>
 
+  <!-- ═══════ OAUTH 2.0 — DETALIAT ═══════ -->
+  <h3 class="sub-section">🔐 OAuth 2.0 — "Login cu Google/Facebook"</h3>
+
+  <div class="explanation-block">
+    <p>Ai văzut butoanele "Login cu Google" sau "Login cu Facebook"? Asta e <span class="highlight">OAuth 2.0</span> în acțiune. În loc să creezi un cont nou cu parolă, te autentifici prin Google, iar aplicația primește permisiunea să acceseze anumite date despre tine (nume, email, avatar) — fără să vadă vreodată parola ta Google.</p>
+    <p>OAuth 2.0 nu e doar pentru "social login" — e un protocol de <span class="highlight">autorizare</span> (nu autentificare). Ideea: aplicația ta cere permisiunea să acceseze resurse de pe alt server (Google, GitHub, Spotify) în numele utilizatorului. User-ul aprobă, iar aplicația primește un <span class="highlight">access token</span> care îi permite să facă cereri la API-ul respectiv.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔐 Fluxul OAuth 2.0 — Pas cu pas (Authorization Code Flow)</h3>
+    <ol class="step-list">
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">1</span>
+        <div><strong style="color:var(--accent);">User-ul apasă "Login cu Google"</strong> — Aplicația ta redirecționează user-ul către Google cu un URL special: <code style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);">https://accounts.google.com/oauth?client_id=ABC&redirect_uri=https://app.ro/callback&scope=email,profile</code></div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(106,255,212,0.2);color:var(--accent3);">2</span>
+        <div><strong style="color:var(--accent3);">User-ul se loghează pe Google</strong> — Google îi cere user-ului să se autentifice (dacă nu e deja logat) și îi arată: "Aplicația X vrea acces la email-ul și profilul tău. Ești de acord?" User-ul aprobă.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,208,106,0.2);color:var(--accent4);">3</span>
+        <div><strong style="color:var(--accent4);">Google redirecționează înapoi cu un cod</strong> — Google trimite user-ul înapoi la aplicația ta la URL-ul <code style="font-family:'DM Mono',monospace;color:var(--accent3);">redirect_uri</code> cu un <span class="highlight">authorization code</span> în query string: <code style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent4);">https://app.ro/callback?code=XYZ123</code></div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(255,106,138,0.2);color:var(--accent2);">4</span>
+        <div><strong style="color:var(--accent2);">Backend-ul tău schimbă codul pe token</strong> — Backend-ul face o cerere POST la Google cu codul, client_id, și client_secret (secret pe care doar backend-ul îl cunoaște). Google verifică și returnează un <span class="highlight">access token</span> și un <span class="highlight">refresh token</span>.</div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(124,106,255,0.2);color:var(--accent);">5</span>
+        <div><strong style="color:var(--accent);">Aplicația folosește access token-ul</strong> — De acum, aplicația ta poate face cereri la API-ul Google în numele user-ului: <code style="font-family:'DM Mono',monospace;color:var(--accent3);">GET https://www.googleapis.com/oauth2/v1/userinfo</code> cu header <code style="font-family:'DM Mono',monospace;color:var(--accent4);">Authorization: Bearer ACCESS_TOKEN</code></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 OAuth 2.0 în practică — Exemplu cu Google</h3>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Frontend — Redirect către Google</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Când user-ul apasă "Login cu Google"</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">loginWithGoogle</span>() {
+  <span style="color:#c792ea;">const</span> clientId = <span style="color:#c3e88d;">"YOUR_CLIENT_ID.apps.googleusercontent.com"</span>;
+  <span style="color:#c792ea;">const</span> redirectUri = <span style="color:#c3e88d;">"https://yourapp.com/auth/callback"</span>;
+  <span style="color:#c792ea;">const</span> scope = <span style="color:#c3e88d;">"email profile"</span>;
+  
+  <span style="color:#c792ea;">const</span> authUrl = <span style="color:#c3e88d;">`https://accounts.google.com/o/oauth2/v2/auth?`</span> +
+    <span style="color:#c3e88d;">`client_id=${clientId}&`</span> +
+    <span style="color:#c3e88d;">`redirect_uri=${redirectUri}&`</span> +
+    <span style="color:#c3e88d;">`response_type=code&`</span> +
+    <span style="color:#c3e88d;">`scope=${scope}`</span>;
+  
+  <span style="color:#546e7a;">// Redirecționează user-ul către Google</span>
+  window.location.<span style="color:#82aaff;">href</span> = authUrl;
+}</div>
+    </div>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔧 Backend — Schimbă codul pe token</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Endpoint callback (Node.js/Express)</span>
+app.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"/auth/callback"</span>, <span style="color:#c792ea;">async</span> (req, res) => {
+  <span style="color:#c792ea;">const</span> { code } = req.query;
+
+  <span style="color:#546e7a;">// Schimbă authorization code pe access token</span>
+  <span style="color:#c792ea;">const</span> tokenResponse = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://oauth2.googleapis.com/token"</span>, {
+    <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--accent3);">headers</span>: { <span style="color:#c3e88d;">"Content-Type"</span>: <span style="color:#c3e88d;">"application/json"</span> },
+    <span style="color:var(--accent3);">body</span>: JSON.<span style="color:#82aaff;">stringify</span>({
+      <span style="color:var(--accent3);">code</span>: code,
+      <span style="color:var(--accent3);">client_id</span>: process.env.GOOGLE_CLIENT_ID,
+      <span style="color:var(--accent3);">client_secret</span>: process.env.GOOGLE_CLIENT_SECRET,
+      <span style="color:var(--accent3);">redirect_uri</span>: <span style="color:#c3e88d;">"https://yourapp.com/auth/callback"</span>,
+      <span style="color:var(--accent3);">grant_type</span>: <span style="color:#c3e88d;">"authorization_code"</span>
+    })
+  });
+
+  <span style="color:#c792ea;">const</span> { access_token } = <span style="color:#c792ea;">await</span> tokenResponse.<span style="color:#82aaff;">json</span>();
+
+  <span style="color:#546e7a;">// Folosește access token pentru a obține info user</span>
+  <span style="color:#c792ea;">const</span> userResponse = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://www.googleapis.com/oauth2/v1/userinfo"</span>, {
+    <span style="color:var(--accent3);">headers</span>: { <span style="color:#c3e88d;">"Authorization"</span>: <span style="color:#c3e88d;">`Bearer ${access_token}`</span> }
+  });
+
+  <span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> userResponse.<span style="color:#82aaff;">json</span>();
+  <span style="color:#546e7a;">// { id, email, name, picture }</span>
+
+  <span style="color:#546e7a;">// Creează sesiune pentru user în aplicația ta</span>
+  req.session.<span style="color:#82aaff;">userId</span> = user.id;
+  res.<span style="color:#82aaff;">redirect</span>(<span style="color:#c3e88d;">"/dashboard"</span>);
+});</div>
+    </div>
+  </div>
+
+  <!-- ═══════ API KEYS — DETALIAT ═══════ -->
+  <h3 class="sub-section">🔑 API Keys — Autentificare simplă</h3>
+
+  <div class="explanation-block">
+    <p>Cea mai simplă formă de autentificare API: <span class="highlight">API Key</span> — un string lung, aleatoriu, care identifică aplicația sau user-ul. E ca o parolă, dar pentru aplicații, nu pentru oameni. Trimiți key-ul cu fiecare cerere, iar serverul verifică dacă e valid.</p>
+    <p>API Keys sunt perfecte pentru <span class="highlight">server-to-server communication</span> sau pentru API-uri publice cu rate limiting. Dar atenție: <span class="warn">nu pune niciodată API keys în frontend JavaScript</span> — oricine poate vedea codul sursă și poate fura key-ul. Folosește-le doar pe backend.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔑 Cum funcționează API Keys</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1rem;">
+      <div style="padding:1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">📍 API Key în Header</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Trimite key-ul în header</span>
+<span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/data"</span>, {
+  <span style="color:var(--accent3);">headers</span>: {
+    <span style="color:#c3e88d;">"X-API-Key"</span>: <span style="color:#c3e88d;">"sk_live_abc123xyz"</span>
+  }
+});</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;">Cel mai comun. Header-ul poate avea orice nume: <code style="font-family:'DM Mono',monospace;color:var(--accent3);">X-API-Key</code>, <code style="font-family:'DM Mono',monospace;color:var(--accent3);">Authorization</code>, etc.</div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">📍 API Key în Query String</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Trimite key-ul în URL</span>
+<span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(
+  <span style="color:#c3e88d;">"/api/data?api_key=sk_live_abc123xyz"</span>
+);</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;">⚠️ Mai puțin sigur — key-ul apare în URL și poate fi logat în history browser sau server logs.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔧 Verificare API Key pe Server (Express.js)</h3>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Middleware pentru verificare API key</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">requireApiKey</span>(req, res, next) {
+  <span style="color:#c792ea;">const</span> apiKey = req.<span style="color:#82aaff;">headers</span>[<span style="color:#c3e88d;">"x-api-key"</span>];
+
+  <span style="color:#c792ea;">if</span> (!apiKey) {
+    <span style="color:#c792ea;">return</span> res.<span style="color:#82aaff;">status</span>(<span style="color:#f78c6c;">401</span>).<span style="color:#82aaff;">json</span>({ <span style="color:var(--accent3);">error</span>: <span style="color:#c3e88d;">"API key lipsește"</span> });
+  }
+
+  <span style="color:#546e7a;">// Verifică în baza de date</span>
+  <span style="color:#c792ea;">const</span> validKey = db.apiKeys.<span style="color:#82aaff;">find</span>(apiKey);
+
+  <span style="color:#c792ea;">if</span> (!validKey) {
+    <span style="color:#c792ea;">return</span> res.<span style="color:#82aaff;">status</span>(<span style="color:#f78c6c;">403</span>).<span style="color:#82aaff;">json</span>({ <span style="color:var(--accent3);">error</span>: <span style="color:#c3e88d;">"API key invalid"</span> });
+  }
+
+  <span style="color:#546e7a;">// Atașează info despre client la request</span>
+  req.client = validKey.client;
+  <span style="color:#82aaff;">next</span>();
+}
+
+<span style="color:#546e7a;">// Protejează endpoint-ul</span>
+app.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"/api/data"</span>, requireApiKey, (req, res) => {
+  res.<span style="color:#82aaff;">json</span>({ <span style="color:var(--accent3);">message</span>: <span style="color:#c3e88d;">`Bună, ${req.client.name}!`</span> });
+});</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔐 Comparație: JWT vs OAuth 2.0 vs API Keys</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.6rem;">🎫 JWT</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong>Când:</strong> Autentificare user în aplicația ta.<br>
+          <strong>Avantaj:</strong> Stateless, nu trebuie să verifici în DB.<br>
+          <strong>Dezavantaj:</strong> Nu poți invalida token-ul înainte de expirare.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">🔐 OAuth 2.0</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong>Când:</strong> Acces la resurse de pe alt server (Google, GitHub).<br>
+          <strong>Avantaj:</strong> User-ul nu îți dă parola. Permisiuni granulare.<br>
+          <strong>Dezavantaj:</strong> Complex de implementat.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.6rem;">🔑 API Keys</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong>Când:</strong> Server-to-server, API-uri publice.<br>
+          <strong>Avantaj:</strong> Simplu, ușor de implementat.<br>
+          <strong>Dezavantaj:</strong> Dacă e furat, e compromis până îl revoci.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══════ CORS — DETALIAT ═══════ -->
   <h3 class="sub-section">🌐 CORS — Cine are voie să vorbească cu serverul tău</h3>
 
@@ -679,6 +1602,861 @@ app.<span style="color:#82aaff;">use</span>(<span style="color:#82aaff;">cors</s
     </div>
   </div>
 
+  <!-- ═══════ RATE LIMITING — DETALIAT ═══════ -->
+  <h3 class="sub-section">⏱️ Rate Limiting — Protecție contra abuzului</h3>
+
+  <div class="explanation-block">
+    <p>Imaginează-ți că ai un API public. Un atacator (sau un bot) face 10,000 de cereri pe secundă către serverul tău. Serverul se supraîncarcă, cade, și utilizatorii legitimi nu mai pot accesa aplicația. Asta se numește <span class="warn">Denial of Service (DoS)</span>.</p>
+    <p><span class="highlight">Rate limiting</span> e mecanismul prin care limitezi câte cereri poate face un client într-o perioadă de timp. De exemplu: maxim 100 de cereri pe minut per IP sau per API key. Dacă depășește limita, serverul returnează <code style="font-family:'DM Mono',monospace;color:var(--accent2);">429 Too Many Requests</code> și clientul trebuie să aștepte.</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Gândește-te la un magazin cu intrare limitată</strong>
+    <p>Rate limiting e ca un bodyguard la intrarea în magazin care spune: "Maxim 5 persoane pe minut pot intra". Dacă vin 20 de persoane deodată, primele 5 intră, restul așteaptă. Asta previne aglomerația și asigură că toată lumea are o experiență bună.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>⏱️ Strategii de Rate Limiting</h3>
+    <div style="display:grid;grid-template-columns:1fr;gap:0.8rem;margin-bottom:1.5rem;">
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.5rem;">🪣 FIXED WINDOW (Fereastră fixă)</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Limitează cereri per interval fix (ex: 100 cereri per minut). La începutul fiecărui minut, contorul se resetează la 0.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ Simplu de implementat<br>
+          ❌ Vulnerabil la "burst" la granița intervalului (99 cereri la 00:59, 100 la 01:00 = 199 în 2 secunde)
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">🔄 SLIDING WINDOW (Fereastră glisantă)</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Limitează cereri în ultimele N secunde/minute. Fereastra "glisează" continuu — nu se resetează brusc.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ Mai precis, previne burst-uri<br>
+          ❌ Mai complex, necesită stocarea timestamp-urilor
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.5rem;">🪙 TOKEN BUCKET (Găleată cu jetoane)</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Fiecare client are o "găleată" cu jetoane. Fiecare cerere consumă un jeton. Găleata se umple automat cu X jetoane pe secundă. Dacă găleata e goală, cererea e respinsă.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ Permite burst-uri controlate (dacă ai jetoane acumulate)<br>
+          ✅ Flexibil și fair<br>
+          ❌ Mai complex de implementat
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔧 Implementare Rate Limiting pe Server (Express.js)</h3>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔧 Server-side — express-rate-limit</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// npm install express-rate-limit</span>
+<span style="color:#c792ea;">const</span> rateLimit = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">"express-rate-limit"</span>);
+
+<span style="color:#546e7a;">// Configurare rate limiter</span>
+<span style="color:#c792ea;">const</span> limiter = <span style="color:#82aaff;">rateLimit</span>({
+  <span style="color:var(--accent3);">windowMs</span>: <span style="color:#f78c6c;">60</span> * <span style="color:#f78c6c;">1000</span>,        <span style="color:#546e7a;">// 1 minut</span>
+  <span style="color:var(--accent3);">max</span>: <span style="color:#f78c6c;">100</span>,                  <span style="color:#546e7a;">// Max 100 cereri per minut</span>
+  <span style="color:var(--accent3);">message</span>: <span style="color:#c3e88d;">"Prea multe cereri. Încearcă din nou mai târziu."</span>,
+  <span style="color:var(--accent3);">standardHeaders</span>: <span style="color:#f78c6c;">true</span>,  <span style="color:#546e7a;">// Returnează info în headers</span>
+  <span style="color:var(--accent3);">legacyHeaders</span>: <span style="color:#f78c6c;">false</span>
+});
+
+<span style="color:#546e7a;">// Aplică la toate rutele</span>
+app.<span style="color:#82aaff;">use</span>(limiter);
+
+<span style="color:#546e7a;">// Sau doar la anumite rute</span>
+app.<span style="color:#82aaff;">post</span>(<span style="color:#c3e88d;">"/api/login"</span>, limiter, (req, res) => {
+  <span style="color:#546e7a;">// Login logic</span>
+});</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🖥️ Gestionare Rate Limit pe Client — Retry cu Exponential Backoff</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>Când primești <code style="font-family:'DM Mono',monospace;color:var(--accent2);">429 Too Many Requests</code>, nu încerca imediat din nou — asta agravează problema. În schimb, folosește <span class="highlight">exponential backoff</span>: așteaptă 1 secundă, apoi 2, apoi 4, apoi 8, etc. Asta dă serverului timp să se recupereze.</p>
+    </div>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Client-side — Retry logic</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">async</span> <span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchWithRetry</span>(url, options = {}, maxRetries = <span style="color:#f78c6c;">3</span>) {
+  <span style="color:#c792ea;">let</span> retries = <span style="color:#f78c6c;">0</span>;
+  
+  <span style="color:#c792ea;">while</span> (retries <= maxRetries) {
+    <span style="color:#c792ea;">try</span> {
+      <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(url, options);
+      
+      <span style="color:#546e7a;">// Dacă primești 429, așteaptă și încearcă din nou</span>
+      <span style="color:#c792ea;">if</span> (response.status === <span style="color:#f78c6c;">429</span>) {
+        <span style="color:#c792ea;">const</span> retryAfter = response.headers.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"Retry-After"</span>);
+        <span style="color:#c792ea;">const</span> waitTime = retryAfter 
+          ? <span style="color:#82aaff;">parseInt</span>(retryAfter) * <span style="color:#f78c6c;">1000</span>
+          : Math.<span style="color:#82aaff;">pow</span>(<span style="color:#f78c6c;">2</span>, retries) * <span style="color:#f78c6c;">1000</span>; <span style="color:#546e7a;">// Exponential backoff</span>
+        
+        console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`⏱️ Rate limited. Aștept ${waitTime / 1000}s...`</span>);
+        <span style="color:#c792ea;">await</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Promise</span>(resolve => <span style="color:#82aaff;">setTimeout</span>(resolve, waitTime));
+        retries++;
+        <span style="color:#c792ea;">continue</span>;
+      }
+      
+      <span style="color:#546e7a;">// Succes sau altă eroare</span>
+      <span style="color:#c792ea;">return</span> response;
+      
+    } <span style="color:#c792ea;">catch</span> (error) {
+      <span style="color:#c792ea;">if</span> (retries === maxRetries) <span style="color:#c792ea;">throw</span> error;
+      retries++;
+      <span style="color:#c792ea;">await</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Promise</span>(resolve => 
+        <span style="color:#82aaff;">setTimeout</span>(resolve, Math.<span style="color:#82aaff;">pow</span>(<span style="color:#f78c6c;">2</span>, retries) * <span style="color:#f78c6c;">1000</span>)
+      );
+    }
+  }
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchWithRetry</span>(<span style="color:#c3e88d;">"/api/data"</span>)
+  .<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>📊 Headere Rate Limit — Ce returnează serverul</h3>
+    <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+      <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+        Când serverul aplică rate limiting, de obicei returnează headere care îți spun câte cereri mai poți face:
+      </div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:var(--accent3);">X-RateLimit-Limit</span>: <span style="color:#f78c6c;">100</span>          <span style="color:#546e7a;">// Limita totală per interval</span>
+<span style="color:var(--accent3);">X-RateLimit-Remaining</span>: <span style="color:#f78c6c;">42</span>       <span style="color:#546e7a;">// Câte cereri mai poți face</span>
+<span style="color:var(--accent3);">X-RateLimit-Reset</span>: <span style="color:#f78c6c;">1735689600</span>    <span style="color:#546e7a;">// Timestamp când se resetează</span>
+<span style="color:var(--accent3);">Retry-After</span>: <span style="color:#f78c6c;">60</span>                  <span style="color:#546e7a;">// Câte secunde să aștepți (când primești 429)</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:0.8rem;line-height:1.5;">
+        Frontend-ul poate citi aceste headere și poate afișa un mesaj user-ului: "Ai mai rămas 42 de cereri în acest minut" sau "Așteaptă 60 de secunde înainte să încerci din nou".
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ API VERSIONING — DETALIAT ═══════ -->
+  <h3 class="sub-section">🔢 API Versioning — Evoluție fără să strici clienții vechi</h3>
+
+  <div class="explanation-block">
+    <p>Aplicația ta evoluează. Adaugi funcționalități noi, schimbi structura datelor, îmbunătățești performanța. Dar ce se întâmplă cu clienții care folosesc deja API-ul tău — aplicații mobile, integrări terțe, scripturi automatizate? Dacă schimbi API-ul fără avertisment, <span class="warn">le strici aplicațiile</span>.</p>
+    <p><span class="highlight">API versioning</span> e soluția: menții mai multe versiuni ale API-ului în paralel. Clienții vechi continuă să folosească <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v1</code>, iar clienții noi pot folosi <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v2</code> cu funcționalitățile noi. Când toată lumea a migrat, poți deprecia <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v1</code>.</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Gândește-te la versiunile de iOS</strong>
+    <p>Apple lansează iOS 18, dar nu forțează toată lumea să upgrade-eze instant. iOS 17 continuă să funcționeze. Aplicațiile pot suporta ambele versiuni. După un an, Apple oprește suportul pentru iOS 16. La fel funcționează și API versioning.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔢 Strategii de Versioning</h3>
+    <div style="display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div style="padding:1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent);font-weight:600;margin-bottom:0.8rem;">1️⃣ URL VERSIONING (cel mai comun)</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+          Versiunea e în URL. Simplu, vizibil, ușor de cache-uit.
+        </div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:0.6rem;"><span style="color:#82aaff;">GET</span> <span style="color:#c3e88d;">/api/v1/users</span>      <span style="color:#546e7a;">// Versiunea veche</span>
+<span style="color:#82aaff;">GET</span> <span style="color:#c3e88d;">/api/v2/users</span>      <span style="color:#546e7a;">// Versiunea nouă</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ Clar și explicit — vezi imediat ce versiune folosești<br>
+          ✅ Ușor de implementat — rute separate în cod<br>
+          ✅ Funcționează cu orice client (browser, cURL, Postman)<br>
+          ❌ URL-ul se schimbă — trebuie să actualizezi toate referințele
+        </div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);font-weight:600;margin-bottom:0.8rem;">2️⃣ HEADER VERSIONING</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+          Versiunea e în header. URL-ul rămâne același, dar specifici versiunea în fiecare cerere.
+        </div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:0.6rem;"><span style="color:#82aaff;">GET</span> <span style="color:#c3e88d;">/api/users</span>
+<span style="color:var(--accent3);">Accept-Version</span>: <span style="color:#c3e88d;">v2</span>
+
+<span style="color:#546e7a;">// Sau cu Content-Type custom</span>
+<span style="color:var(--accent3);">Accept</span>: <span style="color:#c3e88d;">application/vnd.myapp.v2+json</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ URL-ul rămâne curat și stabil<br>
+          ✅ Respectă principiile REST (resursa e aceeași, reprezentarea diferă)<br>
+          ❌ Mai puțin vizibil — trebuie să citești headerele<br>
+          ❌ Mai greu de testat manual (trebuie să setezi headere)
+        </div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent4);font-weight:600;margin-bottom:0.8rem;">3️⃣ QUERY PARAMETER VERSIONING</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+          Versiunea e în query string. Flexibil, dar mai puțin elegant.
+        </div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:0.6rem;"><span style="color:#82aaff;">GET</span> <span style="color:#c3e88d;">/api/users?version=2</span>
+<span style="color:#82aaff;">GET</span> <span style="color:#c3e88d;">/api/users?v=2</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          ✅ Ușor de testat — doar adaugi <code style="font-family:'DM Mono',monospace;color:var(--accent4);">?v=2</code> în URL<br>
+          ✅ Flexibil — poți combina cu alți parametri<br>
+          ❌ Poluează URL-ul cu parametri non-funcționali<br>
+          ❌ Poate crea confuzie cu parametrii de filtrare
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 Implementare Versioning pe Server (Express.js)</h3>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔧 URL Versioning — Rute separate</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Versiunea 1 — structură veche</span>
+app.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"/api/v1/users/:id"</span>, (req, res) => {
+  <span style="color:#c792ea;">const</span> user = db.users.<span style="color:#82aaff;">find</span>(req.params.id);
+  res.<span style="color:#82aaff;">json</span>({
+    <span style="color:var(--accent3);">id</span>: user.id,
+    <span style="color:var(--accent3);">name</span>: user.name,
+    <span style="color:var(--accent3);">email</span>: user.email
+  });
+});
+
+<span style="color:#546e7a;">// Versiunea 2 — structură nouă (cu avatar și role)</span>
+app.<span style="color:#82aaff;">get</span>(<span style="color:#c3e88d;">"/api/v2/users/:id"</span>, (req, res) => {
+  <span style="color:#c792ea;">const</span> user = db.users.<span style="color:#82aaff;">find</span>(req.params.id);
+  res.<span style="color:#82aaff;">json</span>({
+    <span style="color:var(--accent3);">id</span>: user.id,
+    <span style="color:var(--accent3);">fullName</span>: user.name,      <span style="color:#546e7a;">// Redenumit</span>
+    <span style="color:var(--accent3);">email</span>: user.email,
+    <span style="color:var(--accent3);">avatar</span>: user.avatar,      <span style="color:#546e7a;">// Nou</span>
+    <span style="color:var(--accent3);">role</span>: user.role           <span style="color:#546e7a;">// Nou</span>
+  });
+});</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>📋 Best Practices pentru Versioning</h3>
+    <div style="display:grid;grid-template-columns:1fr;gap:0.8rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Documentează schimbările</strong> — Changelog clar: ce s-a schimbat între v1 și v2? Ce e depreciat? Ce e nou?
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Depreciation graduală</strong> — Nu ștergi v1 peste noapte. Anunță cu 6-12 luni înainte: "v1 va fi oprită pe 1 ianuarie 2025".
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Semantic Versioning</strong> — Folosește <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v1</code>, <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v2</code>, <code style="font-family:'DM Mono',monospace;color:var(--accent3);">v3</code> pentru breaking changes. Pentru bug fixes și îmbunătățiri minore, nu schimba versiunea majoră.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Default la ultima versiune stabilă</strong> — Dacă clientul nu specifică versiunea, folosește ultima versiune stabilă (nu beta/alpha).
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">✓ Backward compatibility când e posibil</strong> — Dacă poți adăuga câmpuri noi fără să strici clienții vechi, fă-o. Nu e nevoie de versiune nouă pentru fiecare schimbare mică.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ REQUEST/RESPONSE INTERCEPTORS — DETALIAT ═══════ -->
+  <h3 class="sub-section">🔌 Request/Response Interceptors — Logică centralizată</h3>
+
+  <div class="explanation-block">
+    <p>Imaginează-ți că faci 50 de cereri API în aplicația ta. La fiecare cerere trebuie să atașezi token-ul JWT, să setezi headere, să loghezi cererea pentru debugging. Dacă scrii asta manual de 50 de ori, codul devine repetitiv și greu de întreținut. Ce se întâmplă când vrei să schimbi formatul token-ului? Trebuie să modifici 50 de locuri.</p>
+    <p><span class="highlight">Interceptors</span> (interceptori) rezolvă asta elegant: sunt funcții care "interceptează" cererile înainte să fie trimise și răspunsurile înainte să ajungă la cod. Poți adăuga logică centralizată — autentificare, logging, error handling, retry logic — într-un singur loc.</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Gândește-te la un filtru de apă</strong>
+    <p>Interceptorul e ca un filtru prin care trece toată apa (toate cererile). Înainte să bei apa (să folosești răspunsul), filtrul curăță impuritățile (gestionează erorile, transformă datele). Nu trebuie să filtrezi manual fiecare pahar.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔌 Cum funcționează Interceptors</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div style="padding:1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent);font-weight:600;margin-bottom:0.8rem;">📤 REQUEST INTERCEPTOR</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+          Se execută <strong>înainte</strong> ca cererea să fie trimisă la server. Poți modifica cererea: adăuga headere, token-uri, loga cererea, etc.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Cazuri de utilizare:</strong><br>
+          • Atașează JWT token la fiecare cerere<br>
+          • Adaugă timestamp sau request ID<br>
+          • Loghează cererea pentru debugging<br>
+          • Modifică URL-ul (ex: adaugă prefix)
+        </div>
+      </div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);font-weight:600;margin-bottom:0.8rem;">📥 RESPONSE INTERCEPTOR</div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:0.8rem;">
+          Se execută <strong>după</strong> ce primești răspunsul de la server, dar <strong>înainte</strong> să ajungă la codul tău. Poți transforma datele, gestiona erori, etc.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Cazuri de utilizare:</strong><br>
+          • Gestionează erori global (401, 403, 500)<br>
+          • Transformă datele (ex: parse date strings)<br>
+          • Loghează răspunsul<br>
+          • Refresh token automat când expiră
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 Implementare Interceptors — Fetch Wrapper</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>Fetch API nativ nu are interceptors built-in, dar poți crea un wrapper care adaugă această funcționalitate. Iată un exemplu complet:</p>
+    </div>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Fetch Wrapper cu Interceptors</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Creează un API client cu interceptors</span>
+<span style="color:#c792ea;">class</span> <span style="color:#82aaff;">ApiClient</span> {
+  <span style="color:#82aaff;">constructor</span>(baseURL) {
+    <span style="color:#c792ea;">this</span>.baseURL = baseURL;
+    <span style="color:#c792ea;">this</span>.requestInterceptors = [];
+    <span style="color:#c792ea;">this</span>.responseInterceptors = [];
+  }
+
+  <span style="color:#546e7a;">// Adaugă request interceptor</span>
+  <span style="color:#82aaff;">addRequestInterceptor</span>(fn) {
+    <span style="color:#c792ea;">this</span>.requestInterceptors.<span style="color:#82aaff;">push</span>(fn);
+  }
+
+  <span style="color:#546e7a;">// Adaugă response interceptor</span>
+  <span style="color:#82aaff;">addResponseInterceptor</span>(fn) {
+    <span style="color:#c792ea;">this</span>.responseInterceptors.<span style="color:#82aaff;">push</span>(fn);
+  }
+
+  <span style="color:#c792ea;">async</span> <span style="color:#82aaff;">fetch</span>(url, options = {}) {
+    <span style="color:#c792ea;">let</span> config = { ...options, <span style="color:var(--accent3);">url</span>: <span style="color:#c792ea;">this</span>.baseURL + url };
+
+    <span style="color:#546e7a;">// Rulează request interceptors</span>
+    <span style="color:#c792ea;">for</span> (<span style="color:#c792ea;">const</span> interceptor <span style="color:#c792ea;">of</span> <span style="color:#c792ea;">this</span>.requestInterceptors) {
+      config = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">interceptor</span>(config);
+    }
+
+    <span style="color:#546e7a;">// Trimite cererea</span>
+    <span style="color:#c792ea;">let</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(config.url, config);
+
+    <span style="color:#546e7a;">// Rulează response interceptors</span>
+    <span style="color:#c792ea;">for</span> (<span style="color:#c792ea;">const</span> interceptor <span style="color:#c792ea;">of</span> <span style="color:#c792ea;">this</span>.responseInterceptors) {
+      response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">interceptor</span>(response);
+    }
+
+    <span style="color:#c792ea;">return</span> response;
+  }
+}
+
+<span style="color:#546e7a;">// Creează instanță</span>
+<span style="color:#c792ea;">const</span> api = <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">ApiClient</span>(<span style="color:#c3e88d;">"https://api.example.com"</span>);
+
+<span style="color:#546e7a;">// Request interceptor: adaugă JWT token</span>
+api.<span style="color:#82aaff;">addRequestInterceptor</span>(<span style="color:#c792ea;">async</span> (config) => {
+  <span style="color:#c792ea;">const</span> token = localStorage.<span style="color:#82aaff;">getItem</span>(<span style="color:#c3e88d;">"jwt"</span>);
+  <span style="color:#c792ea;">if</span> (token) {
+    config.headers = {
+      ...config.headers,
+      <span style="color:#c3e88d;">"Authorization"</span>: <span style="color:#c3e88d;">`Bearer ${token}`</span>
+    };
+  }
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"📤 Request:"</span>, config.url);
+  <span style="color:#c792ea;">return</span> config;
+});
+
+<span style="color:#546e7a;">// Response interceptor: gestionează erori</span>
+api.<span style="color:#82aaff;">addResponseInterceptor</span>(<span style="color:#c792ea;">async</span> (response) => {
+  <span style="color:#c792ea;">if</span> (response.status === <span style="color:#f78c6c;">401</span>) {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"❌ Unauthorized — redirect la login"</span>);
+    window.location.<span style="color:#82aaff;">href</span> = <span style="color:#c3e88d;">"/login"</span>;
+  }
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"📥 Response:"</span>, response.status);
+  <span style="color:#c792ea;">return</span> response;
+});
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> api.<span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/users"</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🎯 Cazuri practice de utilizare</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">🔐</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">AUTENTIFICARE AUTOMATĂ</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Request interceptor atașează JWT token la fiecare cerere. Nu mai scrii <code style="font-family:'DM Mono',monospace;color:var(--accent4);">Authorization</code> header manual.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">🔄</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">REFRESH TOKEN AUTOMAT</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Când primești 401, response interceptor face automat refresh token și reîncearcă cererea originală.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">📊</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">LOGGING & ANALYTICS</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Loghează toate cererile și răspunsurile pentru debugging. Trimite metrici la analytics (câte cereri, cât durează, etc).
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">⚠️</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">ERROR HANDLING GLOBAL</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Gestionează erori 500, 503 într-un singur loc. Afișează toast notification sau redirect la pagină de eroare.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">⏱️</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">LOADING STATES</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Request interceptor setează <code style="font-family:'DM Mono',monospace;color:var(--accent4);">isLoading = true</code>. Response interceptor setează <code style="font-family:'DM Mono',monospace;color:var(--accent4);">isLoading = false</code>. UI-ul afișează spinner automat.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem;">🔧</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">TRANSFORMARE DATE</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          Response interceptor transformă date strings în obiecte Date, normalizează structura datelor, sau adaugă câmpuri computed.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ ERROR HANDLING PATTERNS — DETALIAT ═══════ -->
+  <h3 class="sub-section" id="best-practices">⚠️ Error Handling — Gestionare robustă a erorilor</h3>
+
+  <div class="explanation-block">
+    <p>Într-o lume perfectă, toate cererile API reușesc. În realitate, serverul poate fi down, rețeaua poate fi lentă, user-ul poate pierde conexiunea WiFi, sau poate introduce date invalide. <span class="warn">Dacă nu gestionezi erorile corect, aplicația ta se strică și user-ul vede un ecran alb sau un mesaj criptic</span>.</p>
+    <p><span class="highlight">Error handling</span> bun înseamnă: detectezi eroarea, înțelegi ce s-a întâmplat, încerci să o rezolvi automat (dacă e posibil), și afișezi un mesaj clar user-ului. Nu "Error 500" — ci "Serverul nu răspunde. Încearcă din nou în câteva minute."</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🔍 Tipuri de erori API</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">🌐 ERORI DE REȚEA</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Cererea nu ajunge la server. WiFi picat, server offline, timeout.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Detectare:</strong> <code style="font-family:'DM Mono',monospace;color:var(--accent4);">fetch()</code> aruncă excepție.<br>
+          <strong>Soluție:</strong> Retry automat, afișează mesaj "Verifică conexiunea".
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">❌ ERORI HTTP (4xx, 5xx)</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Serverul răspunde, dar cu eroare. 400 (date invalide), 401 (neautentificat), 500 (server error).
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Detectare:</strong> <code style="font-family:'DM Mono',monospace;color:var(--accent4);">response.ok === false</code><br>
+          <strong>Soluție:</strong> Verifică status code, afișează mesaj specific.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">📦 ERORI DE PARSING</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Răspunsul nu e JSON valid sau structura e neașteptată.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Detectare:</strong> <code style="font-family:'DM Mono',monospace;color:var(--accent4);">response.json()</code> aruncă excepție.<br>
+          <strong>Soluție:</strong> Validează răspunsul, fallback la valori default.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">⏱️ TIMEOUT</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.5rem;">
+          Cererea durează prea mult (> 30 secunde). Serverul e lent sau blocat.
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+          <strong>Detectare:</strong> Implementezi timeout manual cu <code style="font-family:'DM Mono',monospace;color:var(--accent4);">AbortController</code>.<br>
+          <strong>Soluție:</strong> Anulează cererea, afișează mesaj "Serverul e lent".
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💻 Pattern complet de Error Handling</h3>
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🖥️ Fetch cu Error Handling complet</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">async</span> <span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchUserData</span>(userId) {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Timeout de 10 secunde</span>
+    <span style="color:#c792ea;">const</span> controller = <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">AbortController</span>();
+    <span style="color:#c792ea;">const</span> timeoutId = <span style="color:#82aaff;">setTimeout</span>(() => controller.<span style="color:#82aaff;">abort</span>(), <span style="color:#f78c6c;">10000</span>);
+
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/api/users/${userId}`</span>, {
+      <span style="color:var(--accent3);">signal</span>: controller.signal
+    });
+
+    <span style="color:#82aaff;">clearTimeout</span>(timeoutId);
+
+    <span style="color:#546e7a;">// Verifică dacă cererea a reușit</span>
+    <span style="color:#c792ea;">if</span> (!response.ok) {
+      <span style="color:#546e7a;">// Gestionează erori HTTP specifice</span>
+      <span style="color:#c792ea;">if</span> (response.status === <span style="color:#f78c6c;">404</span>) {
+        <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">"User-ul nu există"</span>);
+      } <span style="color:#c792ea;">else</span> <span style="color:#c792ea;">if</span> (response.status === <span style="color:#f78c6c;">401</span>) {
+        <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">"Nu ești autentificat. Loghează-te."</span>);
+      } <span style="color:#c792ea;">else</span> <span style="color:#c792ea;">if</span> (response.status === <span style="color:#f78c6c;">403</span>) {
+        <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">"Nu ai permisiuni să vezi acest user"</span>);
+      } <span style="color:#c792ea;">else</span> <span style="color:#c792ea;">if</span> (response.status >= <span style="color:#f78c6c;">500</span>) {
+        <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">"Serverul are probleme. Încearcă mai târziu."</span>);
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">`Eroare: ${response.status}`</span>);
+      }
+    }
+
+    <span style="color:#546e7a;">// Parse JSON</span>
+    <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+
+    <span style="color:#546e7a;">// Validează structura datelor</span>
+    <span style="color:#c792ea;">if</span> (!data.id || !data.name) {
+      <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">"Răspunsul serverului e invalid"</span>);
+    }
+
+    <span style="color:#c792ea;">return</span> data;
+
+  } <span style="color:#c792ea;">catch</span> (error) {
+    <span style="color:#546e7a;">// Gestionează erori de rețea</span>
+    <span style="color:#c792ea;">if</span> (error.name === <span style="color:#c3e88d;">"AbortError"</span>) {
+      console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"⏱️ Timeout: Cererea a durat prea mult"</span>);
+      <span style="color:#82aaff;">showNotification</span>(<span style="color:#c3e88d;">"Serverul e lent. Încearcă din nou."</span>);
+    } <span style="color:#c792ea;">else</span> <span style="color:#c792ea;">if</span> (error.message === <span style="color:#c3e88d;">"Failed to fetch"</span>) {
+      console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"🌐 Eroare de rețea: Nu pot ajunge la server"</span>);
+      <span style="color:#82aaff;">showNotification</span>(<span style="color:#c3e88d;">"Verifică conexiunea la internet."</span>);
+    } <span style="color:#c792ea;">else</span> {
+      console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"❌ Eroare:"</span>, error.message);
+      <span style="color:#82aaff;">showNotification</span>(error.message);
+    }
+
+    <span style="color:#546e7a;">// Returnează valoare default sau re-throw</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#f78c6c;">null</span>; <span style="color:#546e7a;">// sau throw error;</span>
+  }
+}</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>🔄 Retry Logic — Încearcă din nou automat</h3>
+    <div class="explanation-block" style="background:transparent;border:none;padding:0 0 1rem 0;">
+      <p>Pentru erori temporare (rețea instabilă, server supraîncărcat), are sens să încerci din nou automat. Dar nu imediat — așteaptă puțin între încercări (exponential backoff).</p>
+    </div>
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.8rem;">🔄 Retry cu Exponential Backoff</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">async</span> <span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchWithRetry</span>(url, options = {}, maxRetries = <span style="color:#f78c6c;">3</span>) {
+  <span style="color:#c792ea;">for</span> (<span style="color:#c792ea;">let</span> attempt = <span style="color:#f78c6c;">0</span>; attempt <= maxRetries; attempt++) {
+    <span style="color:#c792ea;">try</span> {
+      <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(url, options);
+      
+      <span style="color:#546e7a;">// Dacă e eroare 5xx (server error), retry</span>
+      <span style="color:#c792ea;">if</span> (response.status >= <span style="color:#f78c6c;">500</span> && attempt < maxRetries) {
+        <span style="color:#c792ea;">const</span> delay = Math.<span style="color:#82aaff;">pow</span>(<span style="color:#f78c6c;">2</span>, attempt) * <span style="color:#f78c6c;">1000</span>; <span style="color:#546e7a;">// 1s, 2s, 4s</span>
+        console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`⏱️ Retry ${attempt + 1}/${maxRetries} în ${delay}ms`</span>);
+        <span style="color:#c792ea;">await</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Promise</span>(r => <span style="color:#82aaff;">setTimeout</span>(r, delay));
+        <span style="color:#c792ea;">continue</span>;
+      }
+      
+      <span style="color:#c792ea;">return</span> response;
+      
+    } <span style="color:#c792ea;">catch</span> (error) {
+      <span style="color:#546e7a;">// Eroare de rețea — retry</span>
+      <span style="color:#c792ea;">if</span> (attempt < maxRetries) {
+        <span style="color:#c792ea;">const</span> delay = Math.<span style="color:#82aaff;">pow</span>(<span style="color:#f78c6c;">2</span>, attempt) * <span style="color:#f78c6c;">1000</span>;
+        console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`⏱️ Retry ${attempt + 1}/${maxRetries} în ${delay}ms`</span>);
+        <span style="color:#c792ea;">await</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Promise</span>(r => <span style="color:#82aaff;">setTimeout</span>(r, delay));
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:#c792ea;">throw</span> error; <span style="color:#546e7a;">// Ultima încercare a eșuat</span>
+      }
+    }
+  }
+}</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <h3>💬 Mesaje user-friendly — Ce afișezi user-ului</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">❌ MESAJE PROASTE</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • "Error 500"<br>
+          • "Failed to fetch"<br>
+          • "Unexpected token in JSON"<br>
+          • "Network request failed"<br>
+          • "Something went wrong"
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;">
+          User-ul nu înțelege ce s-a întâmplat și ce poate face.
+        </div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">✅ MESAJE BUNE</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          • "Serverul nu răspunde. Încearcă din nou în câteva minute."<br>
+          • "Verifică conexiunea la internet."<br>
+          • "User-ul nu există. Verifică ID-ul."<br>
+          • "Nu ești autentificat. Loghează-te."<br>
+          • "Datele introduse sunt invalide. Verifică formularul."
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;">
+          User-ul înțelege problema și știe ce să facă.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ INTERACTIVE EXAMPLES ═══════ -->
+  <h2>💻 Exemple Interactive — Vezi comunicarea în acțiune</h2>
+
+  <div class="explanation-block">
+    <p>Teoria e importantă, dar să vedem cum funcționează în practică. Următoarele exemple interactive demonstrează comunicarea reală între frontend și backend.</p>
+  </div>
+
+  <!-- Interactive Example 1: Complete Application Demo -->
+  <div class="interactive-example" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem;">
+    <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;margin-bottom:1rem;color:var(--text);">📱 Exemplu 1: Aplicație completă — Fetch + Display</h3>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">
+      Acest exemplu demonstrează un flux complet: apasă butonul, frontend-ul face o cerere la un API public (JSONPlaceholder), primește datele, și le afișează. Observă cum se folosesc Promises, async/await, error handling, și DOM manipulation — toate conceptele pe care le-ai învățat.
+    </p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);margin-bottom:0.8rem;">📤 FRONTEND CODE</div>
+        <pre style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin:0;"><code><span style="color:#c792ea;">async</span> <span style="color:#c792ea;">function</span> <span style="color:#82aaff;">loadUser</span>() {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Afișează loading</span>
+    output.textContent = <span style="color:#c3e88d;">"⏳ Se încarcă..."</span>;
+    
+    <span style="color:#546e7a;">// Fetch de la API public</span>
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(
+      <span style="color:#c3e88d;">"https://jsonplaceholder.typicode.com/users/1"</span>
+    );
+    
+    <span style="color:#546e7a;">// Verifică status</span>
+    <span style="color:#c792ea;">if</span> (!response.ok) {
+      <span style="color:#c792ea;">throw</span> <span style="color:#c792ea;">new</span> <span style="color:#82aaff;">Error</span>(<span style="color:#c3e88d;">`HTTP ${response.status}`</span>);
+    }
+    
+    <span style="color:#546e7a;">// Parse JSON</span>
+    <span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+    
+    <span style="color:#546e7a;">// Afișează datele</span>
+    output.innerHTML = <span style="color:#c3e88d;">`
+      &lt;strong&gt;${user.name}&lt;/strong&gt;&lt;br&gt;
+      📧 ${user.email}&lt;br&gt;
+      🏢 ${user.company.name}
+    `</span>;
+  } <span style="color:#c792ea;">catch</span> (error) {
+    output.textContent = <span style="color:#c3e88d;">`❌ Eroare: ${error.message}`</span>;
+  }
+}</code></pre>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.8rem;">📥 OUTPUT</div>
+        <div id="example1-output" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:150px;font-size:0.9rem;color:var(--text);line-height:1.7;">
+          Apasă butonul pentru a încărca datele...
+        </div>
+      </div>
+    </div>
+    
+    <button onclick="runExample1()" style="background:var(--accent);color:#fff;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;">
+      ▶ Rulează Exemplul
+    </button>
+  </div>
+
+  <!-- Interactive Example 2: REST API Interaction -->
+  <div class="interactive-example" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem;">
+    <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;margin-bottom:1rem;color:var(--text);">🔄 Exemplu 2: REST API — GET, POST, DELETE</h3>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">
+      Acest exemplu demonstrează operațiile CRUD (Create, Read, Delete) pe un API REST. Observă cum fiecare metodă HTTP (GET, POST, DELETE) are un scop specific și returnează coduri de status diferite.
+    </p>
+    
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+      <button onclick="runExample2('GET')" style="background:rgba(106,255,212,0.15);color:var(--accent3);border:1px solid rgba(106,255,212,0.3);padding:0.8rem;border-radius:8px;font-family:'DM Mono',monospace;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;">
+        GET /posts/1
+      </button>
+      <button onclick="runExample2('POST')" style="background:rgba(124,106,255,0.15);color:var(--accent);border:1px solid rgba(124,106,255,0.3);padding:0.8rem;border-radius:8px;font-family:'DM Mono',monospace;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;">
+        POST /posts
+      </button>
+      <button onclick="runExample2('DELETE')" style="background:rgba(255,106,138,0.15);color:var(--accent2);border:1px solid rgba(255,106,138,0.3);padding:0.8rem;border-radius:8px;font-family:'DM Mono',monospace;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;">
+        DELETE /posts/1
+      </button>
+    </div>
+    
+    <div id="example2-output" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;color:var(--muted);min-height:120px;overflow-x:auto;">
+      Selectează o operație pentru a vedea cererea și răspunsul...
+    </div>
+  </div>
+
+  <!-- Interactive Example 3: Real-time Communication Demo -->
+  <div class="interactive-example" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem;">
+    <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;margin-bottom:1rem;color:var(--text);">⚡ Exemplu 3: Simulare comunicare în timp real</h3>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;">
+      Acest exemplu simulează comunicarea în timp real (similar cu WebSocket sau SSE). Serverul "trimite" actualizări la fiecare 2 secunde. Observă diferența față de REST — nu mai faci cereri repetate (polling), ci primești date când serverul decide.
+    </p>
+    
+    <div style="display:flex;gap:1rem;margin-bottom:1.5rem;">
+      <button onclick="startRealtime()" id="startBtn" style="background:var(--accent3);color:#000;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;">
+        ▶ Start Stream
+      </button>
+      <button onclick="stopRealtime()" id="stopBtn" style="background:var(--accent2);color:#fff;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;opacity:0.5;" disabled>
+        ⏸ Stop Stream
+      </button>
+    </div>
+    
+    <div id="example3-output" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:150px;max-height:300px;overflow-y:auto;font-family:'DM Mono',monospace;font-size:0.8rem;line-height:1.7;color:var(--text);">
+      <div style="color:var(--muted);">Apasă "Start Stream" pentru a începe...</div>
+    </div>
+  </div>
+
+  <script>
+    // Example 1: Complete Application
+    async function runExample1() {
+      const output = document.getElementById('example1-output');
+      try {
+        output.textContent = "⏳ Se încarcă...";
+        output.style.color = "var(--muted)";
+        
+        const response = await fetch("https://jsonplaceholder.typicode.com/users/1");
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const user = await response.json();
+        
+        output.innerHTML = `
+          <div style="color:var(--text);">
+            <strong style="color:var(--accent3);font-size:1.1rem;">${user.name}</strong><br>
+            <div style="margin-top:0.8rem;line-height:1.8;">
+              📧 <span style="color:var(--accent4);">${user.email}</span><br>
+              🏢 ${user.company.name}<br>
+              🌐 ${user.website}<br>
+              📍 ${user.address.city}, ${user.address.street}
+            </div>
+          </div>
+        `;
+        output.style.color = "var(--text)";
+      } catch (error) {
+        output.textContent = `❌ Eroare: ${error.message}`;
+        output.style.color = "var(--accent2)";
+      }
+    }
+
+    // Example 2: REST API Operations
+    async function runExample2(method) {
+      const output = document.getElementById('example2-output');
+      output.textContent = `⏳ Se execută ${method}...`;
+      
+      try {
+        let url = "https://jsonplaceholder.typicode.com/posts/1";
+        let options = { method };
+        let requestInfo = `📤 REQUEST:\n${method} ${url}\n`;
+        
+        if (method === 'POST') {
+          url = "https://jsonplaceholder.typicode.com/posts";
+          options.headers = { 'Content-Type': 'application/json' };
+          options.body = JSON.stringify({
+            title: 'Test Post',
+            body: 'Acesta este un post de test',
+            userId: 1
+          });
+          requestInfo = `📤 REQUEST:\n${method} ${url}\nContent-Type: application/json\n\nBody:\n${options.body}\n`;
+        }
+        
+        const response = await fetch(url, options);
+        const data = method !== 'DELETE' ? await response.json() : {};
+        
+        let responseInfo = `\n📥 RESPONSE:\nStatus: ${response.status} ${response.statusText}\n`;
+        
+        if (method === 'GET') {
+          responseInfo += `\nData:\n${JSON.stringify(data, null, 2)}`;
+        } else if (method === 'POST') {
+          responseInfo += `\n✅ Post creat cu ID: ${data.id}\n${JSON.stringify(data, null, 2)}`;
+        } else if (method === 'DELETE') {
+          responseInfo += `\n✅ Post șters cu succes`;
+        }
+        
+        output.textContent = requestInfo + responseInfo;
+        output.style.color = "var(--accent3)";
+      } catch (error) {
+        output.textContent = `❌ Eroare: ${error.message}`;
+        output.style.color = "var(--accent2)";
+      }
+    }
+
+    // Example 3: Real-time Communication
+    let realtimeInterval = null;
+    let messageCount = 0;
+    
+    function startRealtime() {
+      const output = document.getElementById('example3-output');
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      
+      startBtn.disabled = true;
+      startBtn.style.opacity = '0.5';
+      stopBtn.disabled = false;
+      stopBtn.style.opacity = '1';
+      
+      messageCount = 0;
+      output.innerHTML = '<div style="color:var(--accent3);">🟢 Conectat la stream...</div>';
+      
+      realtimeInterval = setInterval(() => {
+        messageCount++;
+        const timestamp = new Date().toLocaleTimeString('ro-RO');
+        const messages = [
+          `📨 Mesaj nou de la Maria`,
+          `💬 Comentariu nou la postarea ta`,
+          `👍 Cineva a dat like la poza ta`,
+          `🔔 Ai o notificare nouă`,
+          `📊 Raport generat cu succes`,
+          `✅ Task completat: "Revizuire cod"`
+        ];
+        const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+        
+        const newMessage = `<div style="padding:0.5rem;margin-bottom:0.5rem;background:rgba(106,255,212,0.08);border-left:3px solid var(--accent3);border-radius:4px;">
+          <span style="color:var(--accent4);">[${timestamp}]</span> ${randomMsg}
+        </div>`;
+        
+        output.innerHTML += newMessage;
+        output.scrollTop = output.scrollHeight;
+        
+        if (messageCount >= 10) {
+          stopRealtime();
+          output.innerHTML += '<div style="color:var(--muted);margin-top:1rem;">🔴 Stream oprit automat după 10 mesaje</div>';
+        }
+      }, 2000);
+    }
+    
+    function stopRealtime() {
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      
+      if (realtimeInterval) {
+        clearInterval(realtimeInterval);
+        realtimeInterval = null;
+      }
+      
+      startBtn.disabled = false;
+      startBtn.style.opacity = '1';
+      stopBtn.disabled = true;
+      stopBtn.style.opacity = '0.5';
+    }
+  </script>
+
   <!-- ═══════ CHAT ECHIPĂ ═══════ -->
   <div class="diagram">
     <h3>💬 Cum comunică echipele în practică</h3>
@@ -722,6 +2500,214 @@ app.<span style="color:#82aaff;">use</span>(<span style="color:#82aaff;">cors</s
     </div>
   </div>
 
+  <!-- ═══════ CÂND FOLOSEȘTI CE? — GHID COMPLET ═══════ -->
+  <h2>🎯 Când folosești ce? — Ghid de decizie</h2>
+
+  <div class="explanation-block">
+    <p>Ai învățat despre REST, GraphQL, WebSocket, SSE, JWT, OAuth, și multe altele. Dar când folosești fiecare? Iată un ghid practic bazat pe scenarii reale.</p>
+  </div>
+
+  <div class="diagram">
+    <h3>🗺️ Harta deciziilor — Alege tehnologia potrivită</h3>
+    
+    <div style="display:grid;grid-template-columns:1fr;gap:1.5rem;margin-bottom:2rem;">
+      <!-- Scenario 1: Simple CRUD App -->
+      <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:1rem;">
+          📝 Scenariul 1: Aplicație CRUD simplă (blog, to-do list, magazin)
+        </div>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">
+          <strong>Ce ai nevoie:</strong> Citești, creezi, modifici, ștergi resurse (posts, tasks, products). Operații simple, fără date complexe nested.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">✅ FOLOSEȘTE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • <strong>REST API</strong> — Simplu, predictibil, ușor de învățat<br>
+              • <strong>JWT</strong> — Pentru autentificare user<br>
+              • <strong>HTTPS</strong> — Obligatoriu pentru securitate<br>
+              • <strong>CORS</strong> — Dacă frontend e pe alt domeniu
+            </div>
+          </div>
+          <div style="padding:1rem;background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">❌ NU AI NEVOIE DE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • GraphQL — Prea complex pentru CRUD simplu<br>
+              • WebSocket — Nu ai nevoie de real-time<br>
+              • OAuth — Doar dacă vrei "Login cu Google"
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 2: Complex Data Requirements -->
+      <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--accent3);margin-bottom:1rem;">
+          🔮 Scenariul 2: Date complexe, nested, cu multe relații
+        </div>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">
+          <strong>Ce ai nevoie:</strong> User + posts + comments + likes, totul într-o singură cerere. Sau: mobile app vrea doar 3 câmpuri, web app vrea 10 câmpuri.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">✅ FOLOSEȘTE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • <strong>GraphQL</strong> — Flexibilitate maximă, o singură cerere<br>
+              • <strong>JWT</strong> — Autentificare<br>
+              • <strong>HTTPS</strong> — Securitate<br>
+              • <strong>Rate Limiting</strong> — Previne abuzul
+            </div>
+          </div>
+          <div style="padding:1rem;background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">⚠️ ATENȚIE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • GraphQL e mai complex de învățat<br>
+              • Caching e mai dificil decât cu REST<br>
+              • Ai nevoie de tooling special (Apollo, Relay)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 3: Real-time Features -->
+      <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--accent4);margin-bottom:1rem;">
+          ⚡ Scenariul 3: Funcționalități în timp real (chat, notificări, jocuri)
+        </div>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">
+          <strong>Ce ai nevoie:</strong> Mesajele apar instant, notificările vin fără să refresh-uiești, jucătorii văd mișcările celorlalți în timp real.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">✅ FOLOSEȘTE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • <strong>WebSocket</strong> — Pentru chat, jocuri (bidirecțional)<br>
+              • <strong>SSE</strong> — Pentru notificări, feed-uri (unidirecțional)<br>
+              • <strong>JWT</strong> — Autentificare la conexiune<br>
+              • <strong>HTTPS/WSS</strong> — Securitate
+            </div>
+          </div>
+          <div style="padding:1rem;background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">❌ NU FOLOSI</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • REST cu polling — Ineficient, lent, consumă resurse<br>
+              • Dacă nu ai nevoie de real-time, REST e suficient
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 4: Third-party Integration -->
+      <div style="background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--accent2);margin-bottom:1rem;">
+          🔐 Scenariul 4: Integrare cu servicii terțe (Google, GitHub, Spotify)
+        </div>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">
+          <strong>Ce ai nevoie:</strong> "Login cu Google", acces la API-ul GitHub pentru a citi repo-uri, sau acces la playlist-urile Spotify ale user-ului.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">✅ FOLOSEȘTE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • <strong>OAuth 2.0</strong> — Standard pentru autorizare<br>
+              • <strong>HTTPS</strong> — Obligatoriu<br>
+              • <strong>PKCE</strong> — Pentru aplicații mobile/SPA<br>
+              • <strong>Refresh Tokens</strong> — Pentru acces pe termen lung
+            </div>
+          </div>
+          <div style="padding:1rem;background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.5rem;">⚠️ ATENȚIE</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • Nu stoca access tokens în localStorage (XSS risk)<br>
+              • Folosește HttpOnly cookies pentru refresh tokens<br>
+              • Verifică întotdeauna scope-urile (permisiunile)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 5: Public API -->
+      <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.5rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:1rem;">
+          🌐 Scenariul 5: API public pentru dezvoltatori terți
+        </div>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">
+          <strong>Ce ai nevoie:</strong> Construiești un API pe care alți dezvoltatori îl vor folosi (ca Stripe, Twilio, SendGrid).
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.5rem;">✅ OBLIGATORIU</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • <strong>API Keys</strong> — Autentificare simplă<br>
+              • <strong>Rate Limiting</strong> — Previne abuzul<br>
+              • <strong>Versioning</strong> — /api/v1, /api/v2<br>
+              • <strong>Documentație</strong> — Swagger/OpenAPI<br>
+              • <strong>HTTPS</strong> — Obligatoriu<br>
+              • <strong>Webhook-uri</strong> — Pentru notificări async
+            </div>
+          </div>
+          <div style="padding:1rem;background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.2);border-radius:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent4);margin-bottom:0.5rem;">💡 BEST PRACTICES</div>
+            <div style="font-size:0.85rem;color:var(--text);line-height:1.6;">
+              • Returnează coduri de status corecte (200, 201, 400, 401, 500)<br>
+              • Mesaje de eroare clare și consistente<br>
+              • Sandbox environment pentru testing<br>
+              • Changelog pentru fiecare versiune
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SUMAR FINAL ═══════ -->
+  <h2>📚 Ce ai învățat — Sumar final</h2>
+
+  <div class="explanation-block">
+    <p>Comunicarea între componentele unei aplicații e mult mai mult decât "trimite o cerere, primește un răspuns". E un sistem complex care combină protocoale (HTTP, WebSocket), arhitecturi (REST, GraphQL), securitate (HTTPS, JWT, CORS), și best practices (error handling, rate limiting, versioning).</p>
+    <p>Cele mai importante lecții:</p>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="concept-icon">🔗</div>
+      <div class="concept-title">TOTUL SE LEAGĂ</div>
+      <div class="concept-desc">Internet, HTTP, Promises, Async/Await, Fetch API — toate conceptele pe care le-ai învățat se combină pentru a crea comunicarea între frontend și backend. Fiecare piesă are rolul ei.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🛡️</div>
+      <div class="concept-title">SECURITATEA E ESENȚIALĂ</div>
+      <div class="concept-desc">HTTPS, JWT, CORS, XSS/CSRF protection — nu sunt opționale. Fără ele, aplicația ta e vulnerabilă. Securitatea se construiește în fiecare strat, nu se adaugă la final.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">⚠️</div>
+      <div class="concept-title">ERORILE SUNT NORMALE</div>
+      <div class="concept-desc">Rețeaua cade, serverul e lent, user-ul introduce date greșite. Error handling bun înseamnă: detectezi eroarea, încerci să o rezolvi automat (retry), și afișezi mesaje clare user-ului.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🎯</div>
+      <div class="concept-title">ALEGE TEHNOLOGIA POTRIVITĂ</div>
+      <div class="concept-desc">REST pentru CRUD simplu, GraphQL pentru date complexe, WebSocket pentru real-time, OAuth pentru integrări terțe. Nu există o soluție universală — depinde de cerințe.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;padding:2rem;background:linear-gradient(135deg, rgba(124,106,255,0.1) 0%, rgba(106,255,212,0.1) 100%);border:1px solid rgba(124,106,255,0.2);border-radius:16px;text-align:center;">
+    <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--text);margin-bottom:1rem;">
+      🎉 Felicitări!
+    </div>
+    <div style="font-size:1.1rem;color:var(--text);line-height:1.7;max-width:700px;margin:0 auto;">
+      Ai parcurs întreaga călătorie — de la fundamentele Internetului până la comunicarea complexă între componente. Acum înțelegi cum funcționează aplicațiile web moderne de la cap la coadă. Următorul pas? <strong style="color:var(--accent3);">Construiește ceva!</strong> Ia conceptele pe care le-ai învățat și pune-le în practică.
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="internet.html" style="padding:0.8rem 1.5rem;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.2s;">
+        ← Revizuiește de la început
+      </a>
+      <a href="../index.html" style="padding:0.8rem 1.5rem;background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.2s;">
+        🏠 Înapoi la Acasă
+      </a>
+    </div>
+  </div>
+
 </div>
 
 <footer style="text-align:center;padding:2.5rem 2rem;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted);">
@@ -740,6 +2726,36 @@ app.<span style="color:#82aaff;">use</span>(<span style="color:#82aaff;">cors</s
 <a href="#" id="scrollTop" aria-label="Scroll to top" style="position:fixed;bottom:2rem;right:2rem;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--accent);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;visibility:hidden;transition:all 0.3s;z-index:999;text-decoration:none;">↑</a>
 
 <script src="../js/navbar.js"></script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = Array.from(document.querySelectorAll('[id]')).filter(el => {
+  const id = el.getAttribute('id');
+  return ['de-ce-exista', 'cum-se-leaga', 'frontend-backend', 'rest-api', 'graphql', 'websocket', 'sse', 'securitate', 'best-practices'].includes(id);
+});
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+});
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
 <script>
   const scrollBtn = document.getElementById('scrollTop');
   window.addEventListener('scroll', () => {

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OOP & Clase — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* Class Diagrams */
+  .class-diagram {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+
+  .class-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem; margin-bottom: 1rem;
+  }
+  .class-box .class-name {
+    font-family: 'DM Mono', monospace; font-size: 0.9rem;
+    color: var(--accent); font-weight: 600; margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+  }
+  .class-box .class-members {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--muted); line-height: 1.8;
+  }
+  .class-box .class-members .member {
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .class-box .class-members .member-icon {
+    color: var(--accent3); font-size: 0.7rem;
+  }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item active" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există OOP?</a></li>
+      <li><a href="#ce-este">Ce este OOP?</a></li>
+      <li><a href="#cum-functioneaza">Cum funcționează clasele?</a></li>
+      <li><a href="#proprietati-metode">Proprietăți și metode</a></li>
+      <li><a href="#constructor">Constructorul</a></li>
+      <li><a href="#encapsulare">Encapsularea</a></li>
+      <li><a href="#cand-folosesti">Când să folosești OOP?</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="oop">
+  <div class="section-header">
+    <div class="section-tag">Tema 03</div>
+    <h1>OOP &<br>Clase în JavaScript</h1>
+    <p class="section-intro">Programarea orientată pe obiecte (OOP) este o metodă de organizare a codului care grupează date și funcționalitate împreună, făcând programele mai ușor de înțeles, întreținut și extins.</p>
+  </div>
+
+  <!-- WHY DOES OOP EXIST -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="de-ce-exista" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">De ce există OOP?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      În anii '60 și '70, pe măsură ce programele deveneau mai complexe, programatorii s-au confruntat cu o problemă majoră: codul devenea imposibil de gestionat. Aveai sute de funcții și mii de variabile globale care puteau fi modificate de oriunde. Când ceva se strica, era extrem de greu să găsești cauza — orice funcție putea modifica orice variabilă.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      OOP a apărut ca soluție la această problemă de organizare. Ideea de bază: în loc să ai date și funcții separate, le grupezi împreună în "obiecte". Un obiect conține atât datele (proprietăți) cât și funcțiile care operează pe acele date (metode). Astfel, codul devine modular — fiecare obiect este responsabil pentru propria sa stare și comportament.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Astăzi, OOP este folosit în majoritatea aplicațiilor moderne. JavaScript, Python, Java, C++ — toate suportă OOP pentru că face codul mai ușor de organizat, reutilizat și extins. Când construiești o aplicație complexă, OOP îți oferă structura necesară pentru a nu te pierde în haos.
+    </p>
+  </div>
+
+  <!-- WHAT IS OOP -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="ce-este" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Ce este OOP? Clase și obiecte</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      OOP se bazează pe două concepte fundamentale: <strong>clase</strong> și <strong>obiecte</strong>. O clasă este un șablon (blueprint) care descrie ce proprietăți și metode va avea un obiect. Un obiect este o instanță concretă creată din acel șablon, cu valori specifice pentru proprietăți.
+    </p>
+
+    <div class="analogy">
+      <strong>Gândește-te la o fabrică de mașini</strong>
+      <p>O <strong style="color:var(--accent)">clasă</strong> e ca planul tehnic al unei mașini — descrie ce componente are (motor, roți, volan), ce caracteristici (culoare, viteză maximă), și ce poate face (accelerează, frânează). Un <strong style="color:var(--accent3)">obiect</strong> e mașina reală ieșită din fabrică, cu valori concrete: o Ferrari roșie cu motor V12. Din același plan poți produce 1000 de mașini diferite — fiecare e o <em>instanță</em> a clasei.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> Într-o fabrică, planul tehnic este un document fizic separat de mașini. În programare, clasa este cod care există în memorie și poate fi executat. Când creezi un obiect cu <code>new Car()</code>, JavaScript alocă memorie pentru acel obiect și îl conectează la clasa sa prin lanțul de prototipuri (prototype chain).
+      </p>
+    </div>
+  </div>
+
+  <!-- HOW DOES IT WORK - CLASSES -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="cum-functioneaza" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Cum funcționează clasele? Mecanica internă</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      O clasă în JavaScript este un șablon care definește structura și comportamentul obiectelor. Când declari o clasă, specifici trei lucruri esențiale: ce proprietăți va avea fiecare obiect, cum se inițializează acele proprietăți (constructor), și ce metode (funcții) pot fi apelate pe obiect.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Să vedem pas cu pas ce se întâmplă când definești o clasă și creezi obiecte din ea:
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">🏗️ Pașii creării și utilizării unei clase</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent);">1</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Definirea clasei — Creezi șablonul</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când scrii <code style="color:var(--accent);">class Car { ... }</code>, JavaScript creează un constructor function și îi atașează metodele la proprietatea <code>prototype</code>. Clasa în sine nu ocupă mult spațiu — este doar o definiție, nu date concrete.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent);">2</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Constructorul — Inițializarea obiectului</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Metoda specială <code style="color:var(--accent);">constructor()</code> se execută automat când creezi un obiect cu <code>new</code>. Aici setezi valorile inițiale ale proprietăților folosind <code>this</code>. De exemplu, <code>this.brand = brand</code> creează o proprietate <code>brand</code> pe obiectul nou creat.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent3);">3</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Instanțierea — Crearea obiectului în memorie</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când scrii <code style="color:var(--accent3);">new Car("Ferrari", "red")</code>, JavaScript alocă memorie pentru un obiect nou, execută constructorul cu argumentele date, și returnează referința către obiectul creat. Fiecare obiect are propriul spațiu în memorie pentru proprietăți.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent3);">4</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Lanțul de prototipuri — Conectarea la metode</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Obiectul creat are o legătură internă (<code>__proto__</code>) către <code>Car.prototype</code>, unde sunt stocate metodele clasei. Când apelezi <code>ferrari.accelerate()</code>, JavaScript caută metoda mai întâi pe obiect, apoi pe <code>Car.prototype</code>. Astfel, toate instanțele împart aceleași metode, economisind memorie.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(255,208,106,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent4);">5</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Stocarea proprietăților — Date specifice fiecărui obiect</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Fiecare obiect stochează propriile valori pentru proprietăți. <code>ferrari.brand</code> este "Ferrari", iar <code>bmw.brand</code> este "BMW" — sunt spații de memorie separate. Proprietățile sunt stocate direct pe obiect, nu pe prototip, pentru că fiecare instanță are valori diferite.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL DIAGRAM -->
+  <div class="diagram" style="margin-bottom:2rem;">
+    <h3>📐 Clasa ca șablon → Obiecte ca instanțe</h3>
+    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;">Această diagramă arată relația dintre clasă (șablonul) și obiectele create din ea. Clasa definește structura, iar fiecare obiect are propriile valori.</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;align-items:start;">
+      <div>
+        <div style="background:var(--surface2);border:2px solid var(--accent);border-radius:12px;padding:1.2rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:1rem;text-align:center;">📐 class Car</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.8rem;padding-bottom:0.8rem;border-bottom:1px solid var(--border);">
+            <div style="color:var(--accent3);font-weight:600;margin-bottom:0.4rem;">Proprietăți (date):</div>
+            <div style="font-family:'DM Mono',monospace;line-height:1.8;">
+              • brand: string<br>
+              • color: string<br>
+              • speed: number
+            </div>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);">
+            <div style="color:var(--accent4);font-weight:600;margin-bottom:0.4rem;">Metode (comportament):</div>
+            <div style="font-family:'DM Mono',monospace;line-height:1.8;">
+              • accelerate()<br>
+              • brake()<br>
+              • describe()
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div style="background:var(--surface2);border:1px solid rgba(255,106,138,0.3);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;">
+          <div style="font-size:2rem;">🔴</div>
+          <div style="flex:1;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent2);font-weight:600;margin-bottom:0.3rem;">ferrari</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace;">brand: "Ferrari" · color: "red" · speed: 0</div>
+          </div>
+        </div>
+        
+        <div style="background:var(--surface2);border:1px solid rgba(124,106,255,0.3);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;">
+          <div style="font-size:2rem;">🔵</div>
+          <div style="flex:1;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:0.3rem;">bmw</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace;">brand: "BMW" · color: "blue" · speed: 0</div>
+          </div>
+        </div>
+        
+        <div style="background:var(--surface2);border:1px solid rgba(106,255,212,0.3);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;">
+          <div style="font-size:2rem;">⚫</div>
+          <div style="flex:1;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.3rem;">tesla</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace;">brand: "Tesla" · color: "black" · speed: 0</div>
+          </div>
+        </div>
+        
+        <div style="font-size:0.78rem;color:var(--muted);font-style:italic;margin-top:0.5rem;padding:0.8rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          💡 Toate cele 3 obiecte împart aceleași metode (accelerate, brake, describe) prin lanțul de prototipuri, dar fiecare are propriile valori pentru proprietăți.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE EXAMPLE WITH CONTEXT -->
+  <div style="margin-bottom:3rem;">
+    <h3 style="font-size:1.4rem;margin-bottom:1rem;color:var(--text);">Exemplu practic: Definirea și utilizarea unei clase</h3>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Să construim o clasă <code>Car</code> care modelează o mașină. Avem nevoie să stocăm marca, culoarea și viteza curentă, și să putem accelera, frâna și descrie mașina. Acest exemplu demonstrează toate componentele esențiale ale unei clase: constructor, proprietăți și metode.
+    </p>
+
+  <div class="code-block">
+    <span class="code-label">JavaScript</span>
+<span class="cmt">// Definim clasa Car — șablonul pentru toate mașinile</span>
+<span class="kw">class</span> <span class="cls">Car</span> {
+  <span class="cmt">// Constructor: se execută automat când creezi un obiect cu 'new'</span>
+  <span class="fn">constructor</span>(brand, color) {
+    <span class="cmt">// 'this' se referă la obiectul nou creat</span>
+    <span class="kw">this</span>.<span class="prop">brand</span> = brand;   <span class="cmt">// Proprietate: marca mașinii</span>
+    <span class="kw">this</span>.<span class="prop">color</span> = color;   <span class="cmt">// Proprietate: culoarea</span>
+    <span class="kw">this</span>.<span class="prop">speed</span> = <span class="num">0</span>;       <span class="cmt">// Proprietate: viteza inițială</span>
+  }
+
+  <span class="cmt">// Metodă: funcție care operează pe datele obiectului</span>
+  <span class="fn">accelerate</span>() {
+    <span class="kw">this</span>.<span class="prop">speed</span> += <span class="num">10</span>;  <span class="cmt">// Modifică proprietatea 'speed'</span>
+    <span class="kw">return</span> <span class="str">`${this.brand} merge cu ${this.speed} km/h`</span>;
+  }
+
+  <span class="fn">brake</span>() {
+    <span class="kw">this</span>.<span class="prop">speed</span> = Math.<span class="fn">max</span>(<span class="num">0</span>, <span class="kw">this</span>.<span class="prop">speed</span> - <span class="num">10</span>);
+    <span class="kw">return</span> <span class="str">`${this.brand} frânează la ${this.speed} km/h`</span>;
+  }
+
+  <span class="fn">describe</span>() {
+    <span class="kw">return</span> <span class="str">`${this.color} ${this.brand}`</span>;
+  }
+}
+
+<span class="cmt">// Creăm instanțe (obiecte) din clasa Car</span>
+<span class="kw">const</span> ferrari = <span class="kw">new</span> <span class="cls">Car</span>(<span class="str">"Ferrari"</span>, <span class="str">"red"</span>);
+<span class="kw">const</span> bmw = <span class="kw">new</span> <span class="cls">Car</span>(<span class="str">"BMW"</span>, <span class="str">"blue"</span>);
+
+<span class="cmt">// Fiecare obiect are propriile valori pentru proprietăți</span>
+console.<span class="fn">log</span>(ferrari.<span class="fn">describe</span>());  <span class="cmt">// "red Ferrari"</span>
+console.<span class="fn">log</span>(bmw.<span class="fn">describe</span>());      <span class="cmt">// "blue BMW"</span>
+
+<span class="cmt">// Metodele modifică doar obiectul pe care sunt apelate</span>
+ferrari.<span class="fn">accelerate</span>();  <span class="cmt">// "Ferrari merge cu 10 km/h"</span>
+ferrari.<span class="fn">accelerate</span>();  <span class="cmt">// "Ferrari merge cu 20 km/h"</span>
+bmw.<span class="fn">accelerate</span>();      <span class="cmt">// "BMW merge cu 10 km/h"</span>
+
+<span class="cmt">// ferrari.speed = 20, bmw.speed = 10 — sunt independente!</span>
+  </div>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-top:1.2rem;">
+      <strong>Ce s-a întâmplat aici:</strong> Am definit clasa <code>Car</code> cu un constructor care primește <code>brand</code> și <code>color</code>, și trei metode. Când am creat <code>ferrari</code> și <code>bmw</code> cu <code>new Car(...)</code>, JavaScript a alocat memorie pentru fiecare obiect, a executat constructorul pentru a seta proprietățile, și a conectat obiectele la <code>Car.prototype</code> pentru a accesa metodele. Fiecare obiect are propriile valori pentru proprietăți, dar împarte aceleași metode.
+    </p>
+  </div>
+
+  <!-- PROPERTIES AND METHODS -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="proprietati-metode" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Proprietăți și metode — Date și comportament</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      <strong>Proprietățile</strong> sunt variabile care aparțin unui obiect — ele stochează starea obiectului. În exemplul nostru, <code>brand</code>, <code>color</code> și <code>speed</code> sunt proprietăți. Fiecare obiect are propriile valori pentru aceste proprietăți, stocate în memoria alocată pentru acel obiect.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      <strong>Metodele</strong> sunt funcții care aparțin unui obiect — ele definesc comportamentul obiectului. Metodele pot accesa și modifica proprietățile obiectului folosind <code>this</code>. De exemplu, <code>accelerate()</code> modifică proprietatea <code>speed</code>. Metodele sunt stocate pe <code>prototype</code>, nu pe fiecare obiect individual, pentru eficiență de memorie.
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">📊 Proprietăți (Date)</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+            • Stochează starea obiectului<br>
+            • Fiecare instanță are propriile valori<br>
+            • Accesibile cu <code style="color:var(--accent3);">obiect.proprietate</code><br>
+            • Pot fi modificate: <code style="color:var(--accent3);">car.speed = 50</code><br>
+            • Stocate direct pe obiect în memorie
+          </div>
+        </div>
+        
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">⚙️ Metode (Comportament)</div>
+          <div style="font-size:0.85rem;color:var(--text);line-height:1.7;">
+            • Definesc ce poate face obiectul<br>
+            • Împărțite de toate instanțele (pe prototype)<br>
+            • Apelate cu <code style="color:var(--accent4);">obiect.metoda()</code><br>
+            • Pot accesa proprietăți cu <code style="color:var(--accent4);">this</code><br>
+            • Economisesc memorie prin partajare
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">JavaScript</span>
+<span class="cmt">// Exemplu: Proprietăți vs Metode</span>
+<span class="kw">class</span> <span class="cls">User</span> {
+  <span class="fn">constructor</span>(name, email) {
+    <span class="cmt">// Proprietăți: date specifice fiecărui utilizator</span>
+    <span class="kw">this</span>.<span class="prop">name</span> = name;
+    <span class="kw">this</span>.<span class="prop">email</span> = email;
+    <span class="kw">this</span>.<span class="prop">loginCount</span> = <span class="num">0</span>;
+  }
+
+  <span class="cmt">// Metodă: comportament comun tuturor utilizatorilor</span>
+  <span class="fn">login</span>() {
+    <span class="kw">this</span>.<span class="prop">loginCount</span>++;  <span class="cmt">// Modifică proprietatea obiectului</span>
+    console.<span class="fn">log</span>(<span class="str">`${this.name} s-a logat (${this.loginCount} ori)`</span>);
+  }
+
+  <span class="fn">getProfile</span>() {
+    <span class="cmt">// Metodă care returnează date bazate pe proprietăți</span>
+    <span class="kw">return</span> {
+      name: <span class="kw">this</span>.<span class="prop">name</span>,
+      email: <span class="kw">this</span>.<span class="prop">email</span>,
+      logins: <span class="kw">this</span>.<span class="prop">loginCount</span>
+    };
+  }
+}
+
+<span class="kw">const</span> user1 = <span class="kw">new</span> <span class="cls">User</span>(<span class="str">"Ana"</span>, <span class="str">"ana@example.com"</span>);
+<span class="kw">const</span> user2 = <span class="kw">new</span> <span class="cls">User</span>(<span class="str">"Ion"</span>, <span class="str">"ion@example.com"</span>);
+
+user1.<span class="fn">login</span>();  <span class="cmt">// "Ana s-a logat (1 ori)"</span>
+user1.<span class="fn">login</span>();  <span class="cmt">// "Ana s-a logat (2 ori)"</span>
+user2.<span class="fn">login</span>();  <span class="cmt">// "Ion s-a logat (1 ori)"</span>
+
+<span class="cmt">// Fiecare obiect are propriile proprietăți, dar împarte metodele</span>
+console.<span class="fn">log</span>(user1.<span class="prop">loginCount</span>);  <span class="cmt">// 2</span>
+console.<span class="fn">log</span>(user2.<span class="prop">loginCount</span>);  <span class="cmt">// 1</span>
+    </div>
+  </div>
+
+  <!-- CONSTRUCTORS -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="constructor" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Constructorul — Inițializarea obiectelor</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Constructorul este o metodă specială care se execută automat când creezi un obiect cu <code>new</code>. Rolul său este să inițializeze proprietățile obiectului cu valori specifice. Fără constructor, toate obiectele ar avea aceleași valori implicite, ceea ce nu ar fi util.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Când scrii <code>new Car("Ferrari", "red")</code>, JavaScript face următoarele: (1) creează un obiect gol <code>{}</code>, (2) setează <code>this</code> să se refere la acel obiect, (3) execută codul din constructor (care setează <code>this.brand</code>, <code>this.color</code>, etc.), (4) returnează obiectul creat. Tu nu trebuie să scrii <code>return</code> — JavaScript face asta automat.
+    </p>
+
+    <div class="code-block">
+      <span class="code-label">JavaScript</span>
+<span class="cmt">// Constructor cu validare și valori implicite</span>
+<span class="kw">class</span> <span class="cls">Product</span> {
+  <span class="fn">constructor</span>(name, price, stock = <span class="num">0</span>) {
+    <span class="cmt">// Validare: verificăm că datele sunt corecte</span>
+    <span class="kw">if</span> (!name || name.<span class="prop">length</span> === <span class="num">0</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Numele produsului este obligatoriu"</span>);
+    }
+    <span class="kw">if</span> (price < <span class="num">0</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Prețul nu poate fi negativ"</span>);
+    }
+
+    <span class="cmt">// Inițializare: setăm proprietățile</span>
+    <span class="kw">this</span>.<span class="prop">name</span> = name;
+    <span class="kw">this</span>.<span class="prop">price</span> = price;
+    <span class="kw">this</span>.<span class="prop">stock</span> = stock;  <span class="cmt">// Valoare implicită: 0</span>
+    <span class="kw">this</span>.<span class="prop">createdAt</span> = <span class="kw">new</span> <span class="cls">Date</span>();  <span class="cmt">// Generăm data curentă</span>
+  }
+
+  <span class="fn">isAvailable</span>() {
+    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">stock</span> > <span class="num">0</span>;
+  }
+}
+
+<span class="kw">const</span> laptop = <span class="kw">new</span> <span class="cls">Product</span>(<span class="str">"Laptop"</span>, <span class="num">3000</span>, <span class="num">5</span>);
+<span class="kw">const</span> mouse = <span class="kw">new</span> <span class="cls">Product</span>(<span class="str">"Mouse"</span>, <span class="num">50</span>);  <span class="cmt">// stock = 0 (implicit)</span>
+
+console.<span class="fn">log</span>(laptop.<span class="fn">isAvailable</span>());  <span class="cmt">// true (stock = 5)</span>
+console.<span class="fn">log</span>(mouse.<span class="fn">isAvailable</span>());   <span class="cmt">// false (stock = 0)</span>
+    </div>
+  </div>
+
+  <!-- ENCAPSULATION -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="encapsulare" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Encapsularea — Ascunderea detaliilor interne</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Encapsularea este principiul de a ascunde detaliile de implementare și de a expune doar o interfață publică. În loc să lași pe oricine să modifice direct proprietățile unui obiect (ceea ce poate duce la stări invalide), oferi metode controlate pentru a interacționa cu obiectul.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      În JavaScript modern, poți crea proprietăți private folosind <code>#</code> înainte de nume. Proprietățile private nu pot fi accesate din afara clasei — doar metodele clasei le pot folosi. Acest lucru previne modificări accidentale sau intenționat greșite ale stării interne.
+    </p>
+
+    <div class="analogy">
+      <strong>Encapsularea ca o cutie neagră cu butoane</strong>
+      <p>Gândește-te la un telefon: tu apeși butoane și vezi ecranul, dar nu ai acces direct la circuitele interne. Producătorul a ascuns complexitatea și ți-a oferit o interfață simplă (butoane, ecran). La fel, o clasă bine encapsulată ascunde detaliile de implementare și oferă metode publice pentru interacțiune.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> La un telefon, nu poți deloc accesa circuitele fără să-l deschizi fizic. În JavaScript, chiar și proprietățile private pot fi accesate prin tehnici avansate (reflection, debugging). Encapsularea este mai mult o convenție și o protecție împotriva erorilor, nu o securitate absolută.
+      </p>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">JavaScript</span>
+<span class="cmt">// Exemplu: Encapsulare cu proprietăți private</span>
+<span class="kw">class</span> <span class="cls">BankAccount</span> {
+  <span class="cmt">// Proprietate privată: nu poate fi accesată din afara clasei</span>
+  #balance;
+
+  <span class="fn">constructor</span>(initialBalance) {
+    <span class="kw">if</span> (initialBalance < <span class="num">0</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Soldul inițial nu poate fi negativ"</span>);
+    }
+    <span class="kw">this</span>.#balance = initialBalance;
+  }
+
+  <span class="cmt">// Metodă publică: interfață controlată pentru a vedea soldul</span>
+  <span class="fn">getBalance</span>() {
+    <span class="kw">return</span> <span class="kw">this</span>.#balance;
+  }
+
+  <span class="cmt">// Metodă publică: depunere cu validare</span>
+  <span class="fn">deposit</span>(amount) {
+    <span class="kw">if</span> (amount <= <span class="num">0</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Suma trebuie să fie pozitivă"</span>);
+    }
+    <span class="kw">this</span>.#balance += amount;
+    <span class="kw">return</span> <span class="str">`Depus ${amount} RON. Sold nou: ${this.#balance} RON`</span>;
+  }
+
+  <span class="cmt">// Metodă publică: retragere cu validare</span>
+  <span class="fn">withdraw</span>(amount) {
+    <span class="kw">if</span> (amount <= <span class="num">0</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Suma trebuie să fie pozitivă"</span>);
+    }
+    <span class="kw">if</span> (amount > <span class="kw">this</span>.#balance) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Fonduri insuficiente"</span>);
+    }
+    <span class="kw">this</span>.#balance -= amount;
+    <span class="kw">return</span> <span class="str">`Retras ${amount} RON. Sold nou: ${this.#balance} RON`</span>;
+  }
+}
+
+<span class="kw">const</span> account = <span class="kw">new</span> <span class="cls">BankAccount</span>(<span class="num">1000</span>);
+
+<span class="cmt">// Interfață publică: metodele controlează accesul</span>
+console.<span class="fn">log</span>(account.<span class="fn">getBalance</span>());  <span class="cmt">// 1000</span>
+account.<span class="fn">deposit</span>(<span class="num">500</span>);              <span class="cmt">// "Depus 500 RON. Sold nou: 1500 RON"</span>
+account.<span class="fn">withdraw</span>(<span class="num">200</span>);             <span class="cmt">// "Retras 200 RON. Sold nou: 1300 RON"</span>
+
+<span class="cmt">// Proprietatea privată nu poate fi accesată direct</span>
+<span class="cmt">// console.log(account.#balance);  // ❌ SyntaxError: Private field</span>
+<span class="cmt">// account.#balance = 999999;      // ❌ SyntaxError: Private field</span>
+    </div>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-top:1.2rem;">
+      <strong>Beneficiile encapsulării:</strong> (1) <strong>Validare</strong> — metodele pot verifica că datele sunt corecte înainte de a le modifica, (2) <strong>Consistență</strong> — starea internă rămâne validă, nu poate fi coruptă din exterior, (3) <strong>Flexibilitate</strong> — poți schimba implementarea internă fără să afectezi codul care folosește clasa, (4) <strong>Debugging mai ușor</strong> — știi că starea poate fi modificată doar prin metodele tale, nu de oriunde.
+    </p>
+  </div>
+
+  <!-- WHEN TO USE OOP -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="cand-folosesti" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Când să folosești OOP?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      OOP este ideal când construiești aplicații care modelează entități din lumea reală sau când ai nevoie să gestionezi stare complexă. Dacă ai date care aparțin împreună și funcții care operează pe acele date, o clasă este alegerea naturală.
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">✅ Când OOP este potrivit</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Modelarea entităților</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când ai entități clare (utilizatori, produse, comenzi) cu proprietăți și comportament. Exemplu: <code>User</code>, <code>Product</code>, <code>ShoppingCart</code>.
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Gestionarea stării complexe</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când ai date care trebuie să rămână sincronizate și metode care le modifică. Exemplu: un joc cu <code>Player</code> care are <code>health</code>, <code>position</code>, <code>inventory</code>.
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Reutilizarea codului</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când ai nevoie să creezi multe instanțe similare cu comportament comun. Exemplu: 100 de obiecte <code>Enemy</code> într-un joc, toate cu aceleași metode.
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Encapsularea logicii</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când vrei să ascunzi detalii de implementare și să oferi o interfață clară. Exemplu: <code>DatabaseConnection</code> care ascunde detaliile de conectare.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">❌ Când OOP nu este necesar</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Funcții simple, fără stare</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Dacă ai doar funcții care primesc input și returnează output, fără să gestioneze stare, nu ai nevoie de clase. Exemplu: funcții matematice, validări simple.
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">O singură instanță</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Dacă creezi doar un singur obiect, un obiect literal este mai simplu decât o clasă. Exemplu: configurație globală, setări.
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border-radius:8px;">
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Transformări de date</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când doar transformi date dintr-un format în altul, funcțiile pure sunt mai potrivite. Exemplu: <code>map</code>, <code>filter</code>, <code>reduce</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADDITIONAL ANALOGIES -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Analogii pentru înțelegerea OOP</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Analogiile ajută la înțelegerea conceptelor abstracte, dar este important să înțelegi și limitările lor pentru a nu dezvolta concepții greșite.
+    </p>
+
+    <div class="analogy" style="margin-bottom:1.5rem;">
+      <strong>Clasa ca formă de prăjituri, obiectele ca prăjituri</strong>
+      <p>O formă de prăjituri (cookie cutter) este un șablon care definește forma. Când folosești forma, creezi prăjituri concrete — fiecare prăjitură are aceeași formă, dar poate avea decorații diferite (glazură, stropitori). La fel, o clasă definește structura, iar fiecare obiect creat din ea are aceeași structură, dar valori diferite pentru proprietăți.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> O formă de prăjituri este un obiect fizic pasiv — nu face nimic singură. O clasă în JavaScript este cod executabil care poate conține logică complexă în constructor și metode. De asemenea, prăjiturile nu pot "face" nimic (nu au metode), în timp ce obiectele au comportament prin metode.
+      </p>
+    </div>
+
+    <div class="analogy" style="margin-bottom:1.5rem;">
+      <strong>Clasa ca plan arhitectural, obiectele ca case</strong>
+      <p>Un plan arhitectural descrie cum va arăta o casă — câte camere, unde sunt ușile, dimensiunile. Din același plan poți construi 10 case identice ca structură, dar fiecare poate avea culori, mobilier și locuitori diferiți. La fel, o clasă descrie structura (proprietăți și metode), iar fiecare obiect este o "casă" construită după acel plan, cu valori specifice.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> Construirea unei case durează luni și consumă resurse fizice. Crearea unui obiect în JavaScript este instantanee și consumă doar câțiva bytes de memorie. De asemenea, casele nu împart componente — fiecare are propriile pereți și acoperiș. În OOP, obiectele împart metodele prin lanțul de prototipuri, economisind memorie.
+      </p>
+    </div>
+
+    <div class="analogy" style="margin-bottom:1.5rem;">
+      <strong>Encapsularea ca interfață cu implementare ascunsă</strong>
+      <p>Când conduci o mașină, folosești volanul, pedalele și schimbătorul de viteze — acestea sunt interfața publică. Nu ai acces direct la motor, transmisie sau sistem de frânare — acestea sunt detalii interne ascunse. Producătorul a expus doar controalele necesare și a ascuns complexitatea. La fel, o clasă bine encapsulată oferă metode publice (interfața) și ascunde proprietățile private (implementarea).</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> La o mașină fizică, accesul la componente interne este fizic imposibil fără unelte speciale. În JavaScript, encapsularea este mai mult o convenție — chiar și proprietățile private pot fi accesate prin debugging sau reflection. Encapsularea protejează împotriva erorilor accidentale, nu împotriva accesului intenționat.
+      </p>
+    </div>
+  </div>
+
+  <div class="diagram" style="background:rgba(255,106,138,0.06);border:2px solid rgba(255,106,138,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--accent2);">🤯 Ce e <code>this</code> și de ce e confuz?</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;"><code>this</code> = "obiectul care a chemat funcția". Atât. Problema e că se schimbă în funcție de <em>cine</em> cheamă funcția.</p>
+    
+    <div style="display:flex;flex-direction:column;gap:0.8rem;margin-bottom:1rem;">
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;">🏠 <strong>Într-o clasă:</strong> <code>this</code> = instanța curentă (obiectul creat cu <code>new</code>)</div>
+        <div style="background:var(--code-bg);padding:0.5rem 0.7rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;"><span style="color:#c792ea;">class</span> <span style="color:var(--accent4);">Car</span> { <span style="color:#82aaff;">start</span>() { console.<span style="color:#82aaff;">log</span>(<span style="color:#c792ea;">this</span>.brand); } }
+<span style="color:#c792ea;">const</span> bmw = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Car</span>(); bmw.<span style="color:#82aaff;">start</span>(); <span style="color:#546e7a;">// this = bmw</span></div>
+      </div>
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;">📝 <strong>Într-o funcție normală:</strong> <code>this</code> = cine a chemat-o (sau <code>undefined</code> în strict mode)</div>
+        <div style="background:var(--code-bg);padding:0.5rem 0.7rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">salut</span>() { console.<span style="color:#82aaff;">log</span>(<span style="color:#c792ea;">this</span>); }
+<span style="color:#82aaff;">salut</span>(); <span style="color:#546e7a;">// this = window (sau undefined)</span></div>
+      </div>
+      <div style="padding:0.8rem 1rem;background:var(--surface);border-radius:8px;">
+        <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.4rem;">⚡ <strong>Într-o arrow function:</strong> <code>this</code> = <code>this</code>-ul din jurul ei (nu se schimbă!)</div>
+        <div style="background:var(--code-bg);padding:0.5rem 0.7rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;"><span style="color:#c792ea;">const</span> <span style="color:#82aaff;">salut</span> = () => console.<span style="color:#82aaff;">log</span>(<span style="color:#c792ea;">this</span>);
+<span style="color:#546e7a;">// this = ce era this când s-a creat arrow function-ul</span></div>
+      </div>
+    </div>
+
+    <div style="padding:0.8rem;background:rgba(106,255,212,0.1);border-radius:8px;">
+      <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+        💡 <strong>Regula simplă:</strong> Dacă ești într-o clasă și folosești <code>this.ceva</code>, te referi la proprietatea obiectului curent. E ca și cum ai zice "al meu" — <code>this.name</code> = "numele meu" (al obiectului care rulează codul).
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE EXAMPLES -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Exemple interactive</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Experimentează cu clasele și obiectele pentru a înțelege mai bine cum funcționează. Fiecare exemplu demonstrează un concept diferit.
+    </p>
+
+    <!-- Interactive Example 1: Class Definition and Object Creation -->
+    <div class="demo-box" style="margin-bottom:2rem;">
+      <div class="demo-header">
+        <span>Exemplu 1: Crearea și utilizarea obiectelor</span>
+        <div class="demo-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div class="demo-body">
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
+          Acest exemplu creează o clasă <code>Book</code> și apoi instanțiază două cărți diferite. Observă cum fiecare obiect are propriile valori pentru proprietăți.
+        </p>
+        
+        <div class="code-block" style="margin-bottom:1rem;">
+          <span class="code-label">JavaScript</span>
+<span class="kw">class</span> <span class="cls">Book</span> {
+  <span class="fn">constructor</span>(title, author, pages) {
+    <span class="kw">this</span>.<span class="prop">title</span> = title;
+    <span class="kw">this</span>.<span class="prop">author</span> = author;
+    <span class="kw">this</span>.<span class="prop">pages</span> = pages;
+    <span class="kw">this</span>.<span class="prop">currentPage</span> = <span class="num">0</span>;
+  }
+
+  <span class="fn">read</span>(pagesRead) {
+    <span class="kw">this</span>.<span class="prop">currentPage</span> += pagesRead;
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="prop">currentPage</span> > <span class="kw">this</span>.<span class="prop">pages</span>) {
+      <span class="kw">this</span>.<span class="prop">currentPage</span> = <span class="kw">this</span>.<span class="prop">pages</span>;
+    }
+    <span class="kw">return</span> <span class="str">`Ai citit ${pagesRead} pagini din "${this.title}". Progres: ${this.currentPage}/${this.pages}`</span>;
+  }
+
+  <span class="fn">getInfo</span>() {
+    <span class="kw">return</span> <span class="str">`"${this.title}" de ${this.author} (${this.pages} pagini)`</span>;
+  }
+}
+
+<span class="kw">const</span> book1 = <span class="kw">new</span> <span class="cls">Book</span>(<span class="str">"1984"</span>, <span class="str">"George Orwell"</span>, <span class="num">328</span>);
+<span class="kw">const</span> book2 = <span class="kw">new</span> <span class="cls">Book</span>(<span class="str">"Sapiens"</span>, <span class="str">"Yuval Noah Harari"</span>, <span class="num">443</span>);
+        </div>
+        
+        <button class="btn btn-primary" onclick="runBookExample()">▶ Rulează exemplul</button>
+        <div class="output-area" id="book-output">Apasă butonul pentru a vedea rezultatul...</div>
+      </div>
+    </div>
+
+    <!-- Interactive Example 2: Method Invocation -->
+    <div class="demo-box" style="margin-bottom:2rem;">
+      <div class="demo-header">
+        <span>Exemplu 2: Apelarea metodelor și modificarea stării</span>
+        <div class="demo-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div class="demo-body">
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
+          Acest exemplu demonstrează cum metodele pot modifica starea obiectului. Fiecare apel la <code>accelerate()</code> sau <code>brake()</code> modifică viteza mașinii.
+        </p>
+        
+        <div class="code-block" style="margin-bottom:1rem;">
+          <span class="code-label">JavaScript</span>
+<span class="kw">class</span> <span class="cls">Car</span> {
+  <span class="fn">constructor</span>(brand) {
+    <span class="kw">this</span>.<span class="prop">brand</span> = brand;
+    <span class="kw">this</span>.<span class="prop">speed</span> = <span class="num">0</span>;
+  }
+
+  <span class="fn">accelerate</span>() {
+    <span class="kw">this</span>.<span class="prop">speed</span> += <span class="num">20</span>;
+    <span class="kw">return</span> <span class="str">`${this.brand} accelerează! Viteză: ${this.speed} km/h`</span>;
+  }
+
+  <span class="fn">brake</span>() {
+    <span class="kw">this</span>.<span class="prop">speed</span> = Math.<span class="fn">max</span>(<span class="num">0</span>, <span class="kw">this</span>.<span class="prop">speed</span> - <span class="num">20</span>);
+    <span class="kw">return</span> <span class="str">`${this.brand} frânează! Viteză: ${this.speed} km/h`</span>;
+  }
+}
+
+<span class="kw">const</span> myCar = <span class="kw">new</span> <span class="cls">Car</span>(<span class="str">"Tesla"</span>);
+        </div>
+        
+        <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+          <button class="btn btn-primary" onclick="accelerateCar()">🚀 Accelerează</button>
+          <button class="btn btn-primary" onclick="brakeCar()">🛑 Frânează</button>
+          <button class="btn btn-primary" onclick="resetCar()">🔄 Reset</button>
+        </div>
+        <div class="output-area" id="car-output">Apasă butoanele pentru a controla mașina...</div>
+      </div>
+    </div>
+
+    <!-- Interactive Example 3: Multiple Objects -->
+    <div class="demo-box" style="margin-bottom:2rem;">
+      <div class="demo-header">
+        <span>Exemplu 3: Obiecte multiple cu proprietăți diferite</span>
+        <div class="demo-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div class="demo-body">
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
+          Acest exemplu creează mai multe obiecte <code>Player</code> și demonstrează că fiecare are propriile proprietăți independente. Modificarea unui obiect nu afectează celelalte.
+        </p>
+        
+        <div class="code-block" style="margin-bottom:1rem;">
+          <span class="code-label">JavaScript</span>
+<span class="kw">class</span> <span class="cls">Player</span> {
+  <span class="fn">constructor</span>(name, level = <span class="num">1</span>) {
+    <span class="kw">this</span>.<span class="prop">name</span> = name;
+    <span class="kw">this</span>.<span class="prop">level</span> = level;
+    <span class="kw">this</span>.<span class="prop">health</span> = <span class="num">100</span>;
+    <span class="kw">this</span>.<span class="prop">score</span> = <span class="num">0</span>;
+  }
+
+  <span class="fn">takeDamage</span>(damage) {
+    <span class="kw">this</span>.<span class="prop">health</span> -= damage;
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="prop">health</span> < <span class="num">0</span>) <span class="kw">this</span>.<span class="prop">health</span> = <span class="num">0</span>;
+    <span class="kw">return</span> <span class="str">`${this.name} a primit ${damage} damage. HP: ${this.health}`</span>;
+  }
+
+  <span class="fn">addScore</span>(points) {
+    <span class="kw">this</span>.<span class="prop">score</span> += points;
+    <span class="kw">return</span> <span class="str">`${this.name} a câștigat ${points} puncte! Scor total: ${this.score}`</span>;
+  }
+
+  <span class="fn">getStatus</span>() {
+    <span class="kw">return</span> <span class="str">`${this.name} - Level ${this.level} | HP: ${this.health} | Scor: ${this.score}`</span>;
+  }
+}
+
+<span class="kw">const</span> player1 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Ana"</span>, <span class="num">5</span>);
+<span class="kw">const</span> player2 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Ion"</span>, <span class="num">3</span>);
+<span class="kw">const</span> player3 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Maria"</span>, <span class="num">7</span>);
+        </div>
+        
+        <button class="btn btn-primary" onclick="runPlayersExample()">▶ Simulează jocul</button>
+        <div class="output-area" id="players-output">Apasă butonul pentru a vedea jucătorii în acțiune...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 PILLARS OF OOP -->
+  <div class="diagram">
+    <h3>🏛️ Cele 4 Piloni ai OOP</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-size:1.5rem;margin-bottom:0.4rem;">📦</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--accent);font-weight:600;margin-bottom:0.4rem;">ENCAPSULARE</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Ascunzi detaliile interne. Expui doar ce e necesar. Ca un telefon — folosești butoanele, nu circuitele.</div>
+      </div>
+      <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-size:1.5rem;margin-bottom:0.4rem;">🧬</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--accent3);font-weight:600;margin-bottom:0.4rem;">MOȘTENIRE</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">O clasă copil preia tot de la părinte și adaugă lucruri noi. <code style="color:var(--accent3)">ElectricCar extends Car</code>.</div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="font-size:1.5rem;margin-bottom:0.4rem;">🎭</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--accent4);font-weight:600;margin-bottom:0.4rem;">POLIMORFISM</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Aceeași metodă, comportament diferit. <code style="color:var(--accent4)">animal.speak()</code> — câinele latră, pisica miaună.</div>
+      </div>
+      <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+        <div style="font-size:1.5rem;margin-bottom:0.4rem;">🧩</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--accent2);font-weight:600;margin-bottom:0.4rem;">ABSTRACȚIE</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">Ascunzi complexitatea. Apelezi <code style="color:var(--accent2)">car.start()</code> fără să știi cum funcționează motorul.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+
+  // Interactive Examples JavaScript
+
+  // Example 1: Book class
+  function runBookExample() {
+    const output = document.getElementById('book-output');
+    
+    class Book {
+      constructor(title, author, pages) {
+        this.title = title;
+        this.author = author;
+        this.pages = pages;
+        this.currentPage = 0;
+      }
+
+      read(pagesRead) {
+        this.currentPage += pagesRead;
+        if (this.currentPage > this.pages) {
+          this.currentPage = this.pages;
+        }
+        return `Ai citit ${pagesRead} pagini din "${this.title}". Progres: ${this.currentPage}/${this.pages}`;
+      }
+
+      getInfo() {
+        return `"${this.title}" de ${this.author} (${this.pages} pagini)`;
+      }
+    }
+
+    const book1 = new Book("1984", "George Orwell", 328);
+    const book2 = new Book("Sapiens", "Yuval Noah Harari", 443);
+    
+    let result = '📚 Cărțile create:\n\n';
+    result += book1.getInfo() + '\n';
+    result += book2.getInfo() + '\n\n';
+    result += '📖 Citim din cărți:\n\n';
+    result += book1.read(50) + '\n';
+    result += book2.read(100) + '\n';
+    result += book1.read(50) + '\n';
+    result += book2.read(100) + '\n\n';
+    result += '✅ Observă: Fiecare carte are propriul progres independent!';
+    
+    output.textContent = result;
+  }
+
+  // Example 2: Car class
+  let carInstance = null;
+
+  function initCar() {
+    class Car {
+      constructor(brand) {
+        this.brand = brand;
+        this.speed = 0;
+      }
+
+      accelerate() {
+        this.speed += 20;
+        return `${this.brand} accelerează! Viteză: ${this.speed} km/h`;
+      }
+
+      brake() {
+        this.speed = Math.max(0, this.speed - 20);
+        return `${this.brand} frânează! Viteză: ${this.speed} km/h`;
+      }
+    }
+    
+    if (!carInstance) {
+      carInstance = new Car("Tesla");
+    }
+    return carInstance;
+  }
+
+  function accelerateCar() {
+    const car = initCar();
+    const output = document.getElementById('car-output');
+    output.textContent = car.accelerate();
+  }
+
+  function brakeCar() {
+    const car = initCar();
+    const output = document.getElementById('car-output');
+    output.textContent = car.brake();
+  }
+
+  function resetCar() {
+    carInstance = null;
+    const car = initCar();
+    const output = document.getElementById('car-output');
+    output.textContent = '🔄 Mașina a fost resetată! Viteză: 0 km/h';
+  }
+
+  // Example 3: Multiple Players
+  function runPlayersExample() {
+    const output = document.getElementById('players-output');
+    
+    class Player {
+      constructor(name, level = 1) {
+        this.name = name;
+        this.level = level;
+        this.health = 100;
+        this.score = 0;
+      }
+
+      takeDamage(damage) {
+        this.health -= damage;
+        if (this.health < 0) this.health = 0;
+        return `${this.name} a primit ${damage} damage. HP: ${this.health}`;
+      }
+
+      addScore(points) {
+        this.score += points;
+        return `${this.name} a câștigat ${points} puncte! Scor total: ${this.score}`;
+      }
+
+      getStatus() {
+        return `${this.name} - Level ${this.level} | HP: ${this.health} | Scor: ${this.score}`;
+      }
+    }
+
+    const player1 = new Player("Ana", 5);
+    const player2 = new Player("Ion", 3);
+    const player3 = new Player("Maria", 7);
+    
+    let result = '🎮 Jucătorii au intrat în joc:\n\n';
+    result += player1.getStatus() + '\n';
+    result += player2.getStatus() + '\n';
+    result += player3.getStatus() + '\n\n';
+    
+    result += '⚔️ Acțiuni în joc:\n\n';
+    result += player1.addScore(100) + '\n';
+    result += player2.takeDamage(30) + '\n';
+    result += player3.addScore(150) + '\n';
+    result += player1.takeDamage(20) + '\n';
+    result += player2.addScore(50) + '\n\n';
+    
+    result += '📊 Status final:\n\n';
+    result += player1.getStatus() + '\n';
+    result += player2.getStatus() + '\n';
+    result += player3.getStatus() + '\n\n';
+    result += '✅ Fiecare jucător are starea sa independentă!';
+    
+    output.textContent = result;
+  }
+</script>
+
+<!-- KEY TAKEAWAYS -->
+<div style="margin-bottom:3rem;">
+  <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">📌 Ce să reții despre OOP</h2>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🧱</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Clasele sunt șabloane pentru crearea obiectelor — definesc structura (proprietăți) și comportamentul (metode) pe care le vor avea obiectele.</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🎯</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Obiectele sunt instanțe ale claselor — fiecare obiect are propria sa stare independentă, dar împărtășește același comportament definit în clasă.</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🔧</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Constructorul inițializează obiectele noi cu valori specifice, iar metodele permit obiectelor să execute acțiuni și să își modifice starea.</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🔒</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Encapsularea ascunde detaliile interne ale obiectelor, expunând doar interfața publică necesară pentru interacțiune.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEXT STEPS -->
+<div style="margin-bottom:3rem;">
+  <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? De la structură la asincronicitate</h2>
+  
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+    Acum că înțelegi cum să organizezi codul în clase și obiecte, e timpul să înveți cum JavaScript gestionează operațiile care durează în timp — cum ar fi cererile către servere sau citirea fișierelor.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    JavaScript este single-threaded, dar trebuie să gestioneze operațiuni care durează fără să blocheze întreaga aplicație. Aici intervin Promises — un mecanism pentru a lucra cu operațiuni asincrone într-un mod elegant și predictibil.
+  </p>
+
+  <a href="promises.html" style="display:block;text-decoration:none;">
+    <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+      <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">⏳</div>
+      <div style="flex:1;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+        <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Promises în JavaScript</div>
+        <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Învață cum să gestionezi operațiuni asincrone cu Promises — fundația pentru lucrul cu API-uri.</div>
+      </div>
+      <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+    </div>
+  </a>
+</div>
+
+</section>
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = document.querySelectorAll('section h2[id], section div[id]');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (window.pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+</body>
+</html>

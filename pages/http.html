@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* HTTP Flow Diagrams */
+  .http-flow {
+    display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
+    overflow-x: auto; padding-bottom: 0.5rem;
+  }
+
+  .flow-node {
+    flex-shrink: 0; text-align: center; padding: 1rem 1.2rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; min-width: 110px;
+  }
+  .flow-node .icon { font-size: 2rem; margin-bottom: 0.4rem; }
+  .flow-node .label {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .flow-node .sublabel { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .flow-arrow {
+    flex-shrink: 0; display: flex; flex-direction: column;
+    align-items: center; padding: 0 0.5rem; gap: 0.3rem;
+  }
+  .flow-arrow .arrow-label {
+    font-family: 'DM Mono', monospace; font-size: 0.65rem;
+    padding: 0.2rem 0.5rem; border-radius: 6px; white-space: nowrap;
+  }
+  .flow-arrow .arrow-label.req {
+    background: rgba(124,106,255,0.15); color: var(--accent);
+  }
+  .flow-arrow .arrow-label.res {
+    background: rgba(106,255,212,0.15); color: var(--accent3);
+  }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item active" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există HTTP?</a></li>
+      <li><a href="#ce-este">Ce este HTTP?</a></li>
+      <li><a href="#cum-functioneaza">Cum funcționează?</a></li>
+      <li><a href="#metode-http">Metodele HTTP</a></li>
+      <li><a href="#coduri-status">Coduri de Status</a></li>
+      <li><a href="#headere">Header-ele HTTP</a></li>
+      <li><a href="#http-vs-https">HTTP vs HTTPS</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="http">
+  <div class="section-header">
+    <div class="section-tag">Tema 02</div>
+    <h1>Cereri &<br>Răspunsuri HTTP</h1>
+    <p class="section-intro">HTTP este protocolul care face posibilă comunicarea pe web. Fiecare pagină pe care o vizitezi, fiecare imagine pe care o vezi, fiecare formular pe care îl trimiți — toate folosesc HTTP pentru a transporta informații între browser și server.</p>
+  </div>
+
+  <!-- WHY SECTION -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="de-ce-exista" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">De ce există HTTP?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      În anii '90, când Tim Berners-Lee a creat World Wide Web, a avut nevoie de un mod prin care computerele să poată cere și primi documente de la distanță. Înainte de web, fiecare aplicație avea propriul protocol de comunicare — email folosea SMTP, transferul de fișiere folosea FTP, și așa mai departe. Era nevoie de ceva simplu, universal, care să funcționeze pentru orice tip de conținut.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      HTTP (HyperText Transfer Protocol) a fost creat ca un protocol simplu bazat pe text, ușor de implementat și de înțeles. Ideea de bază: browser-ul trimite o cerere (request) către server, iar serverul trimite înapoi un răspuns (response). Această simplitate a făcut ca web-ul să explodeze — oricine putea crea un server HTTP și să publice conținut.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Astăzi, HTTP este coloana vertebrală a internetului. Fiecare aplicație web, fiecare API, fiecare serviciu cloud folosește HTTP pentru comunicare. Este protocolul care face posibilă experiența ta zilnică pe internet.
+    </p>
+  </div>
+
+  <!-- WHAT IS HTTP -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="ce-este" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Ce este HTTP?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      HTTP este un protocol de comunicare care definește cum browser-ul și serverul își trimit mesaje unul altuia. Este un protocol de tip "cerere-răspuns" (request-response): browser-ul inițiază întotdeauna conversația prin a trimite o cerere, iar serverul răspunde cu datele solicitate sau cu un mesaj de eroare.
+    </p>
+
+    <div class="analogy">
+      <strong>Gândește-te la un restaurant</strong>
+      <p>Tu (browser-ul) ești clientul. Chelnerul este HTTP — duce și aduce mesaje. Bucătăria este serverul. Tu comanzi mâncare (cerere), bucătăria o pregătește (procesare), chelnerul ți-o aduce (răspuns). Meniul este API-ul — lista de lucruri pe care le poți comanda.</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> Într-un restaurant, chelnerul poate aduce mâncarea în etape sau poate reveni cu întrebări. HTTP este mai rigid — o cerere primește exact un răspuns, apoi conversația se încheie. Pentru interacțiuni continue, trebuie să trimiți cereri noi.
+      </p>
+    </div>
+  </div>
+
+  <!-- HOW DOES IT WORK -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="cum-functioneaza" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Cum funcționează HTTP? Ciclul cerere-răspuns</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Fiecare interacțiune HTTP urmează același pattern simplu: browser-ul trimite o cerere, serverul procesează cererea și trimite un răspuns. Să vedem pas cu pas ce se întâmplă când accesezi o pagină web:
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.2rem;">🔄 Pașii ciclului cerere-răspuns</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent);">1</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Browser-ul construiește cererea HTTP</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când dai click pe un link sau introduci un URL, browser-ul creează un mesaj HTTP care conține: metoda (GET, POST, etc.), calea resursei (/api/users), și header-e (informații suplimentare despre cerere).</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent);">2</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Cererea este trimisă prin rețea</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Browser-ul folosește DNS pentru a găsi adresa IP a serverului (așa cum am văzut în lecția despre Internet), apoi stabilește o conexiune TCP și trimite cererea HTTP.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent3);">3</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Serverul primește și procesează cererea</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Serverul citește cererea, verifică ce resursă este solicitată, execută logica necesară (interogări în baza de date, calcule, verificări de autentificare), și pregătește răspunsul.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent3);">4</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Serverul trimite răspunsul HTTP</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Răspunsul conține un cod de status (200 OK, 404 Not Found, etc.), header-e (informații despre răspuns), și body-ul (datele efective — HTML, JSON, imagini, etc.).</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(255,208,106,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;color:var(--accent4);">5</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Browser-ul procesează răspunsul</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Browser-ul primește răspunsul, verifică codul de status, și procesează datele — afișează HTML-ul, execută JavaScript-ul, sau arată un mesaj de eroare dacă ceva nu a mers bine.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HTTP METHODS -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="metode-http" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Metodele HTTP — Ce vrei să faci?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Fiecare cerere HTTP specifică o metodă (verb) care indică ce acțiune vrei să efectuezi. Cele mai comune metode sunt GET, POST, PUT, PATCH și DELETE. Fiecare are un scop specific și se folosește în contexte diferite.
+    </p>
+
+  <div class="diagram">
+    <h3>Metode HTTP — Ce vrei să faci?</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem;">
+      <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;color:var(--accent3);font-weight:500;margin-bottom:0.4rem;">GET</div>
+        <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.6rem;font-weight:500;">Citește date fără a le modifica</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem;">Folosit pentru a obține informații de la server. GET nu ar trebui să modifice nimic pe server — este o operațiune "sigură" care doar citește.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;">GET /api/users/123</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-style:italic;">Exemplu: Încarcă profilul utilizatorului cu ID 123</div>
+      </div>
+      
+      <div style="padding:1rem;background:rgba(124,106,255,0.08);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;color:var(--accent);font-weight:500;margin-bottom:0.4rem;">POST</div>
+        <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.6rem;font-weight:500;">Creează o resursă nouă</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem;">Trimite date către server pentru a crea ceva nou. Serverul decide ID-ul și locația noii resurse.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;">POST /api/posts</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-style:italic;">Exemplu: Creează un articol nou pe blog</div>
+      </div>
+      
+      <div style="padding:1rem;background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;color:var(--accent4);font-weight:500;margin-bottom:0.4rem;">PUT / PATCH</div>
+        <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.6rem;font-weight:500;">Actualizează o resursă existentă</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem;">PUT înlocuiește întreaga resursă, PATCH modifică doar câmpurile specificate. PATCH este mai eficient pentru actualizări parțiale.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;">PATCH /api/users/123</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-style:italic;">Exemplu: Actualizează emailul utilizatorului</div>
+      </div>
+      
+      <div style="padding:1rem;background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;color:var(--accent2);font-weight:500;margin-bottom:0.4rem;">DELETE</div>
+        <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.6rem;font-weight:500;">Șterge o resursă</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem;">Elimină o resursă de pe server. De obicei, serverul returnează 204 No Content după ștergere reușită.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;">DELETE /api/posts/456</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-style:italic;">Exemplu: Șterge articolul cu ID 456</div>
+      </div>
+    </div>
+
+    <div class="analogy" style="margin-top:1.5rem;">
+      <strong>Analogie: Metodele HTTP ca acțiuni într-o bibliotecă</strong>
+      <p><strong style="color:var(--accent3);">GET</strong> = Citești o carte de pe raft (nu o iei acasă, doar te uiți la ea)<br>
+      <strong style="color:var(--accent);">POST</strong> = Donezi o carte nouă bibliotecii (bibliotecarul decide unde o pune)<br>
+      <strong style="color:var(--accent4);">PUT/PATCH</strong> = Actualizezi informațiile despre o carte existentă în catalog<br>
+      <strong style="color:var(--accent2);">DELETE</strong> = Bibliotecarul scoate o carte din colecție</p>
+      
+      <p style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.88rem;line-height:1.6;">
+        <strong style="color:var(--accent2);">Limitările analogiei:</strong> În realitate, HTTP nu garantează că acțiunea a avut loc — doar că cererea a fost trimisă. Serverul poate refuza cererea (403 Forbidden) sau poate întâmpina o eroare (500 Server Error). Întotdeauna verifică codul de status din răspuns.
+      </p>
+    </div>
+
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.5rem;margin-top:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">💡 Analogii suplimentare pentru metode</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">GET ca "a cere informații"</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când întrebi pe cineva "Cât e ceasul?", primești un răspuns dar nu schimbi nimic. La fel, GET citește date fără să le modifice. <strong style="color:var(--accent2);">Limitare:</strong> În realitate, serverul poate loga cererea sau poate incrementa un contor de vizualizări — deci nu e 100% "fără efecte secundare".
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">POST ca "a trimite un formular"</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">
+            Când completezi un formular de înregistrare și apeși "Trimite", creezi ceva nou în sistem. La fel, POST creează resurse noi. <strong style="color:var(--accent2);">Limitare:</strong> POST poate fi folosit și pentru alte acțiuni (login, search), nu doar pentru creare — depinde de design-ul API-ului.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS CODES -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="coduri-status" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Codurile de Status — Ce s-a întâmplat cu cererea ta?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Fiecare răspuns HTTP include un cod de status — un număr de 3 cifre care îți spune dacă cererea a avut succes sau nu. Codurile sunt grupate în categorii: 2xx înseamnă succes, 4xx înseamnă că ai greșit ceva în cerere, iar 5xx înseamnă că serverul a întâmpinat o problemă.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Înțelegerea codurilor de status este esențială pentru debugging. Când ceva nu merge, codul de status îți spune exact unde să cauți problema — la tine în cod (4xx) sau pe server (5xx).
+    </p>
+
+  <!-- HTTP REQUEST/RESPONSE ANATOMY -->
+  <div class="diagram">
+    <h3>🔄 Ciclul complet cerere-răspuns — Diagrama de secvență</h3>
+    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;">Această diagramă arată fluxul complet al unei cereri HTTP, de la momentul în care dai click pe un link până când vezi conținutul pe ecran. Fiecare săgeată reprezintă un mesaj trimis prin rețea.</p>
+
+    <div class="http-flow" style="margin-bottom:2rem;">
+      <div class="flow-node">
+        <div class="icon">🖥️</div>
+        <div class="label">Browser</div>
+        <div class="sublabel">Inițiază cererea</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label req">GET /api/users</div>
+        <svg width="28" height="16" viewBox="0 0 28 16"><path d="M0 8 L24 8 M18 2 L24 8 L18 14" stroke="#7c6aff" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node">
+        <div class="icon">🏢</div>
+        <div class="label">Server</div>
+        <div class="sublabel">Procesează</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label res">200 OK + Date JSON</div>
+        <svg width="28" height="16" viewBox="0 0 28 16"><path d="M24 8 L0 8 M6 2 L0 8 M6 14" stroke="#6affd4" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(106,255,212,0.3);background:rgba(106,255,212,0.06);">
+        <div class="icon">✅</div>
+        <div class="label" style="color:var(--accent3);">Browser</div>
+        <div class="sublabel">Afișează datele</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;padding:1rem;margin-bottom:2rem;">
+      <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+        <strong style="color:var(--accent);">Ce se întâmplă în fiecare pas:</strong><br>
+        1. Browser-ul construiește cererea HTTP cu metoda GET și calea /api/users<br>
+        2. Cererea este trimisă prin rețea către server (folosind conexiune TCP/IP)<br>
+        3. Serverul primește cererea, interogează baza de date, și pregătește răspunsul<br>
+        4. Serverul trimite răspunsul cu codul 200 OK și datele în format JSON<br>
+        5. Browser-ul primește răspunsul și afișează datele utilizatorului
+      </div>
+    </div>
+
+    <h3>📨 Anatomia unei cereri și răspuns HTTP</h3>
+    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;">Fiecare cerere și răspuns HTTP are o structură bine definită: linia de start (cu metoda și calea), header-e (informații suplimentare), și body-ul (datele efective). Să vedem cum arată în detaliu:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <!-- Request -->
+      <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;overflow:hidden;">
+        <div style="padding:0.6rem 1rem;background:rgba(124,106,255,0.1);font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;">📤 Request (ce trimite browser-ul)</div>
+        <div style="padding:0.8rem 1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.8;color:var(--text);">
+          <div><span style="color:var(--accent3);">GET</span> <span style="color:#c3e88d;">/api/users</span> <span style="color:var(--muted);">HTTP/1.1</span></div>
+          <div style="color:var(--muted);border-top:1px solid var(--border);margin:0.4rem 0;padding-top:0.4rem;">
+            <span style="color:var(--accent4);">Host:</span> api.example.com<br>
+            <span style="color:var(--accent4);">Accept:</span> application/json<br>
+            <span style="color:var(--accent4);">Authorization:</span> Bearer token123
+          </div>
+        </div>
+      </div>
+      <!-- Response -->
+      <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;overflow:hidden;">
+        <div style="padding:0.6rem 1rem;background:rgba(106,255,212,0.1);font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.06em;">📥 Response (ce trimite serverul)</div>
+        <div style="padding:0.8rem 1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.8;color:var(--text);">
+          <div><span style="color:var(--muted);">HTTP/1.1</span> <span style="color:var(--accent3);">200 OK</span></div>
+          <div style="color:var(--muted);border-top:1px solid var(--border);margin:0.4rem 0;padding-top:0.4rem;">
+            <span style="color:var(--accent4);">Content-Type:</span> application/json<br>
+            <span style="color:var(--accent4);">Cache-Control:</span> max-age=3600
+          </div>
+          <div style="border-top:1px solid var(--border);margin-top:0.4rem;padding-top:0.4rem;color:var(--accent3);">
+            [{ "id": 1, "name": "Maria" }]
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMON HEADERS -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="headere" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Header-ele HTTP — Informații suplimentare despre cerere și răspuns</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Header-ele sunt perechi cheie-valoare care oferă informații suplimentare despre cerere sau răspuns. Ele spun serverului ce tip de date aștepți, cum vrei să fie cached răspunsul, cine ești (autentificare), și multe altele. Header-ele sunt invizibile pentru utilizator, dar esențiale pentru funcționarea corectă a aplicațiilor web.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Să vedem câteva dintre cele mai importante header-e pe care le vei întâlni în dezvoltarea web:
+    </p>
+
+  <div class="concept-grid" style="margin-bottom:2rem;">
+    <div class="concept-card">
+      <div class="concept-icon">📋</div>
+      <div class="concept-title" style="color:var(--accent4);">Content-Type</div>
+      <div class="concept-desc">Spune ce tip de date trimiți sau primești. Cel mai comun: <code style="color:var(--accent3)">application/json</code> pentru API-uri moderne. Alte valori: <code style="color:var(--accent3)">text/html</code> pentru pagini web, <code style="color:var(--accent3)">image/png</code> pentru imagini.</div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-icon">🔑</div>
+      <div class="concept-title" style="color:var(--accent4);">Authorization</div>
+      <div class="concept-desc">Trimite token-ul de autentificare pentru a dovedi cine ești. Format comun: <code style="color:var(--accent3)">Bearer &lt;token&gt;</code>. Fără acest header, serverul nu știe cine ești și va refuza accesul la resurse protejate (401 Unauthorized).</div>
+    </div>
+  </div>
+  </div>
+
+  <!-- HTTP VS HTTPS -->
+  <div style="margin-bottom:3rem;">
+    <h2 id="http-vs-https" style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">HTTP vs HTTPS — De ce contează securitatea?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      HTTP trimite toate datele în text simplu (plaintext) — oricine interceptează traficul poate citi tot ce trimiți: parole, date personale, informații bancare. Acesta este un risc major de securitate, mai ales pe rețele publice (WiFi în cafenele, aeroporturi).
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      HTTPS (HTTP Secure) rezolvă această problemă prin criptarea întregului trafic folosind TLS (Transport Layer Security). Datele sunt criptate înainte de a fi trimise și decriptate doar de destinatar. Chiar dacă cineva interceptează traficul, va vedea doar text criptat, imposibil de citit fără cheia de decriptare.
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+        <!-- HTTP -->
+        <div>
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,106,138,0.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🔓</div>
+            <div style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent2);">HTTP</div>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.8rem;font-weight:600;">Nesecurizat</div>
+          <ul style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:1.2rem;">
+            <li>Date trimise în text simplu</li>
+            <li>Oricine poate citi traficul</li>
+            <li>Vulnerabil la atacuri man-in-the-middle</li>
+            <li>Browser-ele afișează avertismente</li>
+            <li>Google penalizează în rezultatele căutării</li>
+          </ul>
+        </div>
+
+        <!-- HTTPS -->
+        <div>
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🔒</div>
+            <div style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent3);">HTTPS</div>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.8rem;font-weight:600;">Securizat cu TLS</div>
+          <ul style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:1.2rem;">
+            <li>Date criptate end-to-end</li>
+            <li>Imposibil de citit fără cheia de decriptare</li>
+            <li>Protecție contra atacurilor</li>
+            <li>Browser-ele afișează lacăt verde</li>
+            <li>Obligatoriu pentru site-uri moderne</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">✅ Regula de aur</div>
+      <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">
+        <strong>Întotdeauna folosește HTTPS pentru orice site care colectează date sensibile.</strong> Astăzi, certificatele SSL/TLS sunt gratuite (Let's Encrypt) și ușor de configurat. Nu există niciun motiv să folosești HTTP pentru site-uri de producție. Browser-ele moderne afișează avertismente mari pentru site-uri HTTP, iar utilizatorii au învățat să evite site-urile "nesigure".
+      </div>
+    </div>
+  </div>
+
+  <!-- WHEN TO USE -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Când folosești HTTP în aplicațiile tale?</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      HTTP este pretutindeni în dezvoltarea web modernă. Iată cele mai comune scenarii în care vei lucra cu HTTP:
+    </p>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🌐</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Încărcarea paginilor web</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când accesezi orice URL în browser, se face o cerere GET HTTP pentru a obține HTML-ul paginii. Browser-ul apoi face cereri suplimentare pentru CSS, JavaScript, imagini — toate prin HTTP.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🔗</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Comunicarea cu API-uri</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Aplicațiile moderne comunică cu servere prin API-uri REST care folosesc HTTP. Trimiți cereri GET pentru a citi date, POST pentru a crea, PATCH pentru a actualiza, DELETE pentru a șterge. Vom vedea asta în detaliu în lecția despre Fetch API.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(255,208,106,0.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">📝</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Trimiterea formularelor</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când completezi un formular (login, înregistrare, comentarii), datele sunt trimise prin POST HTTP. Serverul procesează datele și returnează un răspuns — succes sau eroare.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:1rem;">
+          <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(255,106,138,0.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">📤</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.4rem;">Upload-ul fișierelor</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">Când încarci o imagine, un document sau orice alt fișier, browser-ul trimite o cerere POST HTTP cu fișierul în body. Serverul salvează fișierul și returnează un URL sau un ID.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS CODES — visual cards -->
+  <div class="diagram">
+    <h3>Coduri de Status</h3>
+
+    <!-- 2xx Success -->
+    <div style="margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.6rem;">✅ 2xx — Succes (totul a mers bine)</div>
+      <p style="color:var(--muted);font-size:0.82rem;line-height:1.6;margin-bottom:0.8rem;">Codurile 2xx înseamnă că cererea ta a fost primită, înțeleasă și procesată cu succes de către server. Datele pe care le-ai cerut sunt în răspuns.</p>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+        <div style="flex:1;min-width:180px;padding:0.8rem 1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent3);">200</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">OK</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Cererea a reușit perfect. Cel mai comun cod de succes pentru GET și POST.</div>
+        </div>
+        <div style="flex:1;min-width:180px;padding:0.8rem 1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent3);">201</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Created</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Resursa nouă a fost creată cu succes (răspuns tipic pentru POST).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4xx Client Error -->
+    <div style="margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.6rem;">❌ 4xx — Eroare de Client (problema e în cererea ta)</div>
+      <p style="color:var(--muted);font-size:0.82rem;line-height:1.6;margin-bottom:0.8rem;">Codurile 4xx înseamnă că ai trimis o cerere invalidă — URL greșit, date lipsă, lipsă autentificare, etc. Serverul a înțeles cererea, dar refuză să o proceseze. Verifică codul tău!</p>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.8rem;">
+        <div style="padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent2);">400</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Bad Request</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Cererea ta are sintaxă greșită sau date invalide. Verifică JSON-ul sau parametrii.</div>
+        </div>
+        <div style="padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent2);">401</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Unauthorized</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Nu ești autentificat. Lipsește token-ul sau este invalid. Trebuie să te loghezi.</div>
+        </div>
+        <div style="padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent2);">403</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Forbidden</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Ești autentificat, dar nu ai permisiunea să accesezi resursa. Acces interzis.</div>
+        </div>
+        <div style="padding:0.8rem 1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent2);">404</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Not Found</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Resursa nu există. URL-ul este greșit sau resursa a fost ștearsă.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5xx Server Error -->
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.6rem;">💥 5xx — Eroare de Server (problema e pe server)</div>
+      <p style="color:var(--muted);font-size:0.82rem;line-height:1.6;margin-bottom:0.8rem;">Codurile 5xx înseamnă că cererea ta era validă, dar serverul a întâmpinat o eroare în timpul procesării. Nu e vina ta — serverul are o problemă (bug, baza de date offline, etc.).</p>
+      <div style="display:flex;gap:0.8rem;">
+        <div style="flex:1;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent4);">500</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Internal Server Error</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Ceva s-a stricat pe server — bug în cod, baza de date offline, etc. Contactează echipa de dezvoltare.</div>
+        </div>
+        <div style="flex:1;padding:0.8rem 1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent4);">503</span>
+            <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text);">Service Unavailable</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);">Serverul este temporar indisponibil — prea mult trafic sau în mentenanță. Încearcă din nou mai târziu.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE EXAMPLES -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">Exemple Interactive — Experimentează cu HTTP</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Hai să vedem HTTP în acțiune! Aceste exemple interactive îți permit să construiești cereri HTTP și să vezi cum arată răspunsurile.
+    </p>
+
+    <!-- Example 1: HTTP Request Builder -->
+    <div class="interactive-example" id="http-request-builder" style="margin-bottom:2rem;">
+      <h3 style="font-size:1.2rem;margin-bottom:0.8rem;color:var(--text);">📤 Constructor de Cereri HTTP</h3>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
+        Selectează o metodă HTTP și vezi cum arată cererea construită. Observă cum se schimbă structura cererii în funcție de metodă.
+      </p>
+
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-bottom:1rem;">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.85rem;color:var(--text);margin-bottom:0.5rem;font-weight:600;">Selectează metoda HTTP:</label>
+          <select id="http-method-select" style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:'DM Mono',monospace;font-size:0.85rem;">
+            <option value="GET">GET — Citește date</option>
+            <option value="POST">POST — Creează resursă nouă</option>
+            <option value="PATCH">PATCH — Actualizează resursă</option>
+            <option value="DELETE">DELETE — Șterge resursă</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.85rem;color:var(--text);margin-bottom:0.5rem;font-weight:600;">Calea resursei:</label>
+          <input type="text" id="http-path-input" value="/api/users/123" style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:'DM Mono',monospace;font-size:0.85rem;">
+        </div>
+
+        <button onclick="buildHTTPRequest()" class="run-example" style="width:100%;">🔨 Construiește Cererea</button>
+      </div>
+
+      <div class="example-output" id="http-request-output" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;line-height:1.7;white-space:pre-wrap;min-height:120px;color:var(--text);"></div>
+    </div>
+
+    <!-- Example 2: Status Code Explorer -->
+    <div class="interactive-example" id="status-code-explorer" style="margin-bottom:2rem;">
+      <h3 style="font-size:1.2rem;margin-bottom:0.8rem;color:var(--text);">🔍 Explorator de Coduri de Status</h3>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
+        Selectează un cod de status și vezi ce înseamnă, când apare, și cum ar trebui să îl gestionezi în codul tău.
+      </p>
+
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-bottom:1rem;">
+        <label style="display:block;font-size:0.85rem;color:var(--text);margin-bottom:0.5rem;font-weight:600;">Selectează codul de status:</label>
+        <select id="status-code-select" style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:'DM Mono',monospace;font-size:0.85rem;margin-bottom:1rem;">
+          <option value="200">200 OK</option>
+          <option value="201">201 Created</option>
+          <option value="400">400 Bad Request</option>
+          <option value="401">401 Unauthorized</option>
+          <option value="403">403 Forbidden</option>
+          <option value="404">404 Not Found</option>
+          <option value="500">Internal Server Error</option>
+          <option value="503">503 Service Unavailable</option>
+        </select>
+
+        <button onclick="exploreStatusCode()" class="run-example" style="width:100%;">🔍 Explorează Codul</button>
+      </div>
+
+      <div class="example-output" id="status-code-output" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;line-height:1.7;white-space:pre-wrap;min-height:150px;color:var(--text);"></div>
+    </div>
+  </div>
+
+  <script>
+    // HTTP Request Builder
+    function buildHTTPRequest() {
+      const method = document.getElementById('http-method-select').value;
+      const path = document.getElementById('http-path-input').value;
+      const output = document.getElementById('http-request-output');
+      
+      let request = `${method} ${path} HTTP/1.1\n`;
+      request += `Host: api.example.com\n`;
+      request += `Accept: application/json\n`;
+      request += `Authorization: Bearer token123\n`;
+      
+      if (method === 'POST' || method === 'PATCH') {
+        request += `Content-Type: application/json\n`;
+        request += `\n`;
+        request += `{\n`;
+        if (method === 'POST') {
+          request += `  "name": "Maria",\n`;
+          request += `  "email": "maria@example.com",\n`;
+          request += `  "role": "developer"\n`;
+        } else {
+          request += `  "email": "maria.updated@example.com"\n`;
+        }
+        request += `}`;
+      }
+      
+      output.textContent = request;
+      output.style.color = 'var(--accent3)';
+    }
+    
+    // Status Code Explorer
+    function exploreStatusCode() {
+      const code = document.getElementById('status-code-select').value;
+      const output = document.getElementById('status-code-output');
+      
+      const statusInfo = {
+        '200': {
+          name: '200 OK',
+          meaning: 'Cererea a reușit perfect. Datele solicitate sunt în răspuns.',
+          when: 'Când: GET reușit, POST reușit (fără creare resursă nouă)',
+          example: 'Exemplu: Ai cerut lista de utilizatori și serverul ți-a trimis-o.',
+          handling: 'Gestionare: Procesează datele din răspuns și afișează-le utilizatorului.',
+          color: 'var(--accent3)'
+        },
+        '201': {
+          name: '201 Created',
+          meaning: 'Resursa nouă a fost creată cu succes.',
+          when: 'Când: POST reușit care a creat o resursă nouă (user, post, etc.)',
+          example: 'Exemplu: Ai creat un cont nou și serverul confirmă crearea.',
+          handling: 'Gestionare: Verifică header-ul Location pentru URL-ul noii resurse.',
+          color: 'var(--accent3)'
+        },
+        '400': {
+          name: '400 Bad Request',
+          meaning: 'Cererea ta are sintaxă greșită sau date invalide.',
+          when: 'Când: JSON invalid, parametri lipsă, validare eșuată',
+          example: 'Exemplu: Ai trimis { "email": "invalid" } fără @ în email.',
+          handling: 'Gestionare: Verifică datele trimise, validează înainte de trimitere.',
+          color: 'var(--accent2)'
+        },
+        '401': {
+          name: '401 Unauthorized',
+          meaning: 'Nu ești autentificat. Lipsește token-ul sau este invalid.',
+          when: 'Când: Token lipsă, token expirat, token invalid',
+          example: 'Exemplu: Încerci să accesezi /api/profile fără să fii logat.',
+          handling: 'Gestionare: Redirecționează utilizatorul la pagina de login.',
+          color: 'var(--accent2)'
+        },
+        '403': {
+          name: '403 Forbidden',
+          meaning: 'Ești autentificat, dar nu ai permisiunea să accesezi resursa.',
+          when: 'Când: User normal încearcă să acceseze resurse admin',
+          example: 'Exemplu: Încerci să ștergi un post care nu e al tău.',
+          handling: 'Gestionare: Afișează mesaj "Acces interzis" și ascunde acțiunea.',
+          color: 'var(--accent2)'
+        },
+        '404': {
+          name: '404 Not Found',
+          meaning: 'Resursa solicitată nu există.',
+          when: 'Când: URL greșit, resursă ștearsă, ID inexistent',
+          example: 'Exemplu: Cauți /api/users/999 dar utilizatorul nu există.',
+          handling: 'Gestionare: Afișează mesaj "Nu am găsit ce cauți" și oferă alternative.',
+          color: 'var(--accent2)'
+        },
+        '500': {
+          name: '500 Internal Server Error',
+          meaning: 'Serverul a întâmpinat o eroare neașteptată.',
+          when: 'Când: Bug în cod, baza de date offline, excepție necaptată',
+          example: 'Exemplu: Serverul încearcă să acceseze o variabilă undefined.',
+          handling: 'Gestionare: Afișează "Ceva nu a mers bine" și încearcă din nou mai târziu.',
+          color: 'var(--accent4)'
+        },
+        '503': {
+          name: '503 Service Unavailable',
+          meaning: 'Serverul este temporar indisponibil.',
+          when: 'Când: Prea mult trafic, mentenanță programată, server overload',
+          example: 'Exemplu: Site-ul primește 1 milion de cereri simultan.',
+          handling: 'Gestionare: Implementează retry logic cu exponential backoff.',
+          color: 'var(--accent4)'
+        }
+      };
+      
+      const info = statusInfo[code];
+      let result = `📊 ${info.name}\n\n`;
+      result += `💡 Ce înseamnă:\n${info.meaning}\n\n`;
+      result += `⏰ ${info.when}\n\n`;
+      result += `📝 ${info.example}\n\n`;
+      result += `🛠️ ${info.handling}`;
+      
+      output.textContent = result;
+      output.style.color = info.color;
+    }
+    
+    // Initialize with default values
+    if (document.getElementById('http-request-builder')) {
+      buildHTTPRequest();
+    }
+    if (document.getElementById('status-code-explorer')) {
+      exploreStatusCode();
+    }
+  </script>
+  <div class="diagram">
+    <h3>🚀 Evoluția Protocolului HTTP — De la 1.1 la 3</h3>
+    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;">HTTP-ul s-a îmbunătățit constant pentru a face web-ul mai rapid. Fiecare versiune a adus optimizări importante care au schimbat modul în care browser-ul și serverul comunică.</p>
+
+    <!-- Timeline Visual -->
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:2rem;overflow-x:auto;padding-bottom:0.5rem;">
+      <div style="flex:1;min-width:200px;padding:1.2rem;background:rgba(255,106,138,0.06);border:2px solid rgba(255,106,138,0.25);border-radius:12px;text-align:center;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📜</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent2);margin-bottom:0.3rem;">HTTP/1.1</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem;">1997 — Standardul vechi</div>
+        <div style="font-size:0.78rem;color:var(--text);line-height:1.4;">O cerere pe conexiune</div>
+      </div>
+      <div style="flex-shrink:0;padding:0 1rem;">
+        <svg width="40" height="20" viewBox="0 0 40 20"><path d="M0 10 L36 10 M30 4 L36 10 L30 16" stroke="#7c6aff" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div style="flex:1;min-width:200px;padding:1.2rem;background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.25);border-radius:12px;text-align:center;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">⚡</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent);margin-bottom:0.3rem;">HTTP/2</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem;">2015 — Multiplexing</div>
+        <div style="font-size:0.78rem;color:var(--text);line-height:1.4;">Mai multe cereri simultan</div>
+      </div>
+      <div style="flex-shrink:0;padding:0 1rem;">
+        <svg width="40" height="20" viewBox="0 0 40 20"><path d="M0 10 L36 10 M30 4 L36 10 L30 16" stroke="#6affd4" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div style="flex:1;min-width:200px;padding:1.2rem;background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:12px;text-align:center;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">🚄</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--accent3);margin-bottom:0.3rem;">HTTP/3</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem;">2022 — QUIC Protocol</div>
+        <div style="font-size:0.78rem;color:var(--text);line-height:1.4;">Conexiuni ultra-rapide</div>
+      </div>
+    </div>
+
+    <!-- Detailed Comparison -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <!-- HTTP/1.1 -->
+      <div style="background:rgba(255,106,138,0.04);border:1px solid rgba(255,106,138,0.2);border-radius:12px;padding:1.2rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent2);font-weight:600;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.06em;">HTTP/1.1</div>
+        
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📡 Conexiuni:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;">O cerere pe conexiune. Pentru 10 fișiere, deschizi 10 conexiuni separate.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📦 Header-e:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;">Text simplu, necomprimate. Aceleași header-e se trimit mereu.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">⏱️ Performanță:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;">Lent pentru pagini cu multe resurse. Așteaptă fiecare răspuns.</div>
+        </div>
+
+        <div style="padding:0.6rem;background:rgba(255,106,138,0.1);border-radius:8px;font-size:0.75rem;color:var(--text);line-height:1.5;">
+          ⚠️ <strong>Problemă:</strong> "Head-of-line blocking" — dacă o cerere e lentă, blochează restul.
+        </div>
+      </div>
+
+      <!-- HTTP/2 -->
+      <div style="background:rgba(124,106,255,0.04);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.06em;">HTTP/2</div>
+        
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📡 Conexiuni:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;"><strong style="color:var(--accent);">Multiplexing!</strong> Mai multe cereri pe aceeași conexiune, simultan.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📦 Header-e:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;"><strong style="color:var(--accent);">HPACK compression.</strong> Header-ele se comprimă și se reutilizează.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">⏱️ Performanță:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;">Mult mai rapid! Toate resursele se încarcă în paralel.</div>
+        </div>
+
+        <div style="padding:0.6rem;background:rgba(124,106,255,0.1);border-radius:8px;font-size:0.75rem;color:var(--text);line-height:1.5;">
+          ✅ <strong>Îmbunătățire:</strong> Server Push — serverul trimite resurse înainte să le ceri.
+        </div>
+      </div>
+
+      <!-- HTTP/3 -->
+      <div style="background:rgba(106,255,212,0.04);border:1px solid rgba(106,255,212,0.2);border-radius:12px;padding:1.2rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.06em;">HTTP/3</div>
+        
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📡 Conexiuni:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;"><strong style="color:var(--accent3);">QUIC protocol</strong> (peste UDP, nu TCP). Conexiuni mai rapide.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">📦 Header-e:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;"><strong style="color:var(--accent3);">QPACK compression.</strong> Și mai eficient decât HTTP/2.</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">⏱️ Performanță:</div>
+          <div style="font-size:0.82rem;color:var(--text);line-height:1.5;">Cel mai rapid! Rezolvă problemele de latență ale TCP.</div>
+        </div>
+
+        <div style="padding:0.6rem;background:rgba(106,255,212,0.1);border-radius:8px;font-size:0.75rem;color:var(--text);line-height:1.5;">
+          🚀 <strong>Avantaj:</strong> Conexiuni mai stabile pe rețele mobile. Schimbi de la WiFi la 4G fără întrerupere.
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Differences Visual -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🔑 Diferențe Cheie</div>
+      
+      <div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:0.8rem;align-items:center;">
+        <!-- Header Row -->
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:600;"></div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);text-align:center;font-weight:600;">HTTP/1.1</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);text-align:center;font-weight:600;">HTTP/2</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-align:center;font-weight:600;">HTTP/3</div>
+
+        <!-- Multiplexing -->
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500;">Multiplexing</div>
+        <div style="text-align:center;font-size:1.2rem;">❌</div>
+        <div style="text-align:center;font-size:1.2rem;">✅</div>
+        <div style="text-align:center;font-size:1.2rem;">✅</div>
+
+        <!-- Header Compression -->
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500;">Compresie Header-e</div>
+        <div style="text-align:center;font-size:1.2rem;">❌</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--accent);">HPACK</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--accent3);">QPACK</div>
+
+        <!-- Protocol -->
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500;">Protocol Transport</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--muted);">TCP</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--muted);">TCP</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--accent3);">UDP (QUIC)</div>
+
+        <!-- Server Push -->
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500;">Server Push</div>
+        <div style="text-align:center;font-size:1.2rem;">❌</div>
+        <div style="text-align:center;font-size:1.2rem;">✅</div>
+        <div style="text-align:center;font-size:1.2rem;">✅</div>
+
+        <!-- Connection Setup -->
+        <div style="font-size:0.78rem;color:var(--text);font-weight:500;">Timp Conexiune</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--muted);">~100ms</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--muted);">~100ms</div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--accent3);">~50ms</div>
+      </div>
+    </div>
+
+    <!-- Analogy Box -->
+    <div style="background:rgba(255,208,106,0.06);border:2px solid rgba(255,208,106,0.25);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;position:relative;">
+      <div style="position:absolute;top:1.5rem;right:1.5rem;font-size:1.5rem;opacity:0.6;">💡</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">Analogie — Gândește-te la o autostradă</div>
+      <div style="font-size:0.88rem;color:var(--text);line-height:1.7;">
+        <div style="margin-bottom:0.8rem;"><strong style="color:var(--accent2);">HTTP/1.1</strong> = O bandă pe sens. Mașinile merg una după alta. Dacă una e lentă, toate așteaptă.</div>
+        <div style="margin-bottom:0.8rem;"><strong style="color:var(--accent);">HTTP/2</strong> = 6 benzi pe sens. Mașinile merg în paralel. Mult mai rapid!</div>
+        <div><strong style="color:var(--accent3);">HTTP/3</strong> = Autostradă cu benzi inteligente care se adaptează traficului și evită gropile automat.</div>
+      </div>
+    </div>
+
+    <!-- When to Use What -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🤔 Care versiune se folosește astăzi?</div>
+      
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:8px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;">🌐</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:0.3rem;">Majoritatea site-urilor moderne</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Folosesc <strong style="color:var(--accent);">HTTP/2</strong>. E suportat de toate browser-ele moderne și oferă performanță excelentă.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:8px;background:rgba(124,106,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;">🚀</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:0.3rem;">Site-uri de top (Google, Facebook, Cloudflare)</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Folosesc deja <strong style="color:var(--accent3);">HTTP/3</strong>. E viitorul, dar încă se adoptă treptat.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <div style="flex-shrink:0;width:32px;height:32px;border-radius:8px;background:rgba(255,106,138,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;">📜</div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:0.3rem;">Site-uri vechi sau servere legacy</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Încă folosesc <strong style="color:var(--accent2);">HTTP/1.1</strong>. Funcționează, dar e mai lent.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;padding:0.8rem;background:rgba(124,106,255,0.08);border-radius:8px;font-size:0.8rem;color:var(--text);line-height:1.6;">
+        💡 <strong>Pentru dezvoltatori:</strong> Nu trebuie să schimbi codul! Browser-ul și serverul negociază automat cea mai bună versiune. Tu scrii același <code style="color:var(--accent3);">fetch()</code>, indiferent de versiune.
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY TAKEAWAYS -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">📌 Ce să reții despre HTTP</h2>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">📡</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">HTTP e un protocol cerere-răspuns: browser-ul trimite o cerere, serverul răspunde cu date sau o eroare. Fiecare interacțiune pe web folosește acest ciclu.</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">🔧</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Metodele HTTP (GET, POST, PUT, DELETE) definesc ce vrei să faci, iar codurile de status (200, 404, 500) îți spun ce s-a întâmplat cu cererea ta.</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">📋</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Header-ele oferă informații suplimentare despre cerere și răspuns — de la tipul de date (Content-Type) la autentificare (Authorization) și caching (Cache-Control).</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">🔒</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Folosește întotdeauna HTTPS pentru securitate — criptează tot traficul și protejează datele utilizatorilor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS — TRANSITION TO FETCH API -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? De la teorie la practică cu Fetch API</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Acum că înțelegi cum funcționează HTTP la nivel de protocol — cereri, răspunsuri, metode, coduri de status, header-e — ești pregătit să pui totul în practică. Până acum am vorbit despre ce se întâmplă "pe sârmă" între browser și server. Dar cum trimiți efectiv o cerere HTTP din codul tău JavaScript?
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Răspunsul este <strong style="color:var(--accent3);">Fetch API</strong> — interfața modernă prin care JavaScript-ul din browser comunică cu servere. Tot ce ai învățat aici (GET, POST, status codes, headers) vei folosi direct în cod cu <code style="color:var(--accent3);">fetch()</code>. Dar înainte de Fetch API, trebuie să înțelegi cum JavaScript gestionează operațiile care durează (cum ar fi așteptarea unui răspuns de la server) — și asta înveți în lecțiile despre <a href="promises.html" style="color:var(--accent);">Promises</a> și <a href="async-await.html" style="color:var(--accent);">Async/Await</a>.
+    </p>
+
+    <a href="promises.html" style="display:block;text-decoration:none;">
+      <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">⏳</div>
+        <div style="flex:1;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+          <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Promises în JavaScript</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Învață cum JavaScript gestionează operațiile asincrone — fundația pe care se construiește Fetch API.</div>
+        </div>
+        <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+      </div>
+    </a>
+  </div>
+
+</section>
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = document.querySelectorAll('section h2[id], section div[id]');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (window.pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+</body>
+</html>
