@@ -658,144 +658,170 @@ account.<span class="fn">withdraw</span>(<span class="num">200</span>);         
     <!-- Interactive Example 1: Class Definition and Object Creation -->
     <div class="demo-box" style="margin-bottom:2rem;">
       <div class="demo-header">
+        <div class="demo-dots"><span></span><span></span><span></span></div>
         <span>Exemplu 1: Crearea și utilizarea obiectelor</span>
-        <div class="demo-dots">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
       </div>
       <div class="demo-body">
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
-          Acest exemplu creează o clasă <code>Book</code> și apoi instanțiază două cărți diferite. Observă cum fiecare obiect are propriile valori pentru proprietăți.
-        </p>
-        
-        <div class="code-block" style="margin-bottom:1rem;">
-          <span class="code-label">JavaScript</span>
-<span class="kw">class</span> <span class="cls">Book</span> {
-  <span class="fn">constructor</span>(title, author, pages) {
-    <span class="kw">this</span>.<span class="prop">title</span> = title;
-    <span class="kw">this</span>.<span class="prop">author</span> = author;
-    <span class="kw">this</span>.<span class="prop">pages</span> = pages;
-    <span class="kw">this</span>.<span class="prop">currentPage</span> = <span class="num">0</span>;
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+          
+          <!-- Stânga: Explicație + Cod -->
+          <div>
+            <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+            <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+              Cum să creezi o clasă și să instanțiezi obiecte din ea. Fiecare obiect are propriile valori pentru proprietăți, dar împart aceleași metode. Observă cum folosim <code>constructor</code> și <code>this</code>.
+            </p>
+            
+            <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">class</span> <span style="color:#ffcb6b;">Book</span> {
+  <span style="color:#82aaff;">constructor</span>(title, author, pages) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">title</span> = title;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">author</span> = author;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">pages</span> = pages;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">currentPage</span> = 0;
   }
 
-  <span class="fn">read</span>(pagesRead) {
-    <span class="kw">this</span>.<span class="prop">currentPage</span> += pagesRead;
-    <span class="kw">if</span> (<span class="kw">this</span>.<span class="prop">currentPage</span> > <span class="kw">this</span>.<span class="prop">pages</span>) {
-      <span class="kw">this</span>.<span class="prop">currentPage</span> = <span class="kw">this</span>.<span class="prop">pages</span>;
+  <span style="color:#82aaff;">read</span>(pagesRead) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">currentPage</span> += pagesRead;
+    <span style="color:#c792ea;">if</span> (<span style="color:#c792ea;">this</span>.<span style="color:#f07178;">currentPage</span> > <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">pages</span>) {
+      <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">currentPage</span> = <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">pages</span>;
     }
-    <span class="kw">return</span> <span class="str">`Ai citit ${pagesRead} pagini din "${this.title}". Progres: ${this.currentPage}/${this.pages}`</span>;
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`Ai citit ${pagesRead} pagini`</span>;
   }
 
-  <span class="fn">getInfo</span>() {
-    <span class="kw">return</span> <span class="str">`"${this.title}" de ${this.author} (${this.pages} pagini)`</span>;
+  <span style="color:#82aaff;">getInfo</span>() {
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`"${this.title}" de ${this.author}`</span>;
   }
 }
 
-<span class="kw">const</span> book1 = <span class="kw">new</span> <span class="cls">Book</span>(<span class="str">"1984"</span>, <span class="str">"George Orwell"</span>, <span class="num">328</span>);
-<span class="kw">const</span> book2 = <span class="kw">new</span> <span class="cls">Book</span>(<span class="str">"Sapiens"</span>, <span class="str">"Yuval Noah Harari"</span>, <span class="num">443</span>);
+<span style="color:#c792ea;">const</span> book1 = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Book</span>(<span style="color:#c3e88d;">"1984"</span>, <span style="color:#c3e88d;">"George Orwell"</span>, 328);
+<span style="color:#c792ea;">const</span> book2 = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Book</span>(<span style="color:#c3e88d;">"Sapiens"</span>, <span style="color:#c3e88d;">"Yuval Harari"</span>, 443);</div>
+            
+            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+              <strong>De ce facem asta?</strong> Pentru a învăța conceptul fundamental de clasă și obiect - baza OOP!
+            </p>
+          </div>
+          
+          <!-- Dreapta: Demo Interactiv -->
+          <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+            <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+            <button class="btn btn-primary" onclick="runBookExample()" style="width:100%;margin-bottom:1rem;">▶ Rulează exemplul</button>
+            <div class="output-area" id="book-output" style="margin:0;min-height:150px;">// Click pentru a rula...</div>
+          </div>
+          
         </div>
-        
-        <button class="btn btn-primary" onclick="runBookExample()">▶ Rulează exemplul</button>
-        <div class="output-area" id="book-output">Apasă butonul pentru a vedea rezultatul...</div>
       </div>
     </div>
 
     <!-- Interactive Example 2: Method Invocation -->
     <div class="demo-box" style="margin-bottom:2rem;">
       <div class="demo-header">
+        <div class="demo-dots"><span></span><span></span><span></span></div>
         <span>Exemplu 2: Apelarea metodelor și modificarea stării</span>
-        <div class="demo-dots">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
       </div>
       <div class="demo-body">
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
-          Acest exemplu demonstrează cum metodele pot modifica starea obiectului. Fiecare apel la <code>accelerate()</code> sau <code>brake()</code> modifică viteza mașinii.
-        </p>
-        
-        <div class="code-block" style="margin-bottom:1rem;">
-          <span class="code-label">JavaScript</span>
-<span class="kw">class</span> <span class="cls">Car</span> {
-  <span class="fn">constructor</span>(brand) {
-    <span class="kw">this</span>.<span class="prop">brand</span> = brand;
-    <span class="kw">this</span>.<span class="prop">speed</span> = <span class="num">0</span>;
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+          
+          <!-- Stânga: Explicație + Cod -->
+          <div>
+            <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+            <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+              Cum metodele pot modifica starea internă a obiectului. Fiecare apel la <code>accelerate()</code> sau <code>brake()</code> modifică proprietatea <code>speed</code>. Observă cum starea persistă între apeluri!
+            </p>
+            
+            <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">class</span> <span style="color:#ffcb6b;">Car</span> {
+  <span style="color:#82aaff;">constructor</span>(brand) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">brand</span> = brand;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">speed</span> = 0;
   }
 
-  <span class="fn">accelerate</span>() {
-    <span class="kw">this</span>.<span class="prop">speed</span> += <span class="num">20</span>;
-    <span class="kw">return</span> <span class="str">`${this.brand} accelerează! Viteză: ${this.speed} km/h`</span>;
+  <span style="color:#82aaff;">accelerate</span>() {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">speed</span> += 20;
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`${this.brand} accelerează! ${this.speed} km/h`</span>;
   }
 
-  <span class="fn">brake</span>() {
-    <span class="kw">this</span>.<span class="prop">speed</span> = Math.<span class="fn">max</span>(<span class="num">0</span>, <span class="kw">this</span>.<span class="prop">speed</span> - <span class="num">20</span>);
-    <span class="kw">return</span> <span class="str">`${this.brand} frânează! Viteză: ${this.speed} km/h`</span>;
+  <span style="color:#82aaff;">brake</span>() {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">speed</span> = Math.<span style="color:#82aaff;">max</span>(0, <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">speed</span> - 20);
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`${this.brand} frânează! ${this.speed} km/h`</span>;
   }
 }
 
-<span class="kw">const</span> myCar = <span class="kw">new</span> <span class="cls">Car</span>(<span class="str">"Tesla"</span>);
+<span style="color:#c792ea;">const</span> myCar = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Car</span>(<span style="color:#c3e88d;">"Tesla"</span>);</div>
+            
+            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+              <strong>De ce facem asta?</strong> Pentru a înțelege cum obiectele mențin stare și cum metodele o pot modifica - esențial în OOP!
+            </p>
+          </div>
+          
+          <!-- Dreapta: Demo Interactiv -->
+          <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+            <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+            <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="accelerateCar()" style="flex:1;min-width:80px;">🚀 Accelerează</button>
+              <button class="btn btn-primary" onclick="brakeCar()" style="flex:1;min-width:80px;">🛑 Frânează</button>
+              <button class="btn btn-primary" onclick="resetCar()" style="flex:1;min-width:80px;">🔄 Reset</button>
+            </div>
+            <div class="output-area" id="car-output" style="margin:0;min-height:120px;">// Apasă butoanele...</div>
+          </div>
+          
         </div>
-        
-        <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
-          <button class="btn btn-primary" onclick="accelerateCar()">🚀 Accelerează</button>
-          <button class="btn btn-primary" onclick="brakeCar()">🛑 Frânează</button>
-          <button class="btn btn-primary" onclick="resetCar()">🔄 Reset</button>
-        </div>
-        <div class="output-area" id="car-output">Apasă butoanele pentru a controla mașina...</div>
       </div>
     </div>
 
     <!-- Interactive Example 3: Multiple Objects -->
     <div class="demo-box" style="margin-bottom:2rem;">
       <div class="demo-header">
+        <div class="demo-dots"><span></span><span></span><span></span></div>
         <span>Exemplu 3: Obiecte multiple cu proprietăți diferite</span>
-        <div class="demo-dots">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
       </div>
       <div class="demo-body">
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin-bottom:1rem;">
-          Acest exemplu creează mai multe obiecte <code>Player</code> și demonstrează că fiecare are propriile proprietăți independente. Modificarea unui obiect nu afectează celelalte.
-        </p>
-        
-        <div class="code-block" style="margin-bottom:1rem;">
-          <span class="code-label">JavaScript</span>
-<span class="kw">class</span> <span class="cls">Player</span> {
-  <span class="fn">constructor</span>(name, level = <span class="num">1</span>) {
-    <span class="kw">this</span>.<span class="prop">name</span> = name;
-    <span class="kw">this</span>.<span class="prop">level</span> = level;
-    <span class="kw">this</span>.<span class="prop">health</span> = <span class="num">100</span>;
-    <span class="kw">this</span>.<span class="prop">score</span> = <span class="num">0</span>;
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+          
+          <!-- Stânga: Explicație + Cod -->
+          <div>
+            <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+            <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+              Cum mai multe obiecte create din aceeași clasă sunt complet independente. Fiecare <code>Player</code> are propriile proprietăți - modificarea unuia nu afectează celelalte. Aceasta este puterea OOP!
+            </p>
+            
+            <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">class</span> <span style="color:#ffcb6b;">Player</span> {
+  <span style="color:#82aaff;">constructor</span>(name, level = 1) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">name</span> = name;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">level</span> = level;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">health</span> = 100;
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">score</span> = 0;
   }
 
-  <span class="fn">takeDamage</span>(damage) {
-    <span class="kw">this</span>.<span class="prop">health</span> -= damage;
-    <span class="kw">if</span> (<span class="kw">this</span>.<span class="prop">health</span> < <span class="num">0</span>) <span class="kw">this</span>.<span class="prop">health</span> = <span class="num">0</span>;
-    <span class="kw">return</span> <span class="str">`${this.name} a primit ${damage} damage. HP: ${this.health}`</span>;
+  <span style="color:#82aaff;">takeDamage</span>(damage) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">health</span> -= damage;
+    <span style="color:#c792ea;">if</span> (<span style="color:#c792ea;">this</span>.<span style="color:#f07178;">health</span> < 0) <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">health</span> = 0;
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`${this.name} HP: ${this.health}`</span>;
   }
 
-  <span class="fn">addScore</span>(points) {
-    <span class="kw">this</span>.<span class="prop">score</span> += points;
-    <span class="kw">return</span> <span class="str">`${this.name} a câștigat ${points} puncte! Scor total: ${this.score}`</span>;
-  }
-
-  <span class="fn">getStatus</span>() {
-    <span class="kw">return</span> <span class="str">`${this.name} - Level ${this.level} | HP: ${this.health} | Scor: ${this.score}`</span>;
+  <span style="color:#82aaff;">addScore</span>(points) {
+    <span style="color:#c792ea;">this</span>.<span style="color:#f07178;">score</span> += points;
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">`${this.name} Scor: ${this.score}`</span>;
   }
 }
 
-<span class="kw">const</span> player1 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Ana"</span>, <span class="num">5</span>);
-<span class="kw">const</span> player2 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Ion"</span>, <span class="num">3</span>);
-<span class="kw">const</span> player3 = <span class="kw">new</span> <span class="cls">Player</span>(<span class="str">"Maria"</span>, <span class="num">7</span>);
+<span style="color:#c792ea;">const</span> player1 = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Player</span>(<span style="color:#c3e88d;">"Ana"</span>, 5);
+<span style="color:#c792ea;">const</span> player2 = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Player</span>(<span style="color:#c3e88d;">"Ion"</span>, 3);
+<span style="color:#c792ea;">const</span> player3 = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Player</span>(<span style="color:#c3e88d;">"Maria"</span>, 7);</div>
+            
+            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+              <strong>De ce facem asta?</strong> Pentru a înțelege că fiecare instanță este independentă - concept fundamental în OOP!
+            </p>
+          </div>
+          
+          <!-- Dreapta: Demo Interactiv -->
+          <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+            <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+            <button class="btn btn-primary" onclick="runPlayersExample()" style="width:100%;margin-bottom:1rem;">▶ Simulează jocul</button>
+            <div class="output-area" id="players-output" style="margin:0;min-height:150px;">// Click pentru a rula...</div>
+          </div>
+          
         </div>
-        
-        <button class="btn btn-primary" onclick="runPlayersExample()">▶ Simulează jocul</button>
-        <div class="output-area" id="players-output">Apasă butonul pentru a vedea jucătorii în acțiune...</div>
       </div>
     </div>
   </div>

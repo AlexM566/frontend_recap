@@ -1094,10 +1094,48 @@ fs.<span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'fi
       <span>Demo 1: Crearea și rezolvarea Promise-urilor</span>
     </div>
     <div class="demo-body">
-      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Creează un Promise care se rezolvă după 1 secundă. Vezi cum trece prin stările pending → fulfilled sau rejected.</p>
-      <button class="btn btn-primary" onclick="runPromiseSuccess()">✅ Rulează (Succes)</button>
-      <button class="btn btn-secondary" onclick="runPromiseFailure()">❌ Rulează (Eșec)</button>
-      <div class="output-area" id="promise-output">// Rezultatul va apărea aici...</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să creezi un Promise și cum trece prin stările: <code>pending</code> → <code>fulfilled</code> (succes) sau <code>rejected</code> (eșec). Observă cum folosim <code>resolve()</code> și <code>reject()</code>.
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#546e7a;">// Creează un Promise</span>
+<span style="color:#c792ea;">const</span> comandaCafea = <span style="color:#c792ea;">new</span> <span style="color:#ffcb6b;">Promise</span>((resolve, reject) => {
+  <span style="color:#82aaff;">setTimeout</span>(() => {
+    <span style="color:#546e7a;">// Succes → apelează resolve()</span>
+    <span style="color:#82aaff;">resolve</span>(<span style="color:#c3e88d;">"☕ Poftim latte-ul!"</span>);
+    
+    <span style="color:#546e7a;">// SAU eșec → apelează reject()</span>
+    <span style="color:#546e7a;">// reject("Nu mai avem lapte");</span>
+  }, 1000);
+});
+
+<span style="color:#546e7a;">// Gestionează rezultatul</span>
+comandaCafea
+  .<span style="color:#82aaff;">then</span>(msg => <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(msg))
+  .<span style="color:#82aaff;">catch</span>(err => <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">error</span>(err));</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a înțelege cum funcționează Promise-urile la nivel fundamental - crearea și gestionarea rezultatului.
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+            <button class="btn btn-primary" onclick="runPromiseSuccess()" style="flex:1;">✅ Succes</button>
+            <button class="btn btn-secondary" onclick="runPromiseFailure()" style="flex:1;">❌ Eșec</button>
+          </div>
+          <div class="output-area" id="promise-output" style="margin:0;min-height:150px;">// Rezultatul va apărea aici...</div>
+        </div>
+        
+      </div>
     </div>
   </div>
 
@@ -1108,9 +1146,47 @@ fs.<span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'fi
       <span>Demo 2: Promise Chaining — Înlănțuire</span>
     </div>
     <div class="demo-body">
-      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Vezi cum poți înlănțui mai multe operații asincrone. Fiecare .then() primește rezultatul de la pasul anterior.</p>
-      <button class="btn btn-primary" onclick="runPromiseChaining()">🔗 Rulează Chaining</button>
-      <div class="output-area" id="chaining-output">// Rezultatul va apărea aici...</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să înlănțui operații asincrone. Fiecare <code>.then()</code> primește rezultatul de la pasul anterior și poate returna un nou Promise. Operațiile rulează secvențial, nu în paralel!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#82aaff;">loadUser</span>()
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'User încărcat:'</span>, user);
+    <span style="color:#546e7a;">// Returnează un nou Promise</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">loadPosts</span>(user.<span style="color:#f07178;">id</span>);
+  })
+  .<span style="color:#82aaff;">then</span>(posts => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'Posts încărcate:'</span>, posts);
+    <span style="color:#546e7a;">// Returnează alt Promise</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">loadComments</span>(posts[0].<span style="color:#f07178;">id</span>);
+  })
+  .<span style="color:#82aaff;">then</span>(comments => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'Comments:'</span>, comments);
+  })
+  .<span style="color:#82aaff;">catch</span>(err => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">'Eroare:'</span>, err);
+  });</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a învăța cum să organizezi operații asincrone dependente - când pasul 2 depinde de rezultatul pasului 1.
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <button class="btn btn-primary" onclick="runPromiseChaining()" style="width:100%;margin-bottom:1rem;">🔗 Rulează Chaining</button>
+          <div class="output-area" id="chaining-output" style="margin:0;min-height:200px;">// Rezultatul va apărea aici...</div>
+        </div>
+        
+      </div>
     </div>
   </div>
 
@@ -1121,9 +1197,48 @@ fs.<span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'fi
       <span>Demo 3: Error Handling cu .catch()</span>
     </div>
     <div class="demo-body">
-      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Vezi cum erorile se propagă prin lanțul de Promise-uri și sunt prinse de .catch().</p>
-      <button class="btn btn-primary" onclick="runErrorHandling()">⚠️ Rulează cu Eroare</button>
-      <div class="output-area" id="error-output">// Rezultatul va apărea aici...</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum se propagă erorile prin lanțul de Promise-uri. Când apare o eroare, se sar toate <code>.then()</code>-urile următoare și se merge direct la <code>.catch()</code>.
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#82aaff;">step1</span>()
+  .<span style="color:#82aaff;">then</span>(() => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'Pas 1: OK'</span>);
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">step2</span>();
+  })
+  .<span style="color:#82aaff;">then</span>(() => {
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'Pas 2: OK'</span>);
+    <span style="color:#546e7a;">// Eroare aici!</span>
+    <span style="color:#c792ea;">throw new</span> <span style="color:#ffcb6b;">Error</span>(<span style="color:#c3e88d;">'Server offline'</span>);
+  })
+  .<span style="color:#82aaff;">then</span>(() => {
+    <span style="color:#546e7a;">// Acest .then() NU va rula</span>
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">'Pas 3: OK'</span>);
+  })
+  .<span style="color:#82aaff;">catch</span>(err => {
+    <span style="color:#546e7a;">// Se sare direct aici</span>
+    <span style="color:#c792ea;">console</span>.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">'Eroare:'</span>, err);
+  });</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a învăța cum să gestionezi erorile într-un lanț de operații asincrone - esențial pentru aplicații robuste.
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <button class="btn btn-primary" onclick="runErrorHandling()" style="width:100%;margin-bottom:1rem;">⚠️ Rulează cu Eroare</button>
+          <div class="output-area" id="error-output" style="margin:0;min-height:200px;">// Rezultatul va apărea aici...</div>
+        </div>
+        
+      </div>
     </div>
   </div>
 
@@ -1134,10 +1249,47 @@ fs.<span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'fi
       <span>Demo 4: Promise.all() — Operații în Paralel</span>
     </div>
     <div class="demo-body">
-      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Rulează 3 Promise-uri simultan și așteaptă ca toate să se termine. Vezi diferența de timp față de execuția secvențială.</p>
-      <button class="btn btn-primary" onclick="runPromiseAll()">🚀 Rulează Promise.all()</button>
-      <button class="btn btn-secondary" onclick="runPromiseSequential()">🐌 Rulează Secvențial</button>
-      <div class="output-area" id="promiseall-output">// Rezultatul va apărea aici...</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să rulezi mai multe Promise-uri în paralel și să aștepți ca toate să se termine. <code>Promise.all()</code> este mult mai rapid decât execuția secvențială când operațiile sunt independente!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#546e7a;">// Paralel - toate rulează simultan</span>
+<span style="color:#c792ea;">const</span> [user, posts, comments] = 
+  <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+    <span style="color:#82aaff;">fetchUser</span>(),      <span style="color:#546e7a;">// 1s</span>
+    <span style="color:#82aaff;">fetchPosts</span>(),     <span style="color:#546e7a;">// 1s</span>
+    <span style="color:#82aaff;">fetchComments</span>()   <span style="color:#546e7a;">// 1s</span>
+  ]);
+<span style="color:#546e7a;">// Total: ~1s (cel mai lent)</span>
+
+<span style="color:#546e7a;">// vs. Secvențial - unul după altul</span>
+<span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchUser</span>();
+<span style="color:#c792ea;">const</span> posts = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchPosts</span>();
+<span style="color:#c792ea;">const</span> comments = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchComments</span>();
+<span style="color:#546e7a;">// Total: ~3s (suma tuturor)</span></div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a optimiza performanța - când operațiile sunt independente, rulează-le în paralel!
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-direction:column;">
+            <button class="btn btn-primary" onclick="runPromiseAll()" style="width:100%;">🚀 Promise.all()</button>
+            <button class="btn btn-secondary" onclick="runPromiseSequential()" style="width:100%;">🐌 Secvențial</button>
+          </div>
+          <div class="output-area" id="promiseall-output" style="margin:0;min-height:150px;">// Rezultatul va apărea aici...</div>
+        </div>
+        
+      </div>
     </div>
   </div>
 

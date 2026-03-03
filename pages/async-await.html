@@ -1221,139 +1221,222 @@ console.<span class="fn">log</span>(user.name); <span class="cmt">// Funcționea
   </div>
 
   <!-- Interactive Example 1: Promise chain converted to async/await -->
-  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
-    <h3 style="margin-top:0;color:var(--accent);">Exemplu 1: Promise chain → async/await</h3>
-    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Compară cum arată același cod cu Promises vs async/await. Ambele fac același lucru.</p>
-    
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
-      <div>
-        <div style="font-size:0.8rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">Cu Promises</div>
-        <div class="code-block" style="margin:0;">
-<span class="kw">function</span> <span class="fn">fetchUserPromise</span>() {
-  <span class="kw">return</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>)
-    .<span class="fn">then</span>(r => r.<span class="fn">json</span>())
-    .<span class="fn">then</span>(user => {
-      <span class="kw">return</span> user.name;
-    })
-    .<span class="fn">catch</span>(err => {
-      <span class="kw">return</span> <span class="str">"Eroare"</span>;
-    });
-}
-        </div>
-      </div>
-      <div>
-        <div style="font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Cu async/await</div>
-        <div class="code-block" style="margin:0;">
-<span class="kw">async function</span> <span class="fn">fetchUserAsync</span>() {
-  <span class="kw">try</span> {
-    <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>);
-    <span class="kw">const</span> user = <span class="kw">await</span> r.<span class="fn">json</span>();
-    <span class="kw">return</span> user.name;
-  } <span class="kw">catch</span> (err) {
-    <span class="kw">return</span> <span class="str">"Eroare"</span>;
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Exemplu 1: Promise chain → async/await</span>
+    </div>
+    <div class="demo-body">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Diferența între sintaxa cu Promises (<code>.then()</code>) și async/await. Ambele fac exact același lucru, dar async/await este mult mai ușor de citit - arată ca și cod sincron!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Cu Promises:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:1rem;white-space:pre;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchUserPromise</span>() {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/user/1"</span>)
+    .<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>())
+    .<span style="color:#82aaff;">then</span>(user => user.<span style="color:#f07178;">name</span>)
+    .<span style="color:#82aaff;">catch</span>(err => <span style="color:#c3e88d;">"Eroare"</span>);
+}</div>
+
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Cu Async/Await:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">fetchUserAsync</span>() {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#c792ea;">const</span> r = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/user/1"</span>);
+    <span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> r.<span style="color:#82aaff;">json</span>();
+    <span style="color:#c792ea;">return</span> user.<span style="color:#f07178;">name</span>;
+  } <span style="color:#c792ea;">catch</span> (err) {
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Eroare"</span>;
   }
-}
+}</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a vedea că async/await este doar "syntactic sugar" peste Promises - mai ușor de scris și citit!
+          </p>
         </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <button onclick="runExample1()" style="width:100%;background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează ambele</button>
+          <div id="output1" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:120px;margin:0;">// Click pentru a rula...</div>
+        </div>
+        
       </div>
     </div>
-
-    <button onclick="runExample1()" style="background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează ambele</button>
-    <div id="output1" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
   </div>
 
   <!-- Interactive Example 2: Multiple await calls in sequence -->
-  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
-    <h3 style="margin-top:0;color:var(--accent4);">Exemplu 2: Multiple await în secvență</h3>
-    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Când ai nevoie de rezultatul primei operații pentru a face a doua.</p>
-    
-    <div class="code-block">
-<span class="kw">async function</span> <span class="fn">loadUserAndPosts</span>() {
-  <span class="kw">try</span> {
-    <span class="cmt">// Pas 1: Ia userul</span>
-    <span class="kw">const</span> userRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/user/1"</span>);
-    <span class="kw">const</span> user = <span class="kw">await</span> userRes.<span class="fn">json</span>();
-    
-    <span class="cmt">// Pas 2: Ia postările lui (ai nevoie de user.id)</span>
-    <span class="kw">const</span> postsRes = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/${user.id}/posts`</span>);
-    <span class="kw">const</span> posts = <span class="kw">await</span> postsRes.<span class="fn">json</span>();
-    
-    <span class="kw">return</span> { user, posts };
-  } <span class="kw">catch</span> (err) {
-    <span class="kw">return</span> { error: err.<span class="prop">message</span> };
-  }
-}
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Exemplu 2: Multiple await în secvență</span>
     </div>
-
-    <button onclick="runExample2()" style="background:var(--accent4);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează exemplul</button>
-    <div id="output2" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+    <div class="demo-body">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să folosești mai multe <code>await</code> când operațiile sunt dependente - când ai nevoie de rezultatul primei operații pentru a face a doua. Observă cum codul arată secvențial și ușor de urmărit!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">loadUserAndPosts</span>() {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Pas 1: Ia userul</span>
+    <span style="color:#c792ea;">const</span> userRes = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/user/1"</span>);
+    <span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> userRes.<span style="color:#82aaff;">json</span>();
+    
+    <span style="color:#546e7a;">// Pas 2: Ia postările (ai nevoie de user.id)</span>
+    <span style="color:#c792ea;">const</span> postsRes = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(
+      <span style="color:#c3e88d;">`/api/users/${user.id}/posts`</span>
+    );
+    <span style="color:#c792ea;">const</span> posts = <span style="color:#c792ea;">await</span> postsRes.<span style="color:#82aaff;">json</span>();
+    
+    <span style="color:#c792ea;">return</span> { user, posts };
+  } <span style="color:#c792ea;">catch</span> (err) {
+    <span style="color:#c792ea;">return</span> { error: err.<span style="color:#f07178;">message</span> };
+  }
+}</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a învăța cum să înlănțui operații asincrone dependente - foarte comun în aplicații reale!
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <button onclick="runExample2()" style="width:100%;background:var(--accent4);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează exemplul</button>
+          <div id="output2" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:120px;margin:0;">// Click pentru a rula...</div>
+        </div>
+        
+      </div>
+    </div>
   </div>
 
   <!-- Interactive Example 3: Parallel execution with Promise.all() -->
-  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
-    <h3 style="margin-top:0;color:var(--accent);">Exemplu 3: Execuție paralelă cu Promise.all()</h3>
-    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Când ai operații independente care pot rula simultan. Observă diferența de timp!</p>
-    
-    <div class="code-block">
-<span class="kw">async function</span> <span class="fn">loadDashboardParallel</span>() {
-  <span class="kw">try</span> {
-    <span class="kw">const</span> start = Date.<span class="fn">now</span>();
-    
-    <span class="cmt">// Pornește toate 3 cereri simultan</span>
-    <span class="kw">const</span> [usersRes, postsRes, tagsRes] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
-      <span class="fn">fetch</span>(<span class="str">"/api/users"</span>),
-      <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>),
-      <span class="fn">fetch</span>(<span class="str">"/api/tags"</span>)
-    ]);
-    
-    <span class="kw">const</span> [users, posts, tags] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
-      usersRes.<span class="fn">json</span>(),
-      postsRes.<span class="fn">json</span>(),
-      tagsRes.<span class="fn">json</span>()
-    ]);
-    
-    <span class="kw">const</span> duration = Date.<span class="fn">now</span>() - start;
-    <span class="kw">return</span> { users, posts, tags, duration };
-  } <span class="kw">catch</span> (err) {
-    <span class="kw">return</span> { error: err.<span class="prop">message</span> };
-  }
-}
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Exemplu 3: Execuție paralelă cu Promise.all()</span>
     </div>
-
-    <button onclick="runExample3()" style="background:var(--accent);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează paralel</button>
-    <div id="output3" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
+    <div class="demo-body">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să rulezi operații independente în paralel cu <code>Promise.all()</code>. Când operațiile nu depind una de alta, rulează-le simultan pentru performanță maximă!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">loadDashboardParallel</span>() {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#c792ea;">const</span> start = Date.<span style="color:#82aaff;">now</span>();
+    
+    <span style="color:#546e7a;">// Pornește toate 3 cereri simultan</span>
+    <span style="color:#c792ea;">const</span> [usersRes, postsRes, tagsRes] = 
+      <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+        <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/users"</span>),
+        <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/posts"</span>),
+        <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/tags"</span>)
+      ]);
+    
+    <span style="color:#c792ea;">const</span> [users, posts, tags] = 
+      <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+        usersRes.<span style="color:#82aaff;">json</span>(),
+        postsRes.<span style="color:#82aaff;">json</span>(),
+        tagsRes.<span style="color:#82aaff;">json</span>()
+      ]);
+    
+    <span style="color:#c792ea;">const</span> duration = Date.<span style="color:#82aaff;">now</span>() - start;
+    <span style="color:#c792ea;">return</span> { users, posts, tags, duration };
+  } <span style="color:#c792ea;">catch</span> (err) {
+    <span style="color:#c792ea;">return</span> { error: err.<span style="color:#f07178;">message</span> };
+  }
+}</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a optimiza performanța - când operațiile sunt independente, rulează-le în paralel!
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <button onclick="runExample3()" style="width:100%;background:var(--accent);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;margin-bottom:1rem;">▶ Rulează paralel</button>
+          <div id="output3" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:120px;margin:0;">// Click pentru a rula...</div>
+        </div>
+        
+      </div>
+    </div>
   </div>
 
   <!-- Interactive Example 4: Error handling with try/catch -->
-  <div class="interactive-example" style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
-    <h3 style="margin-top:0;color:var(--accent2);">Exemplu 4: Error handling cu try/catch</h3>
-    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Cum să gestionezi erorile corect. Încearcă să încarci un user care nu există.</p>
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Exemplu 4: Error handling cu try/catch</span>
+    </div>
+    <div class="demo-body">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start;">
+        
+        <!-- Stânga: Explicație + Cod -->
+        <div>
+          <h4 style="font-size:0.95rem;color:var(--accent3);margin-bottom:0.8rem;font-weight:600;">💡 Ce vrem să demonstrăm?</h4>
+          <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:1rem;">
+            Cum să gestionezi erorile corect cu <code>try/catch</code>. Observă cum verificăm și status-ul HTTP (404, 500, etc.) și erorile de rețea. Întotdeauna verifică <code>response.ok</code>!
+          </p>
+          
+          <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;">📝 Codul care rulează:</h4>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;overflow-x:auto;margin-bottom:0.8rem;white-space:pre;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">loadUserWithErrorHandling</span>(userId) {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#c792ea;">const</span> res = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/api/user/${userId}`</span>);
     
-    <div class="code-block">
-<span class="kw">async function</span> <span class="fn">loadUserWithErrorHandling</span>(userId) {
-  <span class="kw">try</span> {
-    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/user/${userId}`</span>);
-    
-    <span class="cmt">// Verifică status HTTP</span>
-    <span class="kw">if</span> (!res.<span class="prop">ok</span>) {
-      <span class="kw">if</span> (res.<span class="prop">status</span> === <span class="num">404</span>) {
-        <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Userul ${userId} nu există`</span>);
+    <span style="color:#546e7a;">// Verifică status HTTP</span>
+    <span style="color:#c792ea;">if</span> (!res.<span style="color:#f07178;">ok</span>) {
+      <span style="color:#c792ea;">if</span> (res.<span style="color:#f07178;">status</span> === 404) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:#ffcb6b;">Error</span>(<span style="color:#c3e88d;">`Userul ${userId} nu există`</span>);
       }
-      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`Eroare HTTP: ${res.status}`</span>);
+      <span style="color:#c792ea;">throw new</span> <span style="color:#ffcb6b;">Error</span>(<span style="color:#c3e88d;">`HTTP ${res.status}`</span>);
     }
     
-    <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();
-    <span class="kw">return</span> { success: <span class="kw">true</span>, user };
-  } <span class="kw">catch</span> (error) {
-    <span class="kw">return</span> { success: <span class="kw">false</span>, error: error.<span class="prop">message</span> };
+    <span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> res.<span style="color:#82aaff;">json</span>();
+    <span style="color:#c792ea;">return</span> { success: <span style="color:#c792ea;">true</span>, user };
+  } <span style="color:#c792ea;">catch</span> (error) {
+    <span style="color:#c792ea;">return</span> { 
+      success: <span style="color:#c792ea;">false</span>, 
+      error: error.<span style="color:#f07178;">message</span> 
+    };
   }
-}
+}</div>
+          
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">
+            <strong>De ce facem asta?</strong> Pentru a învăța cum să gestionezi toate tipurile de erori - esențial pentru aplicații robuste!
+          </p>
+        </div>
+        
+        <!-- Dreapta: Demo Interactiv -->
+        <div style="background:rgba(124,106,255,0.05);border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+          <h4 style="font-size:0.9rem;color:var(--accent);margin-bottom:1rem;font-weight:600;">🎮 Testează live:</h4>
+          <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-direction:column;">
+            <button onclick="runExample4(1)" style="width:100%;background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User valid (1)</button>
+            <button onclick="runExample4(999)" style="width:100%;background:var(--accent2);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User invalid (999)</button>
+          </div>
+          <div id="output4" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:120px;margin:0;">// Click pentru a rula...</div>
+        </div>
+        
+      </div>
     </div>
-
-    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
-      <button onclick="runExample4(1)" style="background:var(--accent3);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User valid (1)</button>
-      <button onclick="runExample4(999)" style="background:var(--accent2);color:white;border:none;padding:0.8rem 1.5rem;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">▶ User invalid (999)</button>
-    </div>
-    <div id="output4" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.8rem;min-height:60px;"></div>
   </div>
 
 
