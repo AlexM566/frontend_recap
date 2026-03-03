@@ -1,0 +1,525 @@
+/**
+ * Content Infrastructure Styles
+ * 
+ * Reusable components for educational content including:
+ * - Concept blocks (WHY/HOW/WHEN structure)
+ * - Diagram containers with responsive design
+ * - Analogy boxes with limitations
+ * - Error handling sections
+ * - Interactive examples with execution controls
+ * - Code snippets with syntax highlighting
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONCEPT BLOCKS - WHY/HOW/WHEN Structure
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.concept-block {
+  margin-bottom: 3rem;
+}
+
+.concept-block h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.concept-block .context {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANALOGY BOXES with Limitations
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.analogy-box {
+  background: linear-gradient(135deg, rgba(255, 208, 106, 0.08) 0%, rgba(255, 208, 106, 0.02) 100%);
+  border: 1px solid rgba(255, 208, 106, 0.2);
+  border-left: 4px solid var(--accent4);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 2rem;
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.analogy-box::before {
+  content: '💡';
+  font-size: 1.8rem;
+  position: absolute;
+  top: 1.2rem;
+  right: 1.5rem;
+  opacity: 0.5;
+}
+
+.analogy-box .analogy-label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent4);
+  margin-bottom: 0.75rem;
+}
+
+.analogy-box .analogy {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+
+.analogy-box .analogy-limitation {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  font-style: italic;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 208, 106, 0.15);
+}
+
+.analogy-box .analogy-limitation::before {
+  content: '⚠️ Limitare: ';
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent4);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIAGRAM CONTAINERS - Responsive Design
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.diagram-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 2rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.diagram-container .diagram-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.diagram-container .diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: fit-content;
+}
+
+.diagram-container .diagram-caption {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* Responsive diagram behavior */
+@media (max-width: 768px) {
+  .diagram-container {
+    padding: 1.5rem;
+  }
+  
+  .diagram-container .diagram {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .diagram-container {
+    padding: 1rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ERROR HANDLING SECTIONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.error-handling {
+  background: linear-gradient(135deg, rgba(255, 106, 138, 0.08) 0%, rgba(255, 106, 138, 0.02) 100%);
+  border: 1px solid rgba(255, 106, 138, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 2.5rem 0;
+}
+
+.error-handling h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--accent2);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.error-handling h2::before {
+  content: '⚠️';
+  font-size: 1.5rem;
+}
+
+.error-pattern {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.error-pattern:last-child {
+  margin-bottom: 0;
+}
+
+.error-pattern h3 {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 1rem;
+}
+
+.error-pattern .pattern-context {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+
+.error-pattern .pattern-explanation {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTERACTIVE EXAMPLES with Execution Controls
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.interactive-example {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin: 2rem 0;
+  overflow: hidden;
+}
+
+.interactive-example h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.interactive-example .example-context {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+}
+
+.interactive-example .example-code {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+  white-space: pre;
+  color: var(--text);
+}
+
+.interactive-example .example-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.interactive-example .run-example {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.02em;
+}
+
+.interactive-example .run-example:hover {
+  background: #9b8dff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(124, 106, 255, 0.3);
+}
+
+.interactive-example .run-example:active {
+  transform: translateY(0);
+}
+
+.interactive-example .run-example::before {
+  content: '▶';
+  font-size: 0.9rem;
+}
+
+.interactive-example .example-output {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  min-height: 80px;
+  color: var(--accent3);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
+}
+
+.interactive-example .example-output:empty::before {
+  content: 'Output va apărea aici...';
+  color: var(--muted);
+  font-style: italic;
+}
+
+.interactive-example .example-output.error {
+  color: var(--accent2);
+  border-color: rgba(255, 106, 138, 0.3);
+}
+
+.interactive-example .example-summary {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CODE SNIPPETS with Syntax Highlighting
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.code-snippet {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  position: relative;
+}
+
+.code-snippet .code-label {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--surface);
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+}
+
+.code-snippet pre {
+  margin: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.code-snippet code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Syntax highlighting classes */
+.code-snippet .keyword,
+.example-code .keyword { color: #c792ea; font-weight: 500; }
+
+.code-snippet .function,
+.example-code .function { color: #82aaff; }
+
+.code-snippet .string,
+.example-code .string { color: #c3e88d; }
+
+.code-snippet .comment,
+.example-code .comment { color: #546e7a; font-style: italic; }
+
+.code-snippet .class,
+.example-code .class { color: var(--accent4); font-weight: 500; }
+
+.code-snippet .number,
+.example-code .number { color: #f78c6c; }
+
+.code-snippet .property,
+.example-code .property { color: var(--accent3); }
+
+.code-snippet .operator,
+.example-code .operator { color: var(--muted); }
+
+.code-snippet .punctuation,
+.example-code .punctuation { color: var(--text); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KEY TAKEAWAYS Section
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.key-takeaways {
+  background: linear-gradient(135deg, rgba(124, 106, 255, 0.08) 0%, rgba(124, 106, 255, 0.02) 100%);
+  border: 1px solid rgba(124, 106, 255, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 3rem 0;
+}
+
+.key-takeaways h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.key-takeaways h2::before {
+  content: '✨';
+  font-size: 1.5rem;
+}
+
+.key-takeaways ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.key-takeaways li {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 1rem;
+  padding-left: 1.8rem;
+  position: relative;
+}
+
+.key-takeaways li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.key-takeaways li:last-child {
+  margin-bottom: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE DESIGN - Mobile, Tablet, Desktop
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Tablet (768px) */
+@media (max-width: 768px) {
+  .concept-block h2 {
+    font-size: 1.3rem;
+  }
+  
+  .analogy-box,
+  .error-handling,
+  .interactive-example {
+    padding: 1.25rem;
+  }
+  
+  .interactive-example .example-controls {
+    flex-direction: column;
+  }
+  
+  .interactive-example .run-example {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mobile (320px - 480px) */
+@media (max-width: 480px) {
+  .concept-block h2 {
+    font-size: 1.2rem;
+  }
+  
+  .analogy-box,
+  .error-handling,
+  .interactive-example,
+  .key-takeaways {
+    padding: 1rem;
+  }
+  
+  .analogy-box::before {
+    font-size: 1.5rem;
+    top: 1rem;
+    right: 1rem;
+  }
+  
+  .code-snippet,
+  .interactive-example .example-code,
+  .interactive-example .example-output {
+    font-size: 0.78rem;
+    padding: 1rem;
+  }
+  
+  .error-handling h2,
+  .key-takeaways h2 {
+    font-size: 1.2rem;
+  }
+}
+
+/* Desktop (1024px+) - Optimal reading width */
+@media (min-width: 1024px) {
+  .concept-block,
+  .analogy-box,
+  .diagram-container,
+  .error-handling,
+  .interactive-example,
+  .key-takeaways {
+    max-width: 900px;
+  }
+}

@@ -1,0 +1,221 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SIDEBAR NAVIGATION
+   
+   Layout strategy:
+   - Desktop (1025px+): Sidebar fixed on left, content offset with margin-left
+   - Large desktop (1400px+): More spacing, wider sidebar
+   - Tablet/Mobile (≤1024px): Sidebar as slide-in overlay
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Base sidebar (visible on desktop) ── */
+.page-sidebar {
+  position: fixed;
+  left: 24px;
+  top: 100px;
+  width: 220px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  z-index: 100;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.page-sidebar.hidden {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-header {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-nav li {
+  margin-bottom: 0.3rem;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  line-height: 1.4;
+}
+
+.sidebar-nav a:hover {
+  color: var(--text);
+  background: rgba(124, 106, 255, 0.08);
+}
+
+.sidebar-nav a.active {
+  color: var(--accent);
+  background: rgba(124, 106, 255, 0.12);
+  font-weight: 500;
+}
+
+/* ── Toggle button ── */
+.sidebar-toggle {
+  position: fixed;
+  left: 20px;
+  top: 80px;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 101;
+  transition: all 0.2s ease;
+  font-size: 1.2rem;
+}
+
+.sidebar-toggle:hover {
+  background: var(--surface2);
+  border-color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESKTOP (1025px+): Sidebar always visible, content shifted right
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1025px) {
+  .page-sidebar {
+    display: block;
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .section {
+    margin-left: 270px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LARGE DESKTOP (1400px+): More breathing room for 24"+ monitors
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1400px) {
+  .page-sidebar {
+    left: 40px;
+    width: 240px;
+    padding: 1.2rem;
+  }
+
+  .sidebar-nav a {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .section {
+    margin-left: 320px;
+    max-width: 900px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EXTRA LARGE DESKTOP (1800px+): Ultra-wide / 27"+ monitors
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1800px) {
+  .page-sidebar {
+    left: calc((100vw - 1400px) / 2);
+    width: 250px;
+  }
+
+  .section {
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 320px;
+    max-width: 1400px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLET / MOBILE (≤1024px): Sidebar as overlay
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .page-sidebar {
+    position: fixed;
+    left: 0;
+    top: 64px;
+    width: 280px;
+    max-height: calc(100vh - 64px);
+    border-radius: 0 12px 12px 0;
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 999;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .page-sidebar.visible {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar-toggle {
+    display: flex;
+    position: fixed;
+    left: 10px;
+    top: 70px;
+    z-index: 1000;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .sidebar-backdrop.visible {
+    display: block;
+    opacity: 1;
+  }
+}
+
+/* ── Custom scrollbar ── */
+.page-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.page-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.page-sidebar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.page-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}

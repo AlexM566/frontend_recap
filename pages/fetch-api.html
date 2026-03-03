@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fetch API — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* Fetch API specific styles */
+  .fetch-example {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem; margin-bottom: 1rem;
+  }
+  .fetch-example .example-title {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent3); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 0.8rem;
+  }
+
+  .fetch-options {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.8rem; margin-bottom: 1rem;
+  }
+  .fetch-option {
+    padding: 0.8rem; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .fetch-option .option-name {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent4); font-weight: 600; margin-bottom: 0.3rem;
+  }
+  .fetch-option .option-desc {
+    font-size: 0.78rem; color: var(--muted);
+  }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item active" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există Fetch API?</a></li>
+      <li><a href="#cum-functioneaza">Cum funcționează</a></li>
+      <li><a href="#get-requests">GET Requests</a></li>
+      <li><a href="#post-requests">POST Requests</a></li>
+      <li><a href="#formdata-upload">FormData & Upload Fișiere</a></li>
+      <li><a href="#parsarea-raspunsurilor">Parsarea răspunsurilor</a></li>
+      <li><a href="#gestionarea-erorilor">Gestionarea erorilor</a></li>
+      <li><a href="#cand-folosesti">Când folosești Fetch API</a></li>
+      <li><a href="#exemple-interactive">Exemple interactive</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="fetch">
+  <div class="section-header">
+    <div class="section-tag">Tema 06</div>
+    <h1>Fetch API în<br>JavaScript</h1>
+    <p class="section-intro">Fetch API e podul dintre frontend și backend. E modul modern prin care JavaScript-ul din browser comunică cu servere, cere date și trimite informații — exact ce ai învățat despre HTTP, dar acum din cod.</p>
+  </div>
+
+<!-- DE CE EXISTĂ FETCH API? -->
+  <div class="diagram" id="de-ce-exista" style="background:rgba(255,208,106,0.06);border:2px solid rgba(255,208,106,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;color:var(--text);">🤔 De ce există Fetch API?</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Aplicațiile web moderne nu sunt pagini statice — ele trebuie să comunice constant cu servere pentru a aduce date noi, salva informații, autentifica utilizatori. Înainte de Fetch API, aveam XMLHttpRequest — un API vechi, complicat și greu de folosit.</p>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Fetch API a fost creat pentru a simplifica comunicarea HTTP din JavaScript. E construit pe Promises (pe care le-ai învățat deja), funcționează perfect cu async/await, și oferă o sintaxă clară și modernă pentru tot ce înseamnă cereri HTTP.</p>
+    
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.82rem;color:var(--text);margin-bottom:0.6rem;">📦 <strong>Când folosești Fetch API:</strong></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">📡 Aduci date de la un API</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">💾 Salvezi date pe server</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">🔐 Autentifici utilizatori</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">🔄 Actualizezi conținut fără refresh</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALOGIA -->
+  <div class="analogy">
+    <strong>Gândește-te la un restaurant cu livrare</strong>
+    <p style="color:var(--text);">Tu (frontend-ul) vrei să comanzi mâncare de la restaurant (backend-ul). Nu poți merge direct în bucătărie — trebuie să folosești un curier (Fetch API):</p>
+    <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.8rem;font-size:0.85rem;">
+      <div style="color:var(--text);">📞 <strong>Plasezi comanda</strong> — <code>fetch(url)</code> trimite cererea</div>
+      <div style="color:var(--text);">⏳ <strong>Aștepți confirmarea</strong> — Serverul primește cererea și procesează</div>
+      <div style="color:var(--text);">📦 <strong>Primești pachetul</strong> — Răspunsul vine înapoi cu datele</div>
+      <div style="color:var(--text);">🍕 <strong>Despachetezi mâncarea</strong> — <code>.json()</code> transformă datele în format folosibil</div>
+    </div>
+    <p style="margin-top:1rem;font-size:0.85rem;color:var(--text);font-style:italic;"><strong>⚠️ Limitările analogiei:</strong> Spre deosebire de livrarea reală unde aștepți pasiv, în Fetch API tu controlezi fiecare pas prin cod — când trimiți cererea, cum gestionezi răspunsul, ce faci cu erorile. De asemenea, comunicarea HTTP e mult mai rapidă (milisecunde) decât livrarea de mâncare.</p>
+  </div>
+
+
+  <!-- CUM FUNCȚIONEAZĂ — CICLUL COMPLET -->
+  <div class="diagram" id="cum-functioneaza">
+    <h3 style="color:var(--text);">🔄 Cum funcționează Fetch API — Ciclul complet request-response</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Când faci un <code>fetch()</code>, se întâmplă o serie de pași tehnici. Să vedem exact ce se întâmplă, pas cu pas, de la momentul în care scrii codul până când primești datele.</p>
+    
+    <!-- Diagramă vizuală cu pașii -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:2rem;margin-bottom:1.5rem;">
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        
+        <!-- Pas 1: Apelezi fetch() -->
+        <div style="display:flex;align-items:flex-start;gap:1rem;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(124,106,255,0.15);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">1</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">Apelezi fetch() cu URL-ul</div>
+            <div style="font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:0.6rem;">Scrii <code>fetch("https://api.example.com/users")</code>. Browserul creează un Promise și începe să pregătească cererea HTTP.</div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;"><span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users"</span>);</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Pas 2: Browserul trimite cererea HTTP -->
+        <div style="display:flex;align-items:flex-start;gap:1rem;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(255,208,106,0.15);border:2px solid var(--accent4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">2</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">Browserul trimite cererea HTTP</div>
+            <div style="font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:0.6rem;">Browserul construiește o cerere HTTP (implicit GET) cu headers automate (User-Agent, Accept, etc.) și o trimite prin rețea către server. Codul tău continuă să ruleze — nu așteaptă blocat.</div>
+            <div style="background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.3);border-radius:8px;padding:0.6rem 0.8rem;font-size:0.75rem;color:var(--text);line-height:1.6;">
+              <strong>Ce se trimite:</strong><br>
+              GET /users HTTP/1.1<br>
+              Host: api.example.com<br>
+              Accept: */*
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Pas 3: Serverul procesează -->
+        <div style="display:flex;align-items:flex-start;gap:1rem;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(106,255,212,0.15);border:2px solid var(--accent3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">3</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">Serverul procesează cererea</div>
+            <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">Serverul primește cererea, verifică ce vrei (GET /users), accesează baza de date, pregătește datele și construiește un răspuns HTTP cu status code (200, 404, 500, etc.) și body (de obicei JSON).</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Pas 4: Primești Response object -->
+        <div style="display:flex;align-items:flex-start;gap:1rem;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(124,106,255,0.15);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">4</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">Primești Response object (primul await)</div>
+            <div style="font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:0.6rem;">Promise-ul se rezolvă și primești un obiect Response. Acesta conține status code, headers, și o metodă pentru a citi body-ul. <strong>Important:</strong> Nu ai datele încă — doar confirmarea că serverul a răspuns!</div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;"><span style="color:#546e7a;">// response conține:</span>
+response.<span style="color:var(--accent3);">status</span>     <span style="color:#546e7a;">// 200, 404, 500, etc.</span>
+response.<span style="color:var(--accent3);">ok</span>         <span style="color:#546e7a;">// true dacă status 200-299</span>
+response.<span style="color:var(--accent3);">headers</span>    <span style="color:#546e7a;">// Headers-urile răspunsului</span></div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Pas 5: Parsezi body-ul -->
+        <div style="display:flex;align-items:flex-start;gap:1rem;">
+          <div style="flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(106,255,212,0.15);border:2px solid var(--accent3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);">5</div>
+          <div style="flex:1;">
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">Parsezi body-ul (al doilea await)</div>
+            <div style="font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:0.6rem;">Chemi <code>response.json()</code> care returnează un alt Promise. Acesta citește body-ul răspunsului (care vine ca text) și îl transformă în obiecte JavaScript. Acum ai datele!</div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;"><span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+<span style="color:#546e7a;">// Acum data e un array sau obiect JavaScript</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- De ce 2 await-uri? -->
+    <div style="background:rgba(255,208,106,0.08);border:2px solid rgba(255,208,106,0.3);border-radius:12px;padding:1.2rem;margin-top:1rem;">
+      <h4 style="margin-top:0;color:var(--text);">⚠️ De ce ai nevoie de 2 await-uri?</h4>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Asta confuzează pe toată lumea la început. Motivul e că Fetch API separă <strong>primirea răspunsului</strong> de <strong>citirea datelor</strong>:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;">
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.5rem;font-weight:600;">1️⃣ Primul await — Confirmarea</div>
+          <div style="font-size:0.8rem;color:var(--text);line-height:1.5;">Serverul a răspuns. Ai status code și headers. E ca și cum curierul a ajuns la ușă — știi că pachetul e aici, dar nu l-ai deschis încă.</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;">
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.5rem;font-weight:600;">2️⃣ Al doilea await — Datele</div>
+          <div style="font-size:0.8rem;color:var(--text);line-height:1.5;">Citești și parsezi body-ul. E ca și cum deschizi pachetul și vezi ce e înăuntru. <code>.json()</code> transformă textul în obiecte JavaScript.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- EXEMPLE GET REQUESTS -->
+  <div class="diagram" id="get-requests">
+    <h3 style="color:var(--text);">📥 GET Requests — Aduci date de la server</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">GET e metoda HTTP implicită — o folosești când vrei să citești date fără să modifici nimic pe server. E ca și cum întrebi "ce ai acolo?" fără să schimbi nimic.</p>
+
+    <!-- Exemplu simplu GET -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 1: GET SIMPLU</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Vrei să aduci o listă de utilizatori de la un API public:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">getUsers</span>() {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Trimite cererea GET (implicit)</span>
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://jsonplaceholder.typicode.com/users"</span>);
+    
+    <span style="color:#546e7a;">// Verifică dacă a mers bine</span>
+    <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+      <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Eroare HTTP: ${response.status}`</span>);
+    }
+    
+    <span style="color:#546e7a;">// Parsează JSON-ul</span>
+    <span style="color:#c792ea;">const</span> users = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+    
+    console.<span style="color:#82aaff;">log</span>(users); <span style="color:#546e7a;">// Array cu 10 useri</span>
+    <span style="color:#c792ea;">return</span> users;
+    
+  } <span style="color:#c792ea;">catch</span> (error) {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Nu am putut aduce userii:"</span>, error);
+  }
+}</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Ce se întâmplă:</strong> Browserul trimite GET /users, serverul răspunde cu JSON, tu transformi JSON-ul în array JavaScript și îl folosești în aplicație.</p>
+    </div>
+
+    <!-- Exemplu GET cu parametri -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 2: GET CU PARAMETRI (QUERY STRING)</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Vrei să cauți postări după un anumit user ID:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">getPostsByUser</span>(userId) {
+  <span style="color:#546e7a;">// Construiește URL-ul cu query parameters</span>
+  <span style="color:#c792ea;">const</span> url = <span style="color:#c3e88d;">`https://jsonplaceholder.typicode.com/posts?userId=${userId}`</span>;
+  
+  <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(url);
+  <span style="color:#c792ea;">const</span> posts = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+  
+  <span style="color:#c792ea;">return</span> posts; <span style="color:#546e7a;">// Toate postările user-ului</span>
+}
+
+<span style="color:#546e7a;">// Folosire:</span>
+<span style="color:#c792ea;">const</span> userPosts = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">getPostsByUser</span>(<span style="color:#f78c6c;">1</span>);</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Ce se întâmplă:</strong> Query parameters (<code>?userId=1</code>) se adaugă la URL. Serverul filtrează datele și returnează doar ce ai cerut.</p>
+    </div>
+
+    <!-- Exemplu GET cu headers -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 3: GET CU HEADERS (AUTENTIFICARE)</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Multe API-uri cer un token de autentificare în header:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">getProtectedData</span>() {
+  <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/protected"</span>, {
+    <span style="color:var(--accent3);">headers</span>: {
+      <span style="color:#c3e88d;">"Authorization"</span>: <span style="color:#c3e88d;">"Bearer abc123token"</span>,
+      <span style="color:#c3e88d;">"Content-Type"</span>: <span style="color:#c3e88d;">"application/json"</span>
+    }
+  });
+  
+  <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+  <span style="color:#c792ea;">return</span> data;
+}</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Ce se întâmplă:</strong> Headers-urile se trimit odată cu cererea. Serverul verifică token-ul și decide dacă îți dă acces la date.</p>
+    </div>
+  </div>
+
+
+  <!-- EXEMPLE POST REQUESTS -->
+  <div class="diagram" id="post-requests">
+    <h3 style="color:var(--text);">📤 POST Requests — Trimiți date către server</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">POST e metoda pe care o folosești când vrei să creezi ceva nou pe server sau să trimiți date care modifică starea. Spre deosebire de GET (care doar citește), POST trimite date în body-ul cererii.</p>
+
+    <!-- Exemplu POST simplu -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 1: POST — CREEAZĂ O POSTARE NOUĂ</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Vrei să creezi o postare nouă pe un blog:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">createPost</span>(title, content) {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://jsonplaceholder.typicode.com/posts"</span>, {
+      <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,  <span style="color:#546e7a;">// Specifici metoda POST</span>
+      <span style="color:var(--accent3);">headers</span>: {
+        <span style="color:#c3e88d;">"Content-Type"</span>: <span style="color:#c3e88d;">"application/json"</span>  <span style="color:#546e7a;">// Spui că trimiți JSON</span>
+      },
+      <span style="color:var(--accent3);">body</span>: JSON.<span style="color:#82aaff;">stringify</span>({  <span style="color:#546e7a;">// Transformi obiectul în JSON string</span>
+        <span style="color:var(--accent3);">title</span>: title,
+        <span style="color:var(--accent3);">body</span>: content,
+        <span style="color:var(--accent3);">userId</span>: <span style="color:#f78c6c;">1</span>
+      })
+    });
+    
+    <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+      <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Eroare: ${response.status}`</span>);
+    }
+    
+    <span style="color:#c792ea;">const</span> newPost = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Postare creată:"</span>, newPost);
+    <span style="color:#c792ea;">return</span> newPost;
+    
+  } <span style="color:#c792ea;">catch</span> (error) {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Nu am putut crea postarea:"</span>, error);
+  }
+}
+
+<span style="color:#546e7a;">// Folosire:</span>
+<span style="color:#c792ea;">await</span> <span style="color:#82aaff;">createPost</span>(<span style="color:#c3e88d;">"Titlu nou"</span>, <span style="color:#c3e88d;">"Conținutul postării..."</span>);</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Ce se întâmplă:</strong> Obiectul JavaScript e transformat în JSON string cu <code>JSON.stringify()</code>, trimis în body-ul cererii POST, serverul îl salvează și returnează postarea creată (de obicei cu un ID nou).</p>
+    </div>
+
+    <!-- Exemplu POST cu FormData -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 2: POST CU FORMDATA (UPLOAD FIȘIERE)</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Când trimiți fișiere sau date de formular, folosești FormData:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">uploadAvatar</span>(file) {
+  <span style="color:#c792ea;">const</span> formData = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">FormData</span>();
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"avatar"</span>, file);  <span style="color:#546e7a;">// Adaugi fișierul</span>
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"userId"</span>, <span style="color:#c3e88d;">"123"</span>);  <span style="color:#546e7a;">// Poți adăuga și alte date</span>
+  
+  <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/upload"</span>, {
+    <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--accent3);">body</span>: formData  <span style="color:#546e7a;">// NU folosi JSON.stringify() aici!</span>
+    <span style="color:#546e7a;">// NU seta Content-Type — browserul îl setează automat</span>
+  });
+  
+  <span style="color:#c792ea;">const</span> result = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+  <span style="color:#c792ea;">return</span> result;
+}</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Important:</strong> Cu FormData, NU setezi <code>Content-Type</code> manual — browserul îl setează automat la <code>multipart/form-data</code> cu boundary-ul corect.</p>
+    </div>
+
+    <!-- EXPLICAȚIE multipart/form-data -->
+    <div id="formdata-upload" style="background:rgba(255,208,106,0.08);border:2px solid rgba(255,208,106,0.3);border-radius:14px;padding:1.5rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">📦 CE ESTE multipart/form-data?</div>
+      <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Când trimiți fișiere prin HTTP, nu poți folosi JSON — fișierele sunt date binare, nu text. Soluția este <strong style="color:var(--accent4);">multipart/form-data</strong>, un format special care împarte body-ul cererii în mai multe "bucăți" (parts), fiecare cu propriul header și conținut.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div style="background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.2);border-radius:10px;padding:1rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);margin-bottom:0.6rem;">❌ JSON — NU merge pentru fișiere</div>
+          <div style="font-size:0.8rem;color:var(--text);line-height:1.5;">JSON poate conține doar text. Fișierele binare (imagini, PDF) nu pot fi serializate direct în JSON fără conversie (base64), care mărește dimensiunea cu ~33%.</div>
+        </div>
+        <div style="background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.2);border-radius:10px;padding:1rem;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);margin-bottom:0.6rem;">✅ multipart/form-data — Soluția corectă</div>
+          <div style="font-size:0.8rem;color:var(--text);line-height:1.5;">Permite trimiterea simultană de fișiere binare și câmpuri text, fiecare ca o "parte" separată. Eficient și suportat nativ de toate serverele.</div>
+        </div>
+      </div>
+
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.8;margin-bottom:0.8rem;">
+        <div style="color:var(--accent4);margin-bottom:0.5rem;">// Cum arată un request multipart/form-data în rețea:</div>
+        <div style="color:var(--muted);">POST /upload HTTP/1.1</div>
+        <div style="color:var(--muted);">Content-Type: multipart/form-data; boundary=----WebKitFormBoundaryXYZ</div>
+        <div style="color:var(--muted);margin-top:0.5rem;">------WebKitFormBoundaryXYZ</div>
+        <div style="color:var(--accent3);">Content-Disposition: form-data; name="userId"</div>
+        <div style="color:var(--text);">123</div>
+        <div style="color:var(--muted);">------WebKitFormBoundaryXYZ</div>
+        <div style="color:var(--accent3);">Content-Disposition: form-data; name="avatar"; filename="photo.jpg"</div>
+        <div style="color:var(--accent3);">Content-Type: image/jpeg</div>
+        <div style="color:var(--text);">[date binare ale imaginii]</div>
+        <div style="color:var(--muted);">------WebKitFormBoundaryXYZ--</div>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text);line-height:1.6;margin-bottom:0;"><strong style="color:var(--accent4);">Boundary</strong> = un string unic generat automat de browser care separă fiecare "parte" a cererii. De aceea NU trebuie să setezi <code>Content-Type</code> manual — browserul trebuie să genereze el boundary-ul și să-l includă în header.</p>
+    </div>
+
+    <!-- EXEMPLU COMPLET UPLOAD CU PROGRESS -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 3: UPLOAD COMPLET CU PROGRESS TRACKING</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Fetch API nu suportă nativ progress tracking pentru upload. Soluția este <code>XMLHttpRequest</code> pentru upload cu progress, sau folosești Fetch pentru cazuri simple:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#546e7a;">// Varianta 1: Fetch simplu (fără progress)</span>
+<span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">uploadFile</span>(file) {
+  <span style="color:#c792ea;">const</span> formData = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">FormData</span>();
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"file"</span>, file);
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"name"</span>, file.name);
+
+  <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/upload"</span>, {
+    <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--accent3);">body</span>: formData
+    <span style="color:#546e7a;">// NU seta Content-Type — browserul îl setează automat!</span>
+  });
+
+  <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+    <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Upload eșuat: ${response.status}`</span>);
+  }
+
+  <span style="color:#c792ea;">return await</span> response.<span style="color:#82aaff;">json</span>(); <span style="color:#546e7a;">// { url: "...", id: "..." }</span>
+}
+
+<span style="color:#546e7a;">// Varianta 2: XMLHttpRequest cu progress tracking</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">uploadWithProgress</span>(file, onProgress) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#c792ea;">const</span> xhr = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">XMLHttpRequest</span>();
+    <span style="color:#c792ea;">const</span> formData = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">FormData</span>();
+    formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"file"</span>, file);
+
+    <span style="color:#546e7a;">// Eveniment progress — se declanșează pe măsură ce se uploadează</span>
+    xhr.upload.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"progress"</span>, (event) => {
+      <span style="color:#c792ea;">if</span> (event.<span style="color:var(--accent3);">lengthComputable</span>) {
+        <span style="color:#c792ea;">const</span> percent = Math.<span style="color:#82aaff;">round</span>((event.<span style="color:var(--accent3);">loaded</span> / event.<span style="color:var(--accent3);">total</span>) * <span style="color:#f78c6c;">100</span>);
+        <span style="color:#82aaff;">onProgress</span>(percent); <span style="color:#546e7a;">// ex: onProgress(45) → "45%"</span>
+      }
+    });
+
+    xhr.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"load"</span>, () => {
+      <span style="color:#c792ea;">if</span> (xhr.<span style="color:var(--accent3);">status</span> >= <span style="color:#f78c6c;">200</span> && xhr.<span style="color:var(--accent3);">status</span> < <span style="color:#f78c6c;">300</span>) {
+        <span style="color:#82aaff;">resolve</span>(JSON.<span style="color:#82aaff;">parse</span>(xhr.<span style="color:var(--accent3);">responseText</span>));
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:#82aaff;">reject</span>(<span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Upload eșuat: ${xhr.status}`</span>));
+      }
+    });
+
+    xhr.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"error"</span>, () => <span style="color:#82aaff;">reject</span>(<span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Eroare de rețea"</span>)));
+
+    xhr.<span style="color:#82aaff;">open</span>(<span style="color:#c3e88d;">"POST"</span>, <span style="color:#c3e88d;">"/api/upload"</span>);
+    xhr.<span style="color:#82aaff;">send</span>(formData);
+  });
+}
+
+<span style="color:#546e7a;">// Folosire cu progress bar:</span>
+<span style="color:#c792ea;">const</span> result = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">uploadWithProgress</span>(file, (percent) => {
+  progressBar.style.width = percent + <span style="color:#c3e88d;">"%"</span>;
+  progressLabel.textContent = percent + <span style="color:#c3e88d;">"%"</span>;
+});</div>
+      <div style="background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.2);border-radius:8px;padding:0.8rem;">
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.6;"><strong style="color:var(--accent4);">⚠️ De ce XHR pentru progress?</strong> Fetch API nu expune evenimentele de upload progress. <code>XMLHttpRequest</code> are <code>xhr.upload.onprogress</code> care îți dă bytes trimiși vs total. Pentru download progress, Fetch are <code>response.body</code> (ReadableStream) dar e mai complex.</div>
+      </div>
+    </div>
+
+    <!-- EXEMPLU MULTIPLE FILES -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU 4: UPLOAD MULTIPLE FIȘIERE</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Poți adăuga mai multe fișiere în același FormData — fie cu același key (array), fie cu key-uri diferite:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">uploadMultipleFiles</span>(files) {
+  <span style="color:#c792ea;">const</span> formData = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">FormData</span>();
+
+  <span style="color:#546e7a;">// Varianta A: Același key "files[]" — serverul primește un array</span>
+  <span style="color:#c792ea;">for</span> (<span style="color:#c792ea;">const</span> file <span style="color:#c792ea;">of</span> files) {
+    formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"files[]"</span>, file);
+  }
+
+  <span style="color:#546e7a;">// Varianta B: Key-uri diferite — pentru fișiere cu roluri specifice</span>
+  <span style="color:#546e7a;">// formData.append("cover", files[0]);</span>
+  <span style="color:#546e7a;">// formData.append("gallery", files[1]);</span>
+
+  <span style="color:#546e7a;">// Poți adăuga și câmpuri text alături de fișiere</span>
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"albumName"</span>, <span style="color:#c3e88d;">"Vacanță 2024"</span>);
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"isPublic"</span>, <span style="color:#c3e88d;">"true"</span>);
+
+  <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/upload/batch"</span>, {
+    <span style="color:var(--accent3);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--accent3);">body</span>: formData
+  });
+
+  <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+    <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Upload eșuat: ${response.status}`</span>);
+  }
+
+  <span style="color:#c792ea;">const</span> result = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+  <span style="color:#c792ea;">return</span> result; <span style="color:#546e7a;">// { uploaded: 3, urls: [...] }</span>
+}
+
+<span style="color:#546e7a;">// Folosire cu input[type="file" multiple]:</span>
+<span style="color:#c792ea;">const</span> input = document.<span style="color:#82aaff;">querySelector</span>(<span style="color:#c3e88d;">'input[type="file"]'</span>);
+input.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"change"</span>, <span style="color:#c792ea;">async</span> (e) => {
+  <span style="color:#c792ea;">const</span> files = Array.<span style="color:#82aaff;">from</span>(e.target.<span style="color:var(--accent3);">files</span>);
+  <span style="color:#c792ea;">const</span> result = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">uploadMultipleFiles</span>(files);
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`${result.uploaded} fișiere uploadate!`</span>);
+});</div>
+    </div>
+
+    <!-- REZUMAT FormData vs JSON -->
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">📋 CÂND FOLOSEȘTI FormData vs JSON.stringify()?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div style="font-size:0.82rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Folosește FormData când:</div>
+          <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+            <li>Trimiți fișiere (imagini, PDF, video)</li>
+            <li>Ai un <code>&lt;form&gt;</code> HTML cu input[type="file"]</li>
+            <li>Combini fișiere cu câmpuri text</li>
+            <li>Serverul așteaptă <code>multipart/form-data</code></li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:0.82rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">Folosește JSON.stringify() când:</div>
+          <ul style="font-size:0.8rem;color:var(--text);line-height:1.7;margin:0;padding-left:1.2rem;">
+            <li>Trimiți doar date text/numerice</li>
+            <li>Lucrezi cu un REST API modern</li>
+            <li>Serverul așteaptă <code>application/json</code></li>
+            <li>Nu ai fișiere de trimis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARSAREA RĂSPUNSURILOR -->
+  <div class="diagram" id="parsarea-raspunsurilor">
+    <h3 style="color:var(--text);">📦 Parsarea răspunsurilor — .json(), .text(), .blob()</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Response object-ul oferă mai multe metode pentru a citi body-ul, în funcție de ce tip de date primești:</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+      <!-- .json() -->
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">.json()</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.5;margin-bottom:0.6rem;">Parsează JSON în obiecte JavaScript. Cel mai folosit.</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:0.5rem;font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.6;"><span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();</div>
+      </div>
+      
+      <!-- .text() -->
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">.text()</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.5;margin-bottom:0.6rem;">Citește body-ul ca text simplu (HTML, CSV, etc.).</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:0.5rem;font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.6;"><span style="color:#c792ea;">const</span> html = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">text</span>();</div>
+      </div>
+      
+      <!-- .blob() -->
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">.blob()</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.5;margin-bottom:0.6rem;">Pentru fișiere binare (imagini, PDF-uri, etc.).</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:0.5rem;font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.6;"><span style="color:#c792ea;">const</span> img = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">blob</span>();</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ERROR HANDLING SECTION -->
+  <div class="diagram" id="gestionarea-erorilor" style="background:rgba(255,106,138,0.06);border:2px solid rgba(255,106,138,0.25);border-radius:14px;padding:1.5rem;margin-top:2rem;margin-bottom:1.5rem;">
+    <h2 style="margin-top:0;color:var(--text);">🚨 Gestionarea erorilor în Fetch API</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Fetch API are o particularitate importantă: <strong>nu aruncă eroare automat pentru status codes de eroare (404, 500, etc.)</strong>. Promise-ul se rezolvă cu succes chiar dacă serverul returnează 404 sau 500! Trebuie să verifici manual <code>response.ok</code>.</p>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;">Există două tipuri principale de erori pe care trebuie să le gestionezi:</p>
+  </div>
+
+  <!-- NETWORK FAILURES VS HTTP ERRORS -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">🔴 Erori de rețea vs Erori HTTP — Diferența critică</h3>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <!-- Network Failures -->
+      <div style="background:rgba(255,106,138,0.08);border:2px solid rgba(255,106,138,0.3);border-radius:12px;padding:1.2rem;">
+        <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
+          <span style="font-size:1.8rem;">🌐</span>
+          <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:600;color:var(--text);">Network Failures</div>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;"><strong>Ce sunt:</strong> Cererea nu ajunge deloc la server sau nu primești răspuns.</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.5;margin-bottom:0.8rem;">
+          <strong>Cauze:</strong><br>
+          • Internet căzut / offline<br>
+          • Server-ul e down complet<br>
+          • Timeout (durează prea mult)<br>
+          • CORS blocat de browser<br>
+          • URL greșit / DNS fail
+        </div>
+        <div style="background:rgba(255,106,138,0.15);border-radius:8px;padding:0.8rem;font-size:0.8rem;color:var(--text);line-height:1.5;">
+          <strong>Comportament:</strong> Promise-ul e <strong>rejected</strong> → intri în <code>catch</code>
+        </div>
+      </div>
+
+      <!-- HTTP Errors -->
+      <div style="background:rgba(255,208,106,0.08);border:2px solid rgba(255,208,106,0.3);border-radius:12px;padding:1.2rem;">
+        <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
+          <span style="font-size:1.8rem;">📡</span>
+          <div style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:600;color:var(--text);">HTTP Errors</div>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;"><strong>Ce sunt:</strong> Serverul răspunde, dar cu un status code de eroare.</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.5;margin-bottom:0.8rem;">
+          <strong>Exemple:</strong><br>
+          • 404 Not Found<br>
+          • 401 Unauthorized<br>
+          • 403 Forbidden<br>
+          • 500 Internal Server Error<br>
+          • 503 Service Unavailable
+        </div>
+        <div style="background:rgba(255,208,106,0.15);border-radius:8px;padding:0.8rem;font-size:0.8rem;color:var(--text);line-height:1.5;">
+          <strong>Comportament:</strong> Promise-ul e <strong>fulfilled</strong> → NU intri în <code>catch</code>! Trebuie să verifici <code>response.ok</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemplu complet cu ambele tipuri -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU: GESTIONARE COMPLETĂ A ERORILOR</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">fetchUserData</span>(userId) {
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Trimite cererea</span>
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/users/${userId}`</span>);
+    
+    <span style="color:#546e7a;">// ⚠️ IMPORTANT: Verifică response.ok pentru HTTP errors</span>
+    <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+      <span style="color:#546e7a;">// Serverul a răspuns, dar cu eroare (404, 500, etc.)</span>
+      <span style="color:#c792ea;">if</span> (response.<span style="color:var(--accent3);">status</span> === <span style="color:#f78c6c;">404</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Utilizatorul nu există"</span>);
+      } <span style="color:#c792ea;">else if</span> (response.<span style="color:var(--accent3);">status</span> === <span style="color:#f78c6c;">401</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Nu ești autentificat"</span>);
+      } <span style="color:#c792ea;">else if</span> (response.<span style="color:var(--accent3);">status</span> >= <span style="color:#f78c6c;">500</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Serverul are probleme. Încearcă mai târziu."</span>);
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Eroare HTTP: ${response.status}`</span>);
+      }
+    }
+    
+    <span style="color:#546e7a;">// Totul e OK, parsează datele</span>
+    <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> response.<span style="color:#82aaff;">json</span>();
+    <span style="color:#c792ea;">return</span> data;
+    
+  } <span style="color:#c792ea;">catch</span> (error) {
+    <span style="color:#546e7a;">// Aici ajung TOATE erorile:</span>
+    <span style="color:#546e7a;">// - Network failures (internet căzut, server down)</span>
+    <span style="color:#546e7a;">// - HTTP errors (aruncate manual mai sus)</span>
+    <span style="color:#546e7a;">// - JSON parsing errors</span>
+    
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare la fetch:"</span>, error.<span style="color:var(--accent3);">message</span>);
+    
+    <span style="color:#546e7a;">// Arată mesaj user-friendly</span>
+    <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Nu am putut încărca datele. Verifică conexiunea."</span>);
+  }
+}</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Cheia:</strong> <code>response.ok</code> e <code>true</code> doar pentru status codes 200-299. Pentru orice altceva (404, 500, etc.), trebuie să arunci eroare manual ca să intri în <code>catch</code>.</p>
+    </div>
+  </div>
+
+  <!-- RESPONSE.OK EXPLANATION -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">✅ response.ok — Verificarea critică</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;"><code>response.ok</code> e o proprietate boolean care îți spune dacă cererea a avut succes din punct de vedere HTTP:</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div style="background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.3);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">✅ response.ok === true</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.5;margin-bottom:0.6rem;">Status code între 200-299</div>
+        <div style="font-size:0.75rem;color:var(--text);line-height:1.4;">200 OK, 201 Created, 204 No Content, etc.</div>
+      </div>
+      <div style="background:rgba(255,106,138,0.08);border:1px solid rgba(255,106,138,0.3);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">❌ response.ok === false</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.5;margin-bottom:0.6rem;">Orice alt status code</div>
+        <div style="font-size:0.75rem;color:var(--text);line-height:1.4;">404, 401, 403, 500, 503, etc.</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Pattern recomandat:</strong> Verifică întotdeauna <code>response.ok</code> înainte să parsezi body-ul. Dacă e <code>false</code>, aruncă o eroare ca să intri în <code>catch</code> și să gestionezi eroarea uniform.</div>
+    </div>
+  </div>
+
+
+  <!-- TIMEOUT HANDLING -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">⏱️ Timeout Handling — Când cererea durează prea mult</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Fetch API nu are timeout implicit. Dacă serverul nu răspunde, cererea poate sta blocată la infinit. Soluția: folosești <code>AbortController</code> pentru a anula cererea după un timp.</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU: TIMEOUT DE 5 SECUNDE</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">fetchWithTimeout</span>(url, timeout = <span style="color:#f78c6c;">5000</span>) {
+  <span style="color:#546e7a;">// Creează un AbortController</span>
+  <span style="color:#c792ea;">const</span> controller = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">AbortController</span>();
+  
+  <span style="color:#546e7a;">// Setează timeout-ul</span>
+  <span style="color:#c792ea;">const</span> timeoutId = <span style="color:#82aaff;">setTimeout</span>(() => controller.<span style="color:#82aaff;">abort</span>(), timeout);
+  
+  <span style="color:#c792ea;">try</span> {
+    <span style="color:#546e7a;">// Pasează signal-ul la fetch</span>
+    <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(url, {
+      <span style="color:var(--accent3);">signal</span>: controller.<span style="color:var(--accent3);">signal</span>
+    });
+    
+    <span style="color:#546e7a;">// Anulează timeout-ul dacă a reușit</span>
+    <span style="color:#82aaff;">clearTimeout</span>(timeoutId);
+    
+    <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+      <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`HTTP error: ${response.status}`</span>);
+    }
+    
+    <span style="color:#c792ea;">return await</span> response.<span style="color:#82aaff;">json</span>();
+    
+  } <span style="color:#c792ea;">catch</span> (error) {
+    <span style="color:#82aaff;">clearTimeout</span>(timeoutId);
+    
+    <span style="color:#c792ea;">if</span> (error.<span style="color:var(--accent3);">name</span> === <span style="color:#c3e88d;">"AbortError"</span>) {
+      <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Cererea a durat prea mult (timeout)"</span>);
+    }
+    <span style="color:#c792ea;">throw</span> error;
+  }
+}
+
+<span style="color:#546e7a;">// Folosire:</span>
+<span style="color:#c792ea;">try</span> {
+  <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchWithTimeout</span>(<span style="color:#c3e88d;">"https://api.slow.com/data"</span>, <span style="color:#f78c6c;">5000</span>);
+} <span style="color:#c792ea;">catch</span> (error) {
+  console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Timeout sau altă eroare:"</span>, error.<span style="color:var(--accent3);">message</span>);
+}</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Ce se întâmplă:</strong> După 5 secunde, <code>controller.abort()</code> anulează cererea. Fetch aruncă un <code>AbortError</code> pe care îl prinzi în <code>catch</code>.</p>
+    </div>
+  </div>
+
+  <!-- RETRY LOGIC -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">🔄 Retry Logic — Reîncearcă automat când eșuează</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Uneori cererile eșuează temporar (server ocupat, conexiune instabilă). Un pattern comun e să reîncerci automat de câteva ori înainte să renunți.</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU: RETRY CU EXPONENTIAL BACKOFF</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">fetchWithRetry</span>(url, maxRetries = <span style="color:#f78c6c;">3</span>) {
+  <span style="color:#c792ea;">let</span> lastError;
+  
+  <span style="color:#c792ea;">for</span> (<span style="color:#c792ea;">let</span> attempt = <span style="color:#f78c6c;">0</span>; attempt <= maxRetries; attempt++) {
+    <span style="color:#c792ea;">try</span> {
+      <span style="color:#c792ea;">const</span> response = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(url);
+      
+      <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--accent3);">ok</span>) {
+        <span style="color:#546e7a;">// Dacă e 5xx (server error), reîncearcă</span>
+        <span style="color:#c792ea;">if</span> (response.<span style="color:var(--accent3);">status</span> >= <span style="color:#f78c6c;">500</span> && attempt < maxRetries) {
+          <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Server error: ${response.status}`</span>);
+        }
+        <span style="color:#546e7a;">// Dacă e 4xx (client error), nu reîncerca</span>
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`HTTP error: ${response.status}`</span>);
+      }
+      
+      <span style="color:#546e7a;">// Succes!</span>
+      <span style="color:#c792ea;">return await</span> response.<span style="color:#82aaff;">json</span>();
+      
+    } <span style="color:#c792ea;">catch</span> (error) {
+      lastError = error;
+      
+      <span style="color:#c792ea;">if</span> (attempt < maxRetries) {
+        <span style="color:#546e7a;">// Așteaptă înainte să reîncerci (exponential backoff)</span>
+        <span style="color:#c792ea;">const</span> delay = Math.<span style="color:#82aaff;">pow</span>(<span style="color:#f78c6c;">2</span>, attempt) * <span style="color:#f78c6c;">1000</span>; <span style="color:#546e7a;">// 1s, 2s, 4s</span>
+        console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`Reîncerc în ${delay/1000}s... (încercarea ${attempt + 1})`</span>);
+        <span style="color:#c792ea;">await new</span> <span style="color:var(--accent4);">Promise</span>(resolve => <span style="color:#82aaff;">setTimeout</span>(resolve, delay));
+      }
+    }
+  }
+  
+  <span style="color:#546e7a;">// Toate încercările au eșuat</span>
+  <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Failed after ${maxRetries} retries: ${lastError.message}`</span>);
+}
+
+<span style="color:#546e7a;">// Folosire:</span>
+<span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchWithRetry</span>(<span style="color:#c3e88d;">"https://api.example.com/data"</span>);</div>
+      <p style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>Exponential backoff:</strong> Aștepți din ce în ce mai mult între încercări (1s, 2s, 4s). Asta previne supraîncărcarea serverului și îi dă timp să se recupereze.</p>
+    </div>
+
+    <div style="background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.3);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:0.6rem;"><strong>⚠️ Când să reîncerci:</strong></div>
+      <div style="font-size:0.8rem;color:var(--text);line-height:1.5;">
+        ✅ <strong>Reîncearcă pentru:</strong> 5xx errors (server temporar down), network failures, timeout-uri<br>
+        ❌ <strong>NU reîncerca pentru:</strong> 4xx errors (404, 401, 403) — astea nu se vor rezolva prin retry
+      </div>
+    </div>
+  </div>
+
+  <!-- USER-FRIENDLY ERROR MESSAGES -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">💬 Mesaje de eroare user-friendly</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Utilizatorii nu trebuie să vadă mesaje tehnice ca "TypeError: Failed to fetch". Transformă erorile în mesaje clare și acționabile:</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">EXEMPLU: MESAJE CLARE PENTRU UTILIZATORI</div>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:0.8rem;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUserFriendlyError</span>(error, response) {
+  <span style="color:#546e7a;">// Network failure</span>
+  <span style="color:#c792ea;">if</span> (error.<span style="color:var(--accent3);">message</span>.<span style="color:#82aaff;">includes</span>(<span style="color:#c3e88d;">"Failed to fetch"</span>)) {
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Nu te poți conecta la server. Verifică conexiunea la internet."</span>;
+  }
+  
+  <span style="color:#546e7a;">// Timeout</span>
+  <span style="color:#c792ea;">if</span> (error.<span style="color:var(--accent3);">name</span> === <span style="color:#c3e88d;">"AbortError"</span>) {
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Cererea durează prea mult. Încearcă din nou."</span>;
+  }
+  
+  <span style="color:#546e7a;">// HTTP errors</span>
+  <span style="color:#c792ea;">if</span> (response) {
+    <span style="color:#c792ea;">switch</span> (response.<span style="color:var(--accent3);">status</span>) {
+      <span style="color:#c792ea;">case</span> <span style="color:#f78c6c;">404</span>:
+        <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Datele pe care le cauți nu există."</span>;
+      <span style="color:#c792ea;">case</span> <span style="color:#f78c6c;">401</span>:
+        <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Trebuie să te autentifici pentru a accesa asta."</span>;
+      <span style="color:#c792ea;">case</span> <span style="color:#f78c6c;">403</span>:
+        <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Nu ai permisiunea să accesezi asta."</span>;
+      <span style="color:#c792ea;">case</span> <span style="color:#f78c6c;">500</span>:
+        <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Serverul are probleme. Încearcă din nou mai târziu."</span>;
+      <span style="color:#c792ea;">default</span>:
+        <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Ceva n-a mers bine. Încearcă din nou."</span>;
+    }
+  }
+  
+  <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"A apărut o eroare. Te rugăm să încerci din nou."</span>;
+}</div>
+    </div>
+  </div>
+
+
+  <!-- VISUAL DIAGRAM: COMPLETE FETCH CYCLE -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">📊 Diagramă: Ciclul complet Fetch Request-Response</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Să vedem vizual tot ce se întâmplă de la momentul în care scrii <code>fetch()</code> până când ai datele în mână:</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:2rem;margin-bottom:1rem;">
+      <div style="display:flex;flex-direction:column;gap:1.5rem;align-items:center;">
+        
+        <!-- Browser -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.5rem 2rem;background:rgba(124,106,255,0.12);border:2px solid var(--accent);border-radius:12px;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">💻</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text);font-weight:600;">Browser (Frontend)</div>
+            <div style="font-size:0.75rem;color:var(--text);margin-top:0.3rem;">fetch(url)</div>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
+          <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(124,106,255,0.1);padding:0.3rem 0.8rem;border-radius:12px;">1. Trimite HTTP Request</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+          <div style="font-size:0.75rem;color:var(--text);padding:0.3rem 0.8rem;background:rgba(124,106,255,0.08);border-radius:8px;">GET /users HTTP/1.1</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+        </div>
+
+        <!-- Internet Cloud -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1rem 2rem;background:rgba(106,255,212,0.08);border:1px dashed rgba(106,255,212,0.4);border-radius:20px;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">☁️</div>
+            <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;">Internet</div>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent3)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+          <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(106,255,212,0.1);padding:0.3rem 0.8rem;border-radius:12px;">2. Ajunge la server</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent3)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+        </div>
+
+        <!-- Server -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.5rem 2rem;background:rgba(106,255,212,0.12);border:2px solid var(--accent3);border-radius:12px;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🖥️</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text);font-weight:600;">Server (Backend)</div>
+            <div style="font-size:0.75rem;color:var(--text);margin-top:0.3rem;">Procesează cererea</div>
+          </div>
+        </div>
+
+        <!-- Arrow up -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent3)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+          <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(106,255,212,0.1);padding:0.3rem 0.8rem;border-radius:12px;">3. Trimite Response</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent3)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+          <div style="font-size:0.75rem;color:var(--text);padding:0.3rem 0.8rem;background:rgba(106,255,212,0.08);border-radius:8px;">200 OK + JSON data</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent3)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+        </div>
+
+        <!-- Internet Cloud -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1rem 2rem;background:rgba(106,255,212,0.08);border:1px dashed rgba(106,255,212,0.4);border-radius:20px;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">☁️</div>
+            <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;">Internet</div>
+          </div>
+        </div>
+
+        <!-- Arrow up -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;">
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+          <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(124,106,255,0.1);padding:0.3rem 0.8rem;border-radius:12px;">4. Primește Response</div>
+          <svg width="2" height="40"><line x1="1" y1="0" x2="1" y2="40" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+        </div>
+
+        <!-- Browser with data -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.5rem 2rem;background:rgba(124,106,255,0.12);border:2px solid var(--accent);border-radius:12px;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">💻</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text);font-weight:600;">Browser (Frontend)</div>
+            <div style="font-size:0.75rem;color:var(--text);margin-top:0.3rem;">response.json() → Ai datele!</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text);text-align:center;font-style:italic;">Întregul ciclu durează de obicei între 50-500ms, în funcție de distanța până la server și viteza internetului.</p>
+  </div>
+
+  <!-- VISUAL DIAGRAM: RESPONSE PARSING FLOW -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">📊 Diagramă: Fluxul de parsare a răspunsului</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">După ce primești Response object-ul, trebuie să alegi cum să parsezi body-ul în funcție de tipul de date:</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:2rem;">
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        
+        <!-- Start: Response object -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.2rem 2rem;background:rgba(124,106,255,0.12);border:2px solid var(--accent);border-radius:12px;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text);font-weight:600;">Response Object</div>
+            <div style="font-size:0.75rem;color:var(--text);margin-top:0.3rem;">status, headers, body (stream)</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Decision: Ce tip de date?  -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1rem 1.5rem;background:rgba(255,208,106,0.12);border:2px solid var(--accent4);border-radius:12px;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;">Ce tip de date primești?</div>
+          </div>
+        </div>
+
+        <!-- Branches -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+          
+          <!-- JSON -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(106,255,212,0.1);padding:0.3rem 0.8rem;border-radius:12px;">JSON</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent3)" stroke-width="2"/></svg>
+            <div style="padding:1rem;background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.3);border-radius:10px;text-align:center;width:100%;">
+              <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text);margin-bottom:0.5rem;">response.json()</div>
+              <div style="font-size:0.7rem;color:var(--text);">→ Obiecte/Array-uri JavaScript</div>
+            </div>
+          </div>
+
+          <!-- Text -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(255,208,106,0.1);padding:0.3rem 0.8rem;border-radius:12px;">Text/HTML</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent4)" stroke-width="2"/></svg>
+            <div style="padding:1rem;background:rgba(255,208,106,0.08);border:1px solid rgba(255,208,106,0.3);border-radius:10px;text-align:center;width:100%;">
+              <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text);margin-bottom:0.5rem;">response.text()</div>
+              <div style="font-size:0.7rem;color:var(--text);">→ String</div>
+            </div>
+          </div>
+
+          <!-- Binary -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.75rem;color:var(--text);font-family:'DM Mono',monospace;background:rgba(124,106,255,0.1);padding:0.3rem 0.8rem;border-radius:12px;">Fișiere</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent)" stroke-width="2"/></svg>
+            <div style="padding:1rem;background:rgba(124,106,255,0.08);border:1px solid rgba(124,106,255,0.3);border-radius:10px;text-align:center;width:100%;">
+              <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text);margin-bottom:0.5rem;">response.blob()</div>
+              <div style="font-size:0.7rem;color:var(--text);">→ Blob (imagini, PDF)</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Result -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.2rem 2rem;background:rgba(106,255,212,0.12);border:2px solid var(--accent3);border-radius:12px;">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">✅</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text);font-weight:600;">Date gata de folosit!</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- VISUAL DIAGRAM: ERROR HANDLING DECISION TREE -->
+  <div class="diagram">
+    <h3 style="color:var(--text);">📊 Diagramă: Arborele de decizie pentru gestionarea erorilor</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Cum decizi ce să faci când apare o eroare? Urmează acest arbore de decizie:</p>
+    
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:2rem;">
+      <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        
+        <!-- Start -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1rem 1.5rem;background:rgba(124,106,255,0.12);border:2px solid var(--accent);border-radius:12px;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;">Faci fetch()</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;color:var(--text);">↓</div>
+
+        <!-- Question 1: A ajuns cererea la server? -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1rem 1.5rem;background:rgba(255,208,106,0.12);border:2px solid var(--accent4);border-radius:12px;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;">A ajuns cererea la server?</div>
+          </div>
+        </div>
+
+        <!-- Branch 1: NU - Network failure -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+          
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.8rem;color:var(--text);font-weight:600;background:rgba(255,106,138,0.15);padding:0.4rem 1rem;border-radius:12px;">❌ NU</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent2)" stroke-width="2"/></svg>
+            <div style="padding:1.2rem;background:rgba(255,106,138,0.08);border:2px solid rgba(255,106,138,0.3);border-radius:10px;width:100%;">
+              <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">Network Failure</div>
+              <div style="font-size:0.75rem;color:var(--text);line-height:1.5;margin-bottom:0.8rem;">Promise rejected → intri în catch</div>
+              <div style="background:var(--surface);border-radius:6px;padding:0.6rem;font-size:0.72rem;color:var(--text);line-height:1.4;">
+                <strong>Cauze:</strong><br>
+                • Internet căzut<br>
+                • Server down<br>
+                • CORS blocat<br>
+                • Timeout
+              </div>
+              <div style="margin-top:0.8rem;padding:0.6rem;background:rgba(255,106,138,0.15);border-radius:6px;font-size:0.75rem;color:var(--text);">
+                <strong>Acțiune:</strong> Arată mesaj "Verifică conexiunea" + buton Retry
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 2: DA - Check response.ok -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.8rem;color:var(--text);font-weight:600;background:rgba(106,255,212,0.15);padding:0.4rem 1rem;border-radius:12px;">✅ DA</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent3)" stroke-width="2"/></svg>
+            <div style="padding:1rem 1.5rem;background:rgba(255,208,106,0.12);border:2px solid var(--accent4);border-radius:12px;width:100%;">
+              <div style="font-size:0.85rem;color:var(--text);font-weight:600;text-align:center;">response.ok === true?</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sub-branches for response.ok -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-left:50%;">
+          
+          <!-- response.ok === false -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.8rem;color:var(--text);font-weight:600;background:rgba(255,106,138,0.15);padding:0.4rem 1rem;border-radius:12px;">❌ false</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent2)" stroke-width="2"/></svg>
+            <div style="padding:1.2rem;background:rgba(255,106,138,0.08);border:2px solid rgba(255,106,138,0.3);border-radius:10px;width:100%;">
+              <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">HTTP Error</div>
+              <div style="font-size:0.75rem;color:var(--text);line-height:1.5;margin-bottom:0.8rem;">Status 4xx sau 5xx</div>
+              <div style="background:var(--surface);border-radius:6px;padding:0.6rem;font-size:0.72rem;color:var(--text);line-height:1.4;">
+                <strong>4xx (Client error):</strong><br>
+                404, 401, 403 → Arată mesaj specific, NU reîncerca<br><br>
+                <strong>5xx (Server error):</strong><br>
+                500, 503 → Poți reîncerca cu backoff
+              </div>
+              <div style="margin-top:0.8rem;padding:0.6rem;background:rgba(255,106,138,0.15);border-radius:6px;font-size:0.75rem;color:var(--text);">
+                <strong>Acțiune:</strong> Aruncă Error manual → catch
+              </div>
+            </div>
+          </div>
+
+          <!-- response.ok === true -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="font-size:0.8rem;color:var(--text);font-weight:600;background:rgba(106,255,212,0.15);padding:0.4rem 1rem;border-radius:12px;">✅ true</div>
+            <svg width="2" height="30"><line x1="1" y1="0" x2="1" y2="30" stroke="var(--accent3)" stroke-width="2"/></svg>
+            <div style="padding:1.2rem;background:rgba(106,255,212,0.08);border:2px solid rgba(106,255,212,0.3);border-radius:10px;width:100%;">
+              <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">Succes!</div>
+              <div style="font-size:0.75rem;color:var(--text);line-height:1.5;margin-bottom:0.8rem;">Status 200-299</div>
+              <div style="background:var(--surface);border-radius:6px;padding:0.6rem;font-size:0.72rem;color:var(--text);line-height:1.4;">
+                Parsează body-ul:<br>
+                • response.json()<br>
+                • response.text()<br>
+                • response.blob()
+              </div>
+              <div style="margin-top:0.8rem;padding:0.6rem;background:rgba(106,255,212,0.15);border-radius:6px;font-size:0.75rem;color:var(--text);">
+                <strong>Acțiune:</strong> Folosește datele în aplicație
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- WHEN TO USE FETCH API -->
+  <div class="diagram" id="cand-folosesti" style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;margin-top:2rem;margin-bottom:1.5rem;">
+    <h2 style="margin-top:0;color:var(--text);">🎯 Când folosești Fetch API?</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Fetch API e instrumentul principal pentru comunicarea HTTP în aplicațiile web moderne. Iată scenariile concrete în care îl folosești:</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">✅ Folosește Fetch când:</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">
+          • Aduci date de la un API REST<br>
+          • Trimiți formulare fără refresh<br>
+          • Autentifici utilizatori<br>
+          • Încarci conținut dinamic (infinite scroll)<br>
+          • Salvezi date în timp real<br>
+          • Comunici cu backend-ul tău
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">⚠️ Alternativele:</div>
+        <div style="font-size:0.8rem;color:var(--text);line-height:1.6;">
+          • <strong>WebSockets:</strong> Pentru comunicare bidirecțională în timp real (chat, notificări live)<br>
+          • <strong>Server-Sent Events:</strong> Pentru stream-uri unidirecționale de la server<br>
+          • <strong>GraphQL:</strong> Dacă API-ul folosește GraphQL în loc de REST
+        </div>
+      </div>
+
+    </div>
+
+    <div style="background:rgba(124,106,255,0.08);border:1px solid rgba(124,106,255,0.2);border-radius:10px;padding:1rem;">
+      <div style="font-size:0.82rem;color:var(--text);line-height:1.6;"><strong>💡 Regula de aur:</strong> Dacă trebuie să comunici cu un server prin HTTP/HTTPS din JavaScript, Fetch API e alegerea standard. E suportat în toate browserele moderne și funcționează perfect cu async/await.</div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE EXAMPLES -->
+  <div class="diagram" id="exemple-interactive">
+    <h2 style="color:var(--text);">🎮 Exemple interactive — Încearcă singur!</h2>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1.5rem;">Acum să pui în practică ce ai învățat. Toate exemplele de mai jos fac cereri reale către API-uri publice.</p>
+  </div>
+
+  <!-- Interactive Example 1: GET Request -->
+  <div class="demo-box" style="margin-bottom:1.5rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 1: GET Request — Aduce date de utilizator</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--text);margin-bottom:1rem;">Apasă butonul pentru a face un GET request către jsonplaceholder.typicode.com și a aduce datele unui utilizator:</p>
+      <button class="btn btn-primary" onclick="runGetExample()">📥 Fetch User Data</button>
+      <div class="output-area" id="get-output" style="margin-top:1rem;">// Click pentru a face fetch...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Example 2: POST Request -->
+  <div class="demo-box" style="margin-bottom:1.5rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 2: POST Request — Creează o postare nouă</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--text);margin-bottom:1rem;">Trimite date JSON către server cu un POST request:</p>
+      <div style="margin-bottom:1rem;">
+        <input type="text" id="post-title" placeholder="Titlul postării..." style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.85rem;margin-bottom:0.5rem;">
+        <textarea id="post-body" placeholder="Conținutul postării..." style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.85rem;min-height:80px;resize:vertical;"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="runPostExample()">📤 Create Post</button>
+      <div class="output-area" id="post-output" style="margin-top:1rem;">// Completează câmpurile și apasă butonul...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Example 3: Error Handling - Network Failure -->
+  <div class="demo-box" style="margin-bottom:1.5rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 3: Error Handling — Network Failure</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--text);margin-bottom:1rem;">Încearcă să faci fetch la un URL invalid pentru a vedea cum se gestionează erorile de rețea:</p>
+      <button class="btn btn-primary" onclick="runNetworkErrorExample()">🌐 Trigger Network Error</button>
+      <div class="output-area" id="network-error-output" style="margin-top:1rem;">// Click pentru a vedea eroarea...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Example 4: HTTP Status Codes -->
+  <div class="demo-box" style="margin-bottom:1.5rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 4: HTTP Status Codes — 404 Not Found</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--text);margin-bottom:1rem;">Cere un resurs care nu există pentru a vedea cum gestionezi status code 404:</p>
+      <button class="btn btn-primary" onclick="run404Example()">🔍 Fetch Non-Existent Resource</button>
+      <div class="output-area" id="status-404-output" style="margin-top:1rem;">// Click pentru a vedea 404...</div>
+    </div>
+  </div>
+
+  <!-- KEY TAKEAWAYS -->
+  <div class="diagram" style="background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.25);border-radius:14px;padding:1.5rem;margin-top:2rem;">
+    <h2 style="margin-top:0;color:var(--text);">🎯 Reține esențialul</h2>
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+        <span style="font-size:1.2rem;">1️⃣</span>
+        <div style="flex:1;font-size:0.85rem;color:var(--text);line-height:1.6;"><strong>Fetch returnează Promise</strong> — Folosește <code>await</code> pentru a aștepta răspunsul. Ai nevoie de 2 await-uri: unul pentru response, unul pentru parsarea body-ului.</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+        <span style="font-size:1.2rem;">2️⃣</span>
+        <div style="flex:1;font-size:0.85rem;color:var(--text);line-height:1.6;"><strong>Verifică întotdeauna response.ok</strong> — Fetch NU aruncă eroare automat pentru 404 sau 500. Trebuie să verifici manual și să arunci eroare dacă e nevoie.</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+        <span style="font-size:1.2rem;">3️⃣</span>
+        <div style="flex:1;font-size:0.85rem;color:var(--text);line-height:1.6;"><strong>Două tipuri de erori</strong> — Network failures (Promise rejected) vs HTTP errors (response.ok === false). Gestionează-le diferit.</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+        <span style="font-size:1.2rem;">4️⃣</span>
+        <div style="flex:1;font-size:0.85rem;color:var(--text);line-height:1.6;"><strong>GET vs POST</strong> — GET pentru citire (implicit), POST pentru trimitere date (specifici method, headers, body cu JSON.stringify()).</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+        <span style="font-size:1.2rem;">5️⃣</span>
+        <div style="flex:1;font-size:0.85rem;color:var(--text);line-height:1.6;"><strong>Mesaje user-friendly</strong> — Transformă erorile tehnice în mesaje clare pentru utilizatori. Oferă opțiuni de retry când are sens.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS — TRANSITION TO FRONTEND -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? De la cereri HTTP la aplicații complete</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Acum știi cum să comunici cu servere din JavaScript — cum să trimiți cereri GET și POST, cum să parsezi răspunsuri, și cum să gestionezi erorile. Ai învățat despre Internet, HTTP, Promises, Async/Await, și Fetch API. Dar cum se leagă toate aceste piese într-o aplicație frontend completă?
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Următorul pas este să vezi imaginea de ansamblu — cum HTML, CSS, și JavaScript lucrează împreună, cum browser-ul execută codul tău, cum manipulezi DOM-ul pentru a actualiza interfața, și cum toate conceptele pe care le-ai învățat se integrează într-o aplicație web modernă. Acesta este rolul <strong style="color:var(--accent3);">Frontend Development</strong>.
+    </p>
+
+    <a href="frontend.html" style="display:block;text-decoration:none;">
+      <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🎨</div>
+        <div style="flex:1;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+          <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Dezvoltare Frontend</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Descoperă cum se leagă toate conceptele — de la HTTP și Fetch la interfețe interactive complete.</div>
+        </div>
+        <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+      </div>
+    </a>
+  </div>
+
+</section>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = Array.from(document.querySelectorAll('[id]')).filter(el => {
+  const id = el.getAttribute('id');
+  return ['de-ce-exista', 'cum-functioneaza', 'get-requests', 'post-requests', 'formdata-upload', 'parsarea-raspunsurilor', 'gestionarea-erorilor', 'cand-folosesti', 'exemple-interactive'].includes(id);
+});
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+});
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+
+<!-- JavaScript for Interactive Examples -->
+<script>
+  // Demo 1: GET Request
+  async function runGetExample() {
+    const output = document.getElementById('get-output');
+    output.innerHTML = '<span style="color:var(--accent4);">⏳ Se face fetch...</span>';
+    
+    try {
+      const response = await fetch('https://jsonplaceholder.typicode.com/users/1');
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+      
+      const user = await response.json();
+      
+      output.innerHTML = `<span style="color:var(--accent3);">✅ Succes! Răspuns primit:</span>\n\n` +
+        `<strong>Status:</strong> ${response.status} ${response.statusText}\n` +
+        `<strong>Content-Type:</strong> ${response.headers.get('content-type')}\n\n` +
+        `<strong>Date utilizator:</strong>\n` +
+        JSON.stringify(user, null, 2);
+      
+    } catch (error) {
+      output.innerHTML = `<span style="color:var(--accent2);">❌ Eroare:</span> ${error.message}`;
+    }
+  }
+
+  // Demo 2: POST Request
+  async function runPostExample() {
+    const output = document.getElementById('post-output');
+    const title = document.getElementById('post-title').value;
+    const body = document.getElementById('post-body').value;
+    
+    if (!title || !body) {
+      output.innerHTML = '<span style="color:var(--accent4);">⚠️ Completează ambele câmpuri!</span>';
+      return;
+    }
+    
+    output.innerHTML = '<span style="color:var(--accent4);">⏳ Se trimite POST request...</span>';
+    
+    try {
+      const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title: title,
+          body: body,
+          userId: 1
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+      
+      const newPost = await response.json();
+      
+      output.innerHTML = `<span style="color:var(--accent3);">✅ Postare creată cu succes!</span>\n\n` +
+        `<strong>Status:</strong> ${response.status} ${response.statusText}\n\n` +
+        `<strong>Postare nouă:</strong>\n` +
+        JSON.stringify(newPost, null, 2);
+      
+    } catch (error) {
+      output.innerHTML = `<span style="color:var(--accent2);">❌ Eroare:</span> ${error.message}`;
+    }
+  }
+
+  // Demo 3: Network Error
+  async function runNetworkErrorExample() {
+    const output = document.getElementById('network-error-output');
+    output.innerHTML = '<span style="color:var(--accent4);">⏳ Se încearcă fetch la URL invalid...</span>';
+    
+    try {
+      // URL invalid care va cauza network error
+      const response = await fetch('https://this-domain-does-not-exist-12345.com/api');
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      output.innerHTML = `<span style="color:var(--accent3);">✅ Succes:</span>\n${JSON.stringify(data, null, 2)}`;
+      
+    } catch (error) {
+      // Aici ajungi când e network failure
+      output.innerHTML = `<span style="color:var(--accent2);">❌ Network Failure detectat!</span>\n\n` +
+        `<strong>Tip eroare:</strong> ${error.name}\n` +
+        `<strong>Mesaj:</strong> ${error.message}\n\n` +
+        `<strong>Ce s-a întâmplat:</strong>\n` +
+        `Cererea nu a ajuns la server. Cauze posibile:\n` +
+        `• URL-ul nu există\n` +
+        `• Internet căzut\n` +
+        `• Server down\n` +
+        `• CORS blocat\n\n` +
+        `<strong>Mesaj user-friendly:</strong>\n` +
+        `"Nu te poți conecta la server. Verifică conexiunea la internet."`;
+    }
+  }
+
+  // Demo 4: 404 Error
+  async function run404Example() {
+    const output = document.getElementById('status-404-output');
+    output.innerHTML = '<span style="color:var(--accent4);">⏳ Se cere un resurs inexistent...</span>';
+    
+    try {
+      // Cere un post care nu există
+      const response = await fetch('https://jsonplaceholder.typicode.com/posts/999999');
+      
+      output.innerHTML = `<span style="color:var(--accent4);">📡 Response primit:</span>\n\n` +
+        `<strong>Status:</strong> ${response.status} ${response.statusText}\n` +
+        `<strong>response.ok:</strong> ${response.ok}\n\n`;
+      
+      // Verifică response.ok
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('Resursa nu există (404 Not Found)');
+        } else {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
+      }
+      
+      const data = await response.json();
+      output.innerHTML += `<strong>Date:</strong>\n${JSON.stringify(data, null, 2)}`;
+      
+    } catch (error) {
+      output.innerHTML += `<span style="color:var(--accent2);">❌ Eroare prinsă în catch:</span>\n\n` +
+        `<strong>Mesaj:</strong> ${error.message}\n\n` +
+        `<strong>Ce s-a întâmplat:</strong>\n` +
+        `Serverul a răspuns cu 404, dar Promise-ul s-a rezolvat cu succes!\n` +
+        `De aceea trebuie să verifici response.ok manual.\n\n` +
+        `<strong>Mesaj user-friendly:</strong>\n` +
+        `"Datele pe care le cauți nu există."`;
+    }
+  }
+
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

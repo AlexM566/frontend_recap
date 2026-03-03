@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promises — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* Promise Chain Visualization */
+  .promise-chain {
+    display: flex; align-items: center; gap: 0.5rem;
+    overflow-x: auto; padding: 1rem 0;
+  }
+
+  .promise-state {
+    flex-shrink: 0; text-align: center; padding: 1rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; min-width: 120px;
+  }
+  .promise-state.pending {
+    border-color: rgba(255,208,106,0.3);
+    background: rgba(255,208,106,0.06);
+  }
+  .promise-state.fulfilled {
+    border-color: rgba(106,255,212,0.3);
+    background: rgba(106,255,212,0.06);
+  }
+  .promise-state.rejected {
+    border-color: rgba(255,106,138,0.3);
+    background: rgba(255,106,138,0.06);
+  }
+  .promise-state .state-icon {
+    font-size: 2rem; margin-bottom: 0.5rem;
+  }
+  .promise-state .state-label {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .promise-state.pending .state-label { color: var(--accent4); }
+  .promise-state.fulfilled .state-label { color: var(--accent3); }
+  .promise-state.rejected .state-label { color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item active" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există Promises?</a></li>
+      <li><a href="#ciclul-de-viata">Ciclul de viață</a></li>
+      <li><a href="#event-loop">Event Loop și Microtask Queue</a></li>
+      <li><a href="#sintaxa">Sintaxa Promise-urilor</a></li>
+      <li><a href="#promise-chaining">Promise Chaining</a></li>
+      <li><a href="#metode-utile">Metode utile (all, race, etc.)</a></li>
+      <li><a href="#scenarii-reale">Scenarii reale</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="promises">
+  <div class="section-header">
+    <div class="section-tag">Tema 04</div>
+    <h1>Promises în<br>JavaScript</h1>
+    <p class="section-intro">Un Promise e ca un bon de comandă la restaurant. Când comanzi, primești bonul (promise) — nu mâncarea. Bonul îți garantează că vei primi mâncarea când e gata, sau vei afla dacă ceva nu a mers bine.</p>
+  </div>
+
+<!-- DE CE EXISTĂ PROMISES? -->
+  <div class="diagram" style="background:rgba(255,208,106,0.06);border:2px solid rgba(255,208,106,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+    <h3 id="de-ce-exista" style="margin-top:0;color:var(--accent4);">🤔 De ce există Promises?</h3>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Unele operații în JavaScript <strong>durează</strong> — de exemplu, să ceri date de la un server. Browserul nu poate sta blocat 3 secunde așteptând răspunsul, pentru că pagina ar îngheța complet.</p>
+    <p style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Un <strong style="color:var(--accent);">Promise</strong> rezolvă asta: îi spui browserului "du-te și adu datele, iar când termini, cheamă funcția asta". Între timp, restul codului continuă să ruleze normal.</p>
+    
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:1rem;">
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;">📦 <strong>Când ai nevoie de Promises:</strong></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">📡 Cereri HTTP (fetch de date)</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">⏱️ Timere (setTimeout)</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">📂 Citire fișiere</div>
+        <div style="font-size:0.8rem;color:var(--text);padding:0.4rem 0.6rem;background:rgba(124,106,255,0.08);border-radius:6px;">🗄️ Operații cu baze de date</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ANALOGIA -->
+  <div class="analogy">
+    <strong>Gândește-te la o cafenea</strong>
+    <p>Comanzi un latte. Barista îți dă un <strong style="color:var(--accent4)">bon cu număr</strong>. Bonul ăla e un Promise:</p>
+    <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.8rem;font-size:0.85rem;">
+      <div>⏳ <strong style="color:var(--accent4);">Pending</strong> — Barista prepară cafeaua. Tu stai pe telefon.</div>
+      <div>✅ <strong style="color:var(--accent3);">Fulfilled</strong> — "Comanda 42!" Primești cafeaua.</div>
+      <div>❌ <strong style="color:var(--accent2);">Rejected</strong> — "Scuze, nu mai avem lapte." Ceva n-a mers.</div>
+    </div>
+    <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);font-style:italic;"><strong style="color:var(--text);">⚠️ Limitările analogiei:</strong> În realitate, bonul de cafea nu execută cod automat când cafeaua e gata. Un Promise JavaScript însă rulează funcțiile tale (<code>.then()</code>) automat când operația se termină, folosind mecanismul event loop-ului și microtask queue-ul browserului.</p>
+  </div>
+
+  <!-- CELE 3 STĂRI -->
+  <div class="promise-states">
+    <div class="promise-state state-pending">
+      <div class="state-icon">⏳</div>
+      <div class="state-name">Pending</div>
+      <div class="state-desc">Operația e în curs. Așteptăm.</div>
+    </div>
+    <div class="promise-state state-fulfilled">
+      <div class="state-icon">✅</div>
+      <div class="state-name">Fulfilled</div>
+      <div class="state-desc">A reușit! Ai datele.</div>
+    </div>
+    <div class="promise-state state-rejected">
+      <div class="state-icon">❌</div>
+      <div class="state-name">Rejected</div>
+      <div class="state-desc">Ceva n-a mers bine.</div>
+    </div>
+  </div>
+
+  <!-- CICLUL DE VIAȚĂ DETALIAT -->
+  <div class="diagram">
+    <h3 id="ciclul-de-viata">🔄 Ciclul de viață complet al unui Promise</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Un Promise trece prin stări clare și nu se poate întoarce. Odată ce ajunge în <strong style="color:var(--accent3);">Fulfilled</strong> sau <strong style="color:var(--accent2);">Rejected</strong>, rămâne așa pentru totdeauna.</p>
+    
+    <!-- Diagramă vizuală cu tranziții -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:2rem;margin-bottom:1.5rem;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+        <!-- Starea inițială -->
+        <div style="text-align:center;">
+          <div style="display:inline-block;padding:1.2rem 2rem;background:rgba(255,208,106,0.12);border:2px solid rgba(255,208,106,0.4);border-radius:12px;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">⏳</div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent4);font-weight:600;letter-spacing:0.05em;">PENDING</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem;">Starea inițială</div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:0.8rem;max-width:300px;">Promise-ul tocmai a fost creat. Operația asincronă rulează în fundal.</div>
+        </div>
+
+        <!-- Săgeți de tranziție -->
+        <div style="display:flex;gap:3rem;align-items:flex-start;width:100%;">
+          <!-- Ramura de succes -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <svg width="2" height="40" style="margin:0.5rem 0;"><line x1="1" y1="0" x2="1" y2="40" stroke="#6affd4" stroke-width="2" stroke-dasharray="4 4"/></svg>
+              <div style="padding:0.4rem 1rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);font-weight:600;">resolve(valoare)</div>
+              <svg width="2" height="40" style="margin:0.5rem 0;"><line x1="1" y1="0" x2="1" y2="40" stroke="#6affd4" stroke-width="2" stroke-dasharray="4 4"/></svg>
+            </div>
+            <div style="display:inline-block;padding:1.2rem 2rem;background:rgba(106,255,212,0.12);border:2px solid rgba(106,255,212,0.4);border-radius:12px;text-align:center;">
+              <div style="font-size:2rem;margin-bottom:0.5rem;">✅</div>
+              <div style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent3);font-weight:600;letter-spacing:0.05em;">FULFILLED</div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem;">Succes!</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);text-align:center;max-width:250px;line-height:1.5;">Operația s-a terminat cu succes. Valoarea e disponibilă în <code style="color:var(--accent3);">.then()</code></div>
+          </div>
+
+          <!-- Ramura de eșec -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.8rem;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <svg width="2" height="40" style="margin:0.5rem 0;"><line x1="1" y1="0" x2="1" y2="40" stroke="#ff6a8a" stroke-width="2" stroke-dasharray="4 4"/></svg>
+              <div style="padding:0.4rem 1rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);font-weight:600;">reject(eroare)</div>
+              <svg width="2" height="40" style="margin:0.5rem 0;"><line x1="1" y1="0" x2="1" y2="40" stroke="#ff6a8a" stroke-width="2" stroke-dasharray="4 4"/></svg>
+            </div>
+            <div style="display:inline-block;padding:1.2rem 2rem;background:rgba(255,106,138,0.12);border:2px solid rgba(255,106,138,0.4);border-radius:12px;text-align:center;">
+              <div style="font-size:2rem;margin-bottom:0.5rem;">❌</div>
+              <div style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent2);font-weight:600;letter-spacing:0.05em;">REJECTED</div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem;">Eșec</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);text-align:center;max-width:250px;line-height:1.5;">Ceva n-a mers bine. Eroarea e prinsă în <code style="color:var(--accent2);">.catch()</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reguli importante -->
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">⚠️ REGULI IMPORTANTE</div>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+          <span style="color:var(--accent3);font-size:1.2rem;">1️⃣</span>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.2rem;">Tranziția e unidirecțională</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Un Promise nu poate trece din <strong>Fulfilled</strong> în <strong>Rejected</strong> sau invers. Prima chemare a <code>resolve()</code> sau <code>reject()</code> câștigă.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+          <span style="color:var(--accent3);font-size:1.2rem;">2️⃣</span>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.2rem;">Starea e permanentă</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Odată rezolvat sau respins, Promise-ul își păstrează starea și valoarea pentru totdeauna. Poți apela <code>.then()</code> oricând mai târziu și vei primi același rezultat.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+          <span style="color:var(--accent3);font-size:1.2rem;">3️⃣</span>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.2rem;">Execuția e imediată</div>
+            <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Funcția pe care o dai la <code>new Promise()</code> rulează IMEDIAT, nu când apelezi <code>.then()</code>. Promise-ul începe să lucreze în momentul creării.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALOGIA EXTINSĂ - Comanda online -->
+  <div class="analogy">
+    <strong>Analogie: Tracking-ul unei comenzi online</strong>
+    <p style="margin-bottom:1rem;">Când comanzi ceva online, primești un număr de tracking. Acel număr e ca un Promise:</p>
+    <div style="display:flex;flex-direction:column;gap:0.8rem;font-size:0.88rem;line-height:1.6;">
+      <div style="padding:0.8rem;background:rgba(255,208,106,0.08);border-left:3px solid var(--accent4);border-radius:6px;">
+        <strong style="color:var(--accent4);">⏳ Pending (În procesare)</strong><br>
+        <span style="color:var(--muted);">Comanda ta e în depozit, se pregătește pentru livrare. Tu poți face alte lucruri — nu stai cu ochii în tracking 24/7. Când e gata, primești notificare.</span>
+      </div>
+      <div style="padding:0.8rem;background:rgba(106,255,212,0.08);border-left:3px solid var(--accent3);border-radius:6px;">
+        <strong style="color:var(--accent3);">✅ Fulfilled (Livrat)</strong><br>
+        <span style="color:var(--muted);">Pachetul a ajuns! Curierul sună la ușă. Primești ce ai comandat. Tracking-ul rămâne "Livrat" pentru totdeauna — nu se mai schimbă.</span>
+      </div>
+      <div style="padding:0.8rem;background:rgba(255,106,138,0.08);border-left:3px solid var(--accent2);border-radius:6px;">
+        <strong style="color:var(--accent2);">❌ Rejected (Returnat/Pierdut)</strong><br>
+        <span style="color:var(--muted);">Ceva n-a mers: adresa greșită, produsul lipsea din stoc, sau s-a pierdut în transport. Primești un mesaj de eroare și eventual banii înapoi.</span>
+      </div>
+    </div>
+    <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);font-style:italic;">💡 Cheia: Nu trebuie să verifici constant statusul. Când se schimbă ceva, ești notificat automat (prin <code>.then()</code> sau <code>.catch()</code>).</p>
+    <p style="margin-top:0.8rem;font-size:0.85rem;color:var(--muted);font-style:italic;"><strong style="color:var(--text);">⚠️ Limitările analogiei:</strong> Spre deosebire de tracking-ul real unde poți verifica statusul oricând, un Promise JavaScript nu îți oferă o metodă să verifici starea lui curentă din exterior. Odată creat, trebuie să folosești <code>.then()</code> sau <code>.catch()</code> pentru a reacționa la rezultat. De asemenea, un Promise se rezolvă o singură dată — nu poți primi "actualizări" multiple ca la tracking-ul real.</p>
+  </div>
+
+  <!-- CUM FUNCȚIONEAZĂ TEHNIC — EVENT LOOP ȘI MICROTASK QUEUE -->
+  <div class="diagram">
+    <h3 id="event-loop">⚙️ Cum funcționează Promises-urile tehnic — Event Loop și Microtask Queue</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Acum că știi ce sunt Promise-urile și cum arată stările lor, să vedem ce se întâmplă de fapt în browser când creezi și folosești un Promise. Aici intră în joc <strong style="color:var(--accent);">Event Loop-ul</strong> și <strong style="color:var(--accent);">Microtask Queue-ul</strong>.</p>
+
+    <!-- Event Loop Explanation -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🔄 EVENT LOOP — MOTORUL ASINCRON AL JAVASCRIPT</div>
+      
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">JavaScript rulează pe un singur thread (fire de execuție). Asta înseamnă că poate face un singur lucru la un moment dat. Dar atunci cum poate să aștepte răspunsuri de la server fără să blocheze pagina?</p>
+      
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Răspunsul: <strong style="color:var(--accent);">Event Loop-ul</strong>. Acesta verifică constant dacă există sarcini de executat și le procesează în ordinea corectă.</p>
+
+      <div style="display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem;">
+        <!-- Call Stack -->
+        <div style="padding:1rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">1️⃣ Call Stack (Stiva de apeluri)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Aici rulează codul tău sincron, linie cu linie. Când o funcție e chemată, intră în stack. Când se termină, iese din stack. JavaScript execută tot ce e în stack înainte să facă altceva.</div>
+        </div>
+
+        <!-- Web APIs -->
+        <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">2️⃣ Web APIs (Operații asincrone)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Când chemi <code>fetch()</code>, <code>setTimeout()</code>, sau creezi un Promise, browserul preia operația și o rulează în fundal (în afara thread-ului principal). Codul tău continuă să ruleze fără să aștepte.</div>
+        </div>
+
+        <!-- Microtask Queue -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">3️⃣ Microtask Queue (Coada de microtask-uri)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Când un Promise se rezolvă (<code>resolve()</code> sau <code>reject()</code>), callback-urile din <code>.then()</code> și <code>.catch()</code> intră în <strong>Microtask Queue</strong>. Acestea au prioritate mare — se execută înaintea oricăror alte task-uri (setTimeout, click events, etc.).</div>
+        </div>
+
+        <!-- Task Queue -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent2);font-weight:600;margin-bottom:0.5rem;">4️⃣ Task Queue / Callback Queue (Coada de task-uri)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Aici ajung callback-urile din <code>setTimeout()</code>, evenimente DOM (click, scroll), etc. Acestea au prioritate mai mică decât microtask-urile.</div>
+        </div>
+      </div>
+
+      <!-- Ordinea de execuție -->
+      <div style="margin-top:1.5rem;padding:1.2rem;background:rgba(124,106,255,0.08);border-left:4px solid var(--accent);border-radius:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">📋 ORDINEA DE EXECUȚIE</div>
+        <ol style="margin:0 0 0 1.5rem;font-size:0.82rem;color:var(--text);line-height:1.8;">
+          <li>Event Loop-ul verifică <strong>Call Stack-ul</strong>. Dacă e gol, trece la pasul 2.</li>
+          <li>Verifică <strong>Microtask Queue-ul</strong>. Execută TOATE microtask-urile (Promise callbacks) până când coada e goală.</li>
+          <li>Verifică <strong>Task Queue-ul</strong>. Execută UN SINGUR task (setTimeout, event handler).</li>
+          <li>Repetă de la pasul 1.</li>
+        </ol>
+        <div style="margin-top:0.8rem;padding:0.8rem;background:var(--surface);border-radius:8px;font-size:0.8rem;color:var(--muted);line-height:1.6;">
+          💡 <strong style="color:var(--text);">Cheia:</strong> Promise-urile (microtask-uri) au prioritate mai mare decât setTimeout (task-uri). Dacă ai un <code>.then()</code> și un <code>setTimeout(0)</code>, <code>.then()</code> rulează întotdeauna primul!
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemplu vizual cu execuție -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🎬 EXEMPLU: CE SE ÎNTÂMPLĂ PAS CU PAS</div>
+      
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;margin-bottom:1rem;">console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"1. Start"</span>);
+
+<span style="color:#82aaff;">setTimeout</span>(() => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"2. setTimeout"</span>);
+}, <span style="color:#f78c6c;">0</span>);
+
+Promise.<span style="color:#82aaff;">resolve</span>().<span style="color:#82aaff;">then</span>(() => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"3. Promise .then()"</span>);
+});
+
+console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"4. End"</span>);</div>
+
+      <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.8rem;">Ce crezi că se afișează? Răspunsul:</div>
+      
+      <div style="background:rgba(106,255,212,0.08);border:1px solid rgba(106,255,212,0.3);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.82rem;line-height:1.8;margin-bottom:1rem;">1. Start
+4. End
+3. Promise .then()
+2. setTimeout</div>
+
+      <div style="font-size:0.82rem;color:var(--muted);line-height:1.7;">
+        <strong style="color:var(--text);">De ce în ordinea asta?</strong><br><br>
+        <strong style="color:var(--accent);">Pas 1:</strong> <code>console.log("1. Start")</code> — cod sincron, rulează imediat în Call Stack → afișează "1. Start"<br>
+        <strong style="color:var(--accent4);">Pas 2:</strong> <code>setTimeout(..., 0)</code> — callback-ul intră în <strong>Task Queue</strong> (prioritate mică)<br>
+        <strong style="color:var(--accent3);">Pas 3:</strong> <code>Promise.resolve().then(...)</code> — callback-ul intră în <strong>Microtask Queue</strong> (prioritate mare)<br>
+        <strong style="color:var(--accent);">Pas 4:</strong> <code>console.log("4. End")</code> — cod sincron, rulează imediat → afișează "4. End"<br>
+        <strong style="color:var(--accent3);">Pas 5:</strong> Call Stack e gol → Event Loop verifică Microtask Queue → rulează <code>.then()</code> → afișează "3. Promise .then()"<br>
+        <strong style="color:var(--accent2);">Pas 6:</strong> Microtask Queue e gol → Event Loop verifică Task Queue → rulează <code>setTimeout</code> → afișează "2. setTimeout"
+      </div>
+    </div>
+
+    <!-- Tranziții de stare tehnice -->
+    <div style="background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">🔧 TRANZIȚII DE STARE — CE SE ÎNTÂMPLĂ INTERN</div>
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent4);">Când creezi un Promise:</strong><br>
+          <span style="color:var(--muted);">• Starea inițială e <code>pending</code><br>
+          • Funcția executor (cea pe care o dai la <code>new Promise()</code>) rulează IMEDIAT, sincron<br>
+          • Promise-ul așteaptă ca tu să chemi <code>resolve()</code> sau <code>reject()</code></span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent3);">Când chemi resolve(valoare):</strong><br>
+          <span style="color:var(--muted);">• Starea devine <code>fulfilled</code> (permanent, nu se mai schimbă)<br>
+          • Valoarea e salvată intern în Promise<br>
+          • Toate callback-urile din <code>.then()</code> intră în Microtask Queue<br>
+          • Event Loop-ul le va executa când Call Stack-ul e gol</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.7;">
+          <strong style="color:var(--accent2);">Când chemi reject(eroare):</strong><br>
+          <span style="color:var(--muted);">• Starea devine <code>rejected</code> (permanent)<br>
+          • Eroarea e salvată intern<br>
+          • Toate callback-urile din <code>.catch()</code> intră în Microtask Queue<br>
+          • Dacă nu există <code>.catch()</code>, primești "Unhandled Promise Rejection" în consolă</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUM FUNCȚIONEAZĂ — PAS CU PAS -->
+  <div class="diagram">
+    <h3 id="sintaxa">Cum funcționează un Promise — pas cu pas (sintaxa)</h3>
+    
+    <div style="display:flex;flex-direction:column;gap:0.8rem;">
+      <!-- Pas 1 -->
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem 1.2rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--accent4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.9rem;color:var(--bg);">1</div>
+        <div style="flex:1;">
+          <div style="font-size:0.88rem;color:var(--text);margin-bottom:0.5rem;"><strong>Creezi</strong> un Promise — spui ce trebuie să se întâmple</div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;">Îi dai o funcție cu doi parametri: <code style="color:var(--accent3);">resolve</code> (cheamă-l când merge) și <code style="color:var(--accent2);">reject</code> (cheamă-l când nu merge).</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-top:0.6rem;"><span style="color:#c792ea;">const</span> promisiune = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Promise</span>(<span style="color:var(--text);">(resolve, reject)</span> => {
+  <span style="color:#546e7a;">// Simulăm o operație care durează</span>
+  <span style="color:#c792ea;">const</span> totulOk = <span style="color:#c792ea;">true</span>;
+
+  <span style="color:#c792ea;">if</span> (totulOk) {
+    <span style="color:var(--accent3);">resolve</span>(<span style="color:#c3e88d;">"Datele au venit!"</span>);   <span style="color:#546e7a;">// ✅ a mers</span>
+  } <span style="color:#c792ea;">else</span> {
+    <span style="color:var(--accent2);">reject</span>(<span style="color:#c3e88d;">"Serverul e căzut"</span>);    <span style="color:#546e7a;">// ❌ n-a mers</span>
+  }
+});</div>
+        </div>
+      </div>
+
+      <!-- Pas 2 -->
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem 1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--accent3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.9rem;color:var(--bg);">2</div>
+        <div style="flex:1;">
+          <div style="font-size:0.88rem;color:var(--text);margin-bottom:0.5rem;"><strong>Reacționezi</strong> la rezultat cu <code style="color:var(--accent3);">.then()</code> și <code style="color:var(--accent2);">.catch()</code></div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;"><code style="color:var(--accent3);">.then()</code> = "când reușește, fă asta". <code style="color:var(--accent2);">.catch()</code> = "dacă eșuează, fă asta".</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.7;white-space:pre;overflow-x:auto;margin-top:0.6rem;">promisiune
+  .<span style="color:#82aaff;">then</span>(rezultat => {
+    console.<span style="color:#82aaff;">log</span>(rezultat);  <span style="color:#546e7a;">// "Datele au venit!"</span>
+  })
+  .<span style="color:#82aaff;">catch</span>(eroare => {
+    console.<span style="color:#82aaff;">log</span>(eroare);   <span style="color:#546e7a;">// "Serverul e căzut"</span>
+  });</div>
+        </div>
+      </div>
+
+      <!-- Pas 3 — Explicație -->
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem 1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.9rem;color:white;">3</div>
+        <div style="flex:1;">
+          <div style="font-size:0.88rem;color:var(--text);margin-bottom:0.5rem;"><strong>Ce se întâmplă de fapt?</strong></div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.7;">
+            1. Creezi promise-ul → starea e <strong style="color:var(--accent4);">Pending</strong> (așteaptă)<br>
+            2. Dacă chemi <code style="color:var(--accent3);">resolve()</code> → starea devine <strong style="color:var(--accent3);">Fulfilled</strong> → rulează <code>.then()</code><br>
+            3. Dacă chemi <code style="color:var(--accent2);">reject()</code> → starea devine <strong style="color:var(--accent2);">Rejected</strong> → rulează <code>.catch()</code><br>
+            4. Starea se schimbă <strong>o singură dată</strong> — nu poate fi și fulfilled și rejected
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREAREA PROMISE-URILOR - SCENARII PRACTICE -->
+  <div class="diagram">
+    <h3>🛠️ Crearea Promise-urilor de la zero — Scenarii practice</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">În practică, de cele mai multe ori folosești Promise-uri create de alții (fetch, setTimeout). Dar e important să știi cum să creezi propriile Promise-uri pentru operații custom.</p>
+
+    <!-- Scenariu 1: Delay/Timer -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">SCENARIU 1: DELAY / TIMER</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Vrei să aștepți un număr de secunde înainte să faci ceva. Transformi <code>setTimeout</code> într-un Promise:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Funcție care returnează un Promise ce se rezolvă după X milisecunde</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">delay</span>(ms) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>(resolve => {
+    <span style="color:#82aaff;">setTimeout</span>(resolve, ms);
+  });
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Start"</span>);
+<span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">2000</span>).<span style="color:#82aaff;">then</span>(() => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Au trecut 2 secunde!"</span>);
+});</div>
+      <div style="margin-top:0.6rem;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.06);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">De ce e util:</strong> Poți folosi <code>await delay(2000)</code> în loc de callback-uri nested. Mult mai curat!
+      </div>
+    </div>
+
+    <!-- Scenariu 2: Validare asincronă -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">SCENARIU 2: VALIDARE USERNAME</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Verifici dacă un username e disponibil pe server. Simulăm un API call:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">checkUsernameAvailable</span>(username) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#546e7a;">// Simulăm verificare pe server (1 secundă)</span>
+    <span style="color:#82aaff;">setTimeout</span>(() => {
+      <span style="color:#c792ea;">const</span> takenUsernames = [<span style="color:#c3e88d;">"admin"</span>, <span style="color:#c3e88d;">"user"</span>, <span style="color:#c3e88d;">"test"</span>];
+      
+      <span style="color:#c792ea;">if</span> (takenUsernames.<span style="color:#82aaff;">includes</span>(username)) {
+        <span style="color:var(--accent2);">reject</span>(<span style="color:#c3e88d;">`Username "${username}" e deja luat`</span>);
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:var(--accent3);">resolve</span>(<span style="color:#c3e88d;">`Username "${username}" e disponibil!`</span>);
+      }
+    }, <span style="color:#f78c6c;">1000</span>);
+  });
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#82aaff;">checkUsernameAvailable</span>(<span style="color:#c3e88d;">"maria"</span>)
+  .<span style="color:#82aaff;">then</span>(msg => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"✅"</span>, msg))
+  .<span style="color:#82aaff;">catch</span>(err => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"❌"</span>, err));</div>
+    </div>
+
+    <!-- Scenariu 3: Citire fișier -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,208,106,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);margin-bottom:0.8rem;">SCENARIU 3: ÎNCĂRCARE IMAGINE</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Încarci o imagine și vrei să știi când s-a terminat de încărcat:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">loadImage</span>(url) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#c792ea;">const</span> img = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Image</span>();
+    
+    <span style="color:#546e7a;">// Când imaginea se încarcă cu succes</span>
+    img.<span style="color:var(--prop);">onload</span> = () => <span style="color:var(--accent3);">resolve</span>(img);
+    
+    <span style="color:#546e7a;">// Când apare o eroare (URL greșit, network down)</span>
+    img.<span style="color:var(--prop);">onerror</span> = () => <span style="color:var(--accent2);">reject</span>(<span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Nu pot încărca ${url}`</span>));
+    
+    <span style="color:#546e7a;">// Începe încărcarea</span>
+    img.<span style="color:var(--prop);">src</span> = url;
+  });
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#82aaff;">loadImage</span>(<span style="color:#c3e88d;">"https://example.com/photo.jpg"</span>)
+  .<span style="color:#82aaff;">then</span>(img => {
+    document.<span style="color:var(--prop);">body</span>.<span style="color:#82aaff;">appendChild</span>(img);
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Imagine încărcată!"</span>);
+  })
+  .<span style="color:#82aaff;">catch</span>(err => console.<span style="color:#82aaff;">error</span>(err));</div>
+    </div>
+
+    <!-- Când să creezi Promise-uri custom -->
+    <div style="background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">🎯 CÂND SĂ CREEZI PROMISE-URI CUSTOM</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          <strong style="color:var(--accent3);">✅ Creează când:</strong>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);">
+            <li>Transformi API-uri vechi (callback-based) în Promises</li>
+            <li>Faci operații asincrone custom (timere, validări)</li>
+            <li>Lucrezi cu evenimente (load, error, click)</li>
+          </ul>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          <strong style="color:var(--accent2);">❌ Nu e nevoie când:</strong>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);">
+            <li>Folosești <code>fetch()</code> — returnează deja Promise</li>
+            <li>Folosești librării moderne — majoritatea au Promise-uri built-in</li>
+            <li>Operația e sincronă — nu ai nevoie de Promise</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOW VIZUAL -->
+  <div class="diagram">
+    <h3>Fluxul vizual</h3>
+    <div class="http-flow" style="margin-bottom:1.5rem;">
+      <div class="flow-node" style="border-color:rgba(255,208,106,0.3);background:rgba(255,208,106,0.06);">
+        <div class="icon">📝</div>
+        <div class="label" style="color:var(--accent4);">Creezi</div>
+        <div class="sublabel">new Promise()</div>
+      </div>
+      <div class="flow-arrow">
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#ffd06a" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(255,208,106,0.3);background:rgba(255,208,106,0.06);">
+        <div class="icon">⏳</div>
+        <div class="label" style="color:var(--accent4);">Pending</div>
+        <div class="sublabel">Așteaptă...</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label" style="background:rgba(106,255,212,0.15);color:var(--accent3);">resolve()</div>
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#6affd4" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(106,255,212,0.3);background:rgba(106,255,212,0.06);">
+        <div class="icon">✅</div>
+        <div class="label" style="color:var(--accent3);">Fulfilled</div>
+        <div class="sublabel">.then() rulează</div>
+      </div>
+    </div>
+    <div class="http-flow">
+      <div style="min-width:110px;"></div>
+      <div style="width:32px;"></div>
+      <div class="flow-node" style="border-color:rgba(255,208,106,0.3);background:rgba(255,208,106,0.06);">
+        <div class="icon">⏳</div>
+        <div class="label" style="color:var(--accent4);">Pending</div>
+        <div class="sublabel">Așteaptă...</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-label" style="background:rgba(255,106,138,0.15);color:var(--accent2);">reject()</div>
+        <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8 L28 8 M22 2 L28 8 L22 14" stroke="#ff6a8a" stroke-width="2" fill="none"/></svg>
+      </div>
+      <div class="flow-node" style="border-color:rgba(255,106,138,0.3);background:rgba(255,106,138,0.06);">
+        <div class="icon">❌</div>
+        <div class="label" style="color:var(--accent2);">Rejected</div>
+        <div class="sublabel">.catch() rulează</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXEMPLU REAL -->
+  <div class="diagram">
+    <h3>🌍 Exemplu din viața reală</h3>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Să zicem că vrei să încarci o listă de useri de pe un server. Serverul poate răspunde sau poate fi căzut.</p>
+    <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Funcție care simulează o cerere la server</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUsers</span>() {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#546e7a;">// Simulăm 2 secunde de așteptare</span>
+    <span style="color:#82aaff;">setTimeout</span>(() => {
+      <span style="color:#c792ea;">const</span> serverOnline = <span style="color:#c792ea;">true</span>;
+      
+      <span style="color:#c792ea;">if</span> (serverOnline) {
+        <span style="color:var(--accent3);">resolve</span>([<span style="color:#c3e88d;">"Ana"</span>, <span style="color:#c3e88d;">"Mihai"</span>, <span style="color:#c3e88d;">"Elena"</span>]);
+      } <span style="color:#c792ea;">else</span> {
+        <span style="color:var(--accent2);">reject</span>(<span style="color:#c3e88d;">"Serverul nu răspunde"</span>);
+      }
+    }, <span style="color:#f78c6c;">2000</span>);
+  });
+}
+
+<span style="color:#546e7a;">// Folosim promise-ul</span>
+<span style="color:#82aaff;">getUsers</span>()
+  .<span style="color:#82aaff;">then</span>(users => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Useri:"</span>, users))
+  .<span style="color:#82aaff;">catch</span>(err => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Eroare:"</span>, err));</div>
+  </div>
+
+  <!-- VOCABULAR RAPID -->
+  <div class="diagram" style="background:rgba(124,106,255,0.06);border:2px solid rgba(124,106,255,0.2);border-radius:14px;padding:1.5rem;">
+    <h3 style="margin-top:0;">📖 Vocabular — ce înseamnă fiecare cuvânt</h3>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent);min-width:140px;">new Promise()</code>
+        <span style="font-size:0.82rem;color:var(--text);">Creezi o promisiune nouă</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);min-width:140px;">resolve(valoare)</code>
+        <span style="font-size:0.82rem;color:var(--text);">Spui "a mers!" și trimiți rezultatul</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent2);min-width:140px;">reject(eroare)</code>
+        <span style="font-size:0.82rem;color:var(--text);">Spui "n-a mers!" și trimiți eroarea</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent3);min-width:140px;">.then(fn)</code>
+        <span style="font-size:0.82rem;color:var(--text);">Când reușește, rulează funcția asta</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent2);min-width:140px;">.catch(fn)</code>
+        <span style="font-size:0.82rem;color:var(--text);">Dacă eșuează, rulează funcția asta</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0.8rem;background:var(--surface);border-radius:8px;">
+        <code style="font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent4);min-width:140px;">.finally(fn)</code>
+        <span style="font-size:0.82rem;color:var(--text);">Rulează mereu la final, indiferent de rezultat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMISE CHAINING -->
+  <div class="diagram">
+    <h3 id="promise-chaining">🔗 Promise Chaining — Înlănțuirea Promise-urilor</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Una dintre cele mai puternice caracteristici ale Promise-urilor e că poți să le înlănțui. Fiecare <code>.then()</code> returnează un nou Promise, deci poți continua cu alt <code>.then()</code>.</p>
+
+    <!-- Exemplu simplu de chaining -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">EXEMPLU SIMPLU</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Fiecare <code>.then()</code> primește rezultatul de la pasul anterior:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">1000</span>)
+  .<span style="color:#82aaff;">then</span>(() => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Pas 1: A trecut 1 secundă"</span>);
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Rezultat pas 1"</span>;
+  })
+  .<span style="color:#82aaff;">then</span>(rezultat => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Pas 2:"</span>, rezultat);  <span style="color:#546e7a;">// "Rezultat pas 1"</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#c3e88d;">"Rezultat pas 2"</span>;
+  })
+  .<span style="color:#82aaff;">then</span>(rezultat => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Pas 3:"</span>, rezultat);  <span style="color:#546e7a;">// "Rezultat pas 2"</span>
+  });</div>
+      <div style="margin-top:0.6rem;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.06);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Cheia:</strong> Ce returnezi într-un <code>.then()</code> devine input-ul pentru următorul <code>.then()</code>.
+      </div>
+    </div>
+
+    <!-- Exemplu real: API calls în lanț -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">SCENARIU REAL: API CALLS ÎN LANȚ</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Vrei să încarci un user, apoi postările lui, apoi comentariile la prima postare:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Pas 1: Încarcă user-ul</span>
+<span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users/123"</span>)
+  .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+  .<span style="color:#82aaff;">then</span>(user => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"User:"</span>, user.<span style="color:var(--prop);">name</span>);
+    <span style="color:#546e7a;">// Pas 2: Încarcă postările user-ului</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/users/${user.<span style="color:var(--prop);">id</span>}/posts`</span>);
+  })
+  .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+  .<span style="color:#82aaff;">then</span>(posts => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Postări:"</span>, posts.<span style="color:var(--prop);">length</span>);
+    <span style="color:#546e7a;">// Pas 3: Încarcă comentariile la prima postare</span>
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/posts/${posts[<span style="color:#f78c6c;">0</span>].<span style="color:var(--prop);">id</span>}/comments`</span>);
+  })
+  .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+  .<span style="color:#82aaff;">then</span>(comments => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Comentarii:"</span>, comments);
+  })
+  .<span style="color:#82aaff;">catch</span>(error => {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare:"</span>, error);
+  });</div>
+    </div>
+
+    <!-- .then(), .catch(), .finally() -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🎯 CELE TREI METODE PRINCIPALE</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <!-- .then() -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.6rem;">
+            <code style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent3);font-weight:600;">.then(onSuccess, onError)</code>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.6rem;">Rulează când Promise-ul se rezolvă cu succes. Poți da și un al doilea parametru pentru erori (dar e mai bine să folosești <code>.catch()</code>).</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;white-space:pre;overflow-x:auto;">promise.<span style="color:#82aaff;">then</span>(
+  rezultat => console.<span style="color:#82aaff;">log</span>(rezultat),  <span style="color:#546e7a;">// succes</span>
+  eroare => console.<span style="color:#82aaff;">error</span>(eroare)     <span style="color:#546e7a;">// eroare (opțional)</span>
+);</div>
+        </div>
+
+        <!-- .catch() -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.6rem;">
+            <code style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent2);font-weight:600;">.catch(onError)</code>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.6rem;">Prinde orice eroare din lanțul de Promise-uri. E echivalent cu <code>.then(null, onError)</code>, dar mult mai clar.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;white-space:pre;overflow-x:auto;">promise
+  .<span style="color:#82aaff;">then</span>(rezultat => <span style="color:#546e7a;">/* procesează */</span>)
+  .<span style="color:#82aaff;">catch</span>(eroare => console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Ceva n-a mers:"</span>, eroare));</div>
+        </div>
+
+        <!-- .finally() -->
+        <div style="padding:1rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:10px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.6rem;">
+            <code style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent4);font-weight:600;">.finally(onFinally)</code>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.6rem;">Rulează MEREU la final, indiferent dacă Promise-ul a reușit sau a eșuat. Perfect pentru cleanup (ascuns loading spinner, închis conexiuni).</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.6;white-space:pre;overflow-x:auto;"><span style="color:#82aaff;">showLoadingSpinner</span>();
+
+promise
+  .<span style="color:#82aaff;">then</span>(data => <span style="color:#82aaff;">displayData</span>(data))
+  .<span style="color:#82aaff;">catch</span>(err => <span style="color:#82aaff;">showError</span>(err))
+  .<span style="color:#82aaff;">finally</span>(() => <span style="color:#82aaff;">hideLoadingSpinner</span>());  <span style="color:#546e7a;">// rulează mereu</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Propagarea erorilor -->
+    <div style="background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;padding:1.2rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">⚠️ PROPAGAREA ERORILOR ÎN LANȚ</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Dacă apare o eroare oriunde în lanț, toate <code>.then()</code>-urile următoare sunt sărite și se sare direct la primul <code>.catch()</code>:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/user"</span>)
+  .<span style="color:#82aaff;">then</span>(res => res.<span style="color:#82aaff;">json</span>())           <span style="color:#546e7a;">// Pas 1</span>
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#c792ea;">if</span> (!user.<span style="color:var(--prop);">id</span>) {
+      <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"User invalid"</span>);  <span style="color:#546e7a;">// ❌ Eroare aici!</span>
+    }
+    <span style="color:#c792ea;">return</span> user;
+  })
+  .<span style="color:#82aaff;">then</span>(user => {
+    console.<span style="color:#82aaff;">log</span>(user);              <span style="color:#546e7a;">// ⏭️ Sărit! Nu rulează</span>
+  })
+  .<span style="color:#82aaff;">catch</span>(err => {
+    console.<span style="color:#82aaff;">error</span>(err);             <span style="color:#546e7a;">// ✅ Prinde eroarea de mai sus</span>
+  });</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(255,106,138,0.08);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Regula de aur:</strong> Pune MEREU un <code>.catch()</code> la final. Altfel, erorile rămân neprinde și pot cauza probleme greu de debugat.
+      </div>
+    </div>
+  </div>
+
+  <!-- CALLBACK TO PROMISE CONVERSION -->
+  <div class="diagram">
+    <h3>🔄 Transformarea callback-urilor în Promises</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Multe API-uri vechi folosesc callback-uri în loc de Promises. Poți să le "învelești" într-un Promise pentru a le face mai ușor de folosit cu <code>async/await</code>.</p>
+
+    <!-- De ce e mai bine cu Promises -->
+    <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.8rem;">💡 DE CE SĂ TRANSFORMI CALLBACK-URI ÎN PROMISES?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          <strong style="color:var(--accent2);">❌ Probleme cu callback-uri:</strong>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);">
+            <li>"Callback hell" — cod nested greu de citit</li>
+            <li>Greu de gestionat erorile</li>
+            <li>Nu poți folosi <code>async/await</code></li>
+            <li>Dificil de combinat mai multe operații</li>
+          </ul>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.6;">
+          <strong style="color:var(--accent3);">✅ Avantaje cu Promises:</strong>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);">
+            <li>Cod liniar, ușor de citit</li>
+            <li>Error handling consistent cu <code>.catch()</code></li>
+            <li>Compatibil cu <code>async/await</code></li>
+            <li>Poți folosi <code>Promise.all</code>, <code>.then()</code> chaining</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemplu 1: setTimeout -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">EXEMPLU 1: setTimeout</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Înainte (callback) -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ CU CALLBACK (vechi)</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Callback hell 😱</span>
+<span style="color:#82aaff;">setTimeout</span>(() => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"1"</span>);
+  <span style="color:#82aaff;">setTimeout</span>(() => {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"2"</span>);
+    <span style="color:#82aaff;">setTimeout</span>(() => {
+      console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"3"</span>);
+    }, <span style="color:#f78c6c;">1000</span>);
+  }, <span style="color:#f78c6c;">1000</span>);
+}, <span style="color:#f78c6c;">1000</span>);</div>
+        </div>
+        <!-- După (Promise) -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CU PROMISE (modern)</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Mult mai clar! 🎉</span>
+<span style="color:#c792ea;">const</span> <span style="color:#82aaff;">delay</span> = ms => 
+  <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Promise</span>(r => <span style="color:#82aaff;">setTimeout</span>(r, ms));
+
+<span style="color:#c792ea;">await</span> <span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">1000</span>);
+console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"1"</span>);
+<span style="color:#c792ea;">await</span> <span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">1000</span>);
+console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"2"</span>);
+<span style="color:#c792ea;">await</span> <span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">1000</span>);
+console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"3"</span>);</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemplu 2: fs.readFile (Node.js) -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">EXEMPLU 2: CITIRE FIȘIER (Node.js)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Înainte (callback) -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ CU CALLBACK</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">const</span> fs = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">'fs'</span>);
+
+fs.<span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'file.txt'</span>, <span style="color:#c3e88d;">'utf8'</span>, 
+  (err, data) => {
+    <span style="color:#c792ea;">if</span> (err) {
+      console.<span style="color:#82aaff;">error</span>(err);
+      <span style="color:#c792ea;">return</span>;
+    }
+    console.<span style="color:#82aaff;">log</span>(data);
+  }
+);</div>
+        </div>
+        <!-- După (Promise) -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CU PROMISE</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">const</span> fs = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">'fs'</span>).<span style="color:var(--prop);">promises</span>;
+
+<span style="color:#c792ea;">try</span> {
+  <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> fs.<span style="color:#82aaff;">readFile</span>(
+    <span style="color:#c3e88d;">'file.txt'</span>, 
+    <span style="color:#c3e88d;">'utf8'</span>
+  );
+  console.<span style="color:#82aaff;">log</span>(data);
+} <span style="color:#c792ea;">catch</span> (err) {
+  console.<span style="color:#82aaff;">error</span>(err);
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pattern general de conversie -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🎯 PATTERN GENERAL DE CONVERSIE</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Majoritatea callback-urilor urmează pattern-ul <code>(error, result)</code>. Iată cum le transformi:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Funcție generică pentru "promisificare"</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">promisify</span>(callbackFn) {
+  <span style="color:#c792ea;">return function</span>(...args) {
+    <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+      callbackFn(...args, (error, result) => {
+        <span style="color:#c792ea;">if</span> (error) {
+          <span style="color:var(--accent2);">reject</span>(error);  <span style="color:#546e7a;">// Eroare → reject</span>
+        } <span style="color:#c792ea;">else</span> {
+          <span style="color:var(--accent3);">resolve</span>(result);  <span style="color:#546e7a;">// Succes → resolve</span>
+        }
+      });
+    });
+  };
+}
+
+<span style="color:#546e7a;">// Exemplu de folosire</span>
+<span style="color:#c792ea;">const</span> fs = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">'fs'</span>);
+<span style="color:#c792ea;">const</span> readFilePromise = <span style="color:#82aaff;">promisify</span>(fs.<span style="color:var(--prop);">readFile</span>);
+
+<span style="color:#c792ea;">const</span> content = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">readFilePromise</span>(<span style="color:#c3e88d;">'file.txt'</span>, <span style="color:#c3e88d;">'utf8'</span>);</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(124,106,255,0.06);border-left:3px solid var(--accent);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Bonus:</strong> Node.js are deja <code>util.promisify()</code> built-in care face exact asta!
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMISE ANTI-PATTERNS -->
+  <div class="diagram">
+    <h3>⚠️ Anti-pattern-uri comune cu Promises</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Chiar și cu Promises, e ușor să faci greșeli care fac codul greu de citit sau predispus la bug-uri. Iată cele mai frecvente probleme și cum să le eviți.</p>
+
+    <!-- Anti-pattern 1: Nested Promises (Promise Hell) -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:0.8rem;">ANTI-PATTERN #1: NESTED PROMISES</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Greșit -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ GREȘIT — "Promise Hell"</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Nested promises = callback hell 2.0</span>
+<span style="color:#82aaff;">getUser</span>(userId)
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#82aaff;">getPosts</span>(user.<span style="color:var(--prop);">id</span>)
+      .<span style="color:#82aaff;">then</span>(posts => {
+        <span style="color:#82aaff;">getComments</span>(posts[<span style="color:#f78c6c;">0</span>].<span style="color:var(--prop);">id</span>)
+          .<span style="color:#82aaff;">then</span>(comments => {
+            console.<span style="color:#82aaff;">log</span>(comments);
+          });
+      });
+  });</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent2);">De ce e rău:</strong> Cod nested greu de citit, exact ca callback hell. Pierzi avantajul principal al Promises — chaining-ul.
+          </div>
+        </div>
+        <!-- Corect -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CORECT — Promise Chaining</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Flat, linear, ușor de citit</span>
+<span style="color:#82aaff;">getUser</span>(userId)
+  .<span style="color:#82aaff;">then</span>(user => <span style="color:#82aaff;">getPosts</span>(user.<span style="color:var(--prop);">id</span>))
+  .<span style="color:#82aaff;">then</span>(posts => <span style="color:#82aaff;">getComments</span>(posts[<span style="color:#f78c6c;">0</span>].<span style="color:var(--prop);">id</span>))
+  .<span style="color:#82aaff;">then</span>(comments => {
+    console.<span style="color:#82aaff;">log</span>(comments);
+  })
+  .<span style="color:#82aaff;">catch</span>(err => {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare:"</span>, err);
+  });</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent3);">De ce e bine:</strong> Cod flat, fiecare <code>.then()</code> returnează un Promise nou. Error handling centralizat cu un singur <code>.catch()</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anti-pattern 2: Missing Error Handling -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:0.8rem;">ANTI-PATTERN #2: LIPSĂ ERROR HANDLING</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Greșit -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ GREȘIT — Fără .catch()</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Dacă eșuează, eroarea e "înghițită"</span>
+<span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users"</span>)
+  .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+  .<span style="color:#82aaff;">then</span>(users => {
+    console.<span style="color:#82aaff;">log</span>(users);
+  });
+<span style="color:#546e7a;">// Dacă API-ul e down, nu afli niciodată!</span></div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent2);">De ce e rău:</strong> Erorile sunt "înghițite" — nu știi că ceva a eșuat. Debugging devine imposibil.
+          </div>
+        </div>
+        <!-- Corect -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CORECT — Cu .catch()</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Prinde orice eroare din chain</span>
+<span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users"</span>)
+  .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+  .<span style="color:#82aaff;">then</span>(users => {
+    console.<span style="color:#82aaff;">log</span>(users);
+  })
+  .<span style="color:#82aaff;">catch</span>(error => {
+    console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare la fetch:"</span>, error);
+    <span style="color:#546e7a;">// Arată mesaj utilizatorului</span>
+  });</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent3);">De ce e bine:</strong> Orice eroare din chain e prinsă. Poți afișa mesaje utilizatorului sau face retry logic.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anti-pattern 3: Not Returning Promises -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:0.8rem;">ANTI-PATTERN #3: NU RETURNEZI PROMISE-UL</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Greșit -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ GREȘIT — Uiți return</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Promise-ul din .then() nu e returnat</span>
+<span style="color:#82aaff;">getUser</span>(userId)
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#82aaff;">getPosts</span>(user.<span style="color:var(--prop);">id</span>);  <span style="color:#546e7a;">// ❌ Lipsește return!</span>
+  })
+  .<span style="color:#82aaff;">then</span>(posts => {
+    <span style="color:#546e7a;">// posts e undefined! 😱</span>
+    console.<span style="color:#82aaff;">log</span>(posts);
+  });</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent2);">De ce e rău:</strong> Următorul <code>.then()</code> primește <code>undefined</code> în loc de rezultat. Chain-ul se rupe.
+          </div>
+        </div>
+        <!-- Corect -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CORECT — Cu return</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Returnează Promise-ul pentru chaining</span>
+<span style="color:#82aaff;">getUser</span>(userId)
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">getPosts</span>(user.<span style="color:var(--prop);">id</span>);  <span style="color:#546e7a;">// ✅ Return!</span>
+  })
+  .<span style="color:#82aaff;">then</span>(posts => {
+    console.<span style="color:#82aaff;">log</span>(posts);  <span style="color:#546e7a;">// posts e corect!</span>
+  });</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent3);">De ce e bine:</strong> Promise-ul e returnat, deci următorul <code>.then()</code> așteaptă rezultatul corect.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anti-pattern 4: Promise Constructor Anti-pattern -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:0.8rem;">ANTI-PATTERN #4: PROMISE CONSTRUCTOR ANTI-PATTERN</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <!-- Greșit -->
+        <div style="padding:1rem;background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">❌ GREȘIT — Wrapping inutil</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Învelești un Promise în alt Promise 🤦</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUser</span>(id) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/api/users/${id}`</span>)
+      .<span style="color:#82aaff;">then</span>(res => res.<span style="color:#82aaff;">json</span>())
+      .<span style="color:#82aaff;">then</span>(data => <span style="color:var(--accent3);">resolve</span>(data))
+      .<span style="color:#82aaff;">catch</span>(err => <span style="color:var(--accent2);">reject</span>(err));
+  });
+}</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent2);">De ce e rău:</strong> <code>fetch()</code> returnează deja un Promise. Nu trebuie să-l învelești în altul — e redundant și ineficient.
+          </div>
+        </div>
+        <!-- Corect -->
+        <div style="padding:1rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ CORECT — Returnează direct</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Returnează Promise-ul direct</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUser</span>(id) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/api/users/${id}`</span>)
+    .<span style="color:#82aaff;">then</span>(res => res.<span style="color:#82aaff;">json</span>());
+}
+
+<span style="color:#546e7a;">// Sau și mai simplu cu async/await:</span>
+<span style="color:#c792ea;">async function</span> <span style="color:#82aaff;">getUser</span>(id) {
+  <span style="color:#c792ea;">const</span> res = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/api/users/${id}`</span>);
+  <span style="color:#c792ea;">return</span> res.<span style="color:#82aaff;">json</span>();
+}</div>
+          <div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--accent3);">De ce e bine:</strong> Cod mai simplu, mai puțin verbose. Folosești <code>new Promise()</code> doar când creezi un Promise de la zero (ex: wrapping callbacks).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Best Practices Summary -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">✨ BEST PRACTICES — REZUMAT</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">✅ Fă întotdeauna:</div>
+          <ul style="margin:0 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.8;">
+            <li>Folosește <strong>chaining</strong> (<code>.then().then()</code>) în loc de nesting</li>
+            <li>Adaugă <strong>.catch()</strong> la sfârșitul fiecărui chain</li>
+            <li><strong>Returnează</strong> Promise-urile din <code>.then()</code></li>
+            <li>Folosește <strong>async/await</strong> pentru cod mai clar</li>
+            <li>Folosește <strong>Promise.all()</strong> pentru operații paralele</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">❌ Evită:</div>
+          <ul style="margin:0 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.8;">
+            <li>Nested promises (Promise hell)</li>
+            <li>Promises fără <code>.catch()</code> sau <code>try/catch</code></li>
+            <li>Să uiți <code>return</code> în <code>.then()</code></li>
+            <li>Să învelești Promises existente în <code>new Promise()</code></li>
+            <li>Să folosești <code>.then()</code> când <code>async/await</code> e mai clar</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding:0.8rem 1rem;background:rgba(124,106,255,0.06);border-left:3px solid var(--accent);border-radius:6px;font-size:0.82rem;color:var(--muted);line-height:1.6;">
+        💡 <strong style="color:var(--text);">Regula de aur:</strong> Dacă codul tău cu Promises arată ca "callback hell", probabil faci ceva greșit. Promises ar trebui să facă codul <em>mai simplu</em>, nu mai complicat.
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Demo 1: Promise Creation and Resolution -->
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 1: Crearea și rezolvarea Promise-urilor</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Creează un Promise care se rezolvă după 1 secundă. Vezi cum trece prin stările pending → fulfilled sau rejected.</p>
+      <button class="btn btn-primary" onclick="runPromiseSuccess()">✅ Rulează (Succes)</button>
+      <button class="btn btn-secondary" onclick="runPromiseFailure()">❌ Rulează (Eșec)</button>
+      <div class="output-area" id="promise-output">// Rezultatul va apărea aici...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Demo 2: Promise Chaining -->
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 2: Promise Chaining — Înlănțuire</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Vezi cum poți înlănțui mai multe operații asincrone. Fiecare .then() primește rezultatul de la pasul anterior.</p>
+      <button class="btn btn-primary" onclick="runPromiseChaining()">🔗 Rulează Chaining</button>
+      <div class="output-area" id="chaining-output">// Rezultatul va apărea aici...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Demo 3: Error Handling with .catch() -->
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 3: Error Handling cu .catch()</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Vezi cum erorile se propagă prin lanțul de Promise-uri și sunt prinse de .catch().</p>
+      <button class="btn btn-primary" onclick="runErrorHandling()">⚠️ Rulează cu Eroare</button>
+      <div class="output-area" id="error-output">// Rezultatul va apărea aici...</div>
+    </div>
+  </div>
+
+  <!-- Interactive Demo 4: Promise.all() -->
+  <div class="demo-box" style="margin-bottom:2rem;">
+    <div class="demo-header">
+      <div class="demo-dots"><span></span><span></span><span></span></div>
+      <span>Demo 4: Promise.all() — Operații în Paralel</span>
+    </div>
+    <div class="demo-body">
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Rulează 3 Promise-uri simultan și așteaptă ca toate să se termine. Vezi diferența de timp față de execuția secvențială.</p>
+      <button class="btn btn-primary" onclick="runPromiseAll()">🚀 Rulează Promise.all()</button>
+      <button class="btn btn-secondary" onclick="runPromiseSequential()">🐌 Rulează Secvențial</button>
+      <div class="output-area" id="promiseall-output">// Rezultatul va apărea aici...</div>
+    </div>
+  </div>
+
+  <!-- PROMISE COMBINATORS -->
+  <div class="diagram">
+    <h3 id="metode-utile">🧰 Metode utile pentru combinarea Promise-urilor</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">JavaScript oferă metode speciale pentru a lucra cu mai multe Promise-uri simultan. Fiecare are un comportament diferit și e utilă în scenarii diferite.</p>
+
+    <!-- Promise.all -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">Promise.all([ ])</div>
+      <div style="padding:1.2rem;background:rgba(124,106,255,0.06);border:1px solid rgba(124,106,255,0.2);border-radius:12px;">
+        <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">Așteaptă ca TOATE să reușească</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.8rem;">Rulează toate Promise-urile în paralel și returnează un array cu toate rezultatele. Dacă <strong>oricare</strong> eșuează, întregul <code>Promise.all</code> eșuează imediat.</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Încarcă 3 resurse în paralel</span>
+<span style="color:#c792ea;">const</span> [users, posts, comments] = <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users"</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>()),
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/posts"</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>()),
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/comments"</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>())
+]);
+
+console.<span style="color:#82aaff;">log</span>(users, posts, comments);  <span style="color:#546e7a;">// Toate datele sunt gata!</span></div>
+        <div style="margin-top:0.8rem;display:flex;gap:1rem;">
+          <div style="flex:1;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.08);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            ✅ <strong style="color:var(--text);">Când să folosești:</strong> Când ai nevoie de TOATE rezultatele și nu poți continua fără ele.
+          </div>
+          <div style="flex:1;padding:0.6rem 0.8rem;background:rgba(255,106,138,0.08);border-left:3px solid var(--accent2);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+            ⚠️ <strong style="color:var(--text);">Atenție:</strong> Dacă unul eșuează, primești doar eroarea, nu și rezultatele care au reușit.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promise.race -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,208,106,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);margin-bottom:0.8rem;">Promise.race([ ])</div>
+      <div style="padding:1.2rem;background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.2);border-radius:12px;">
+        <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">Primul care termină câștigă</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.8rem;">Returnează rezultatul primului Promise care se termină, fie că reușește, fie că eșuează. Restul sunt ignorate. Perfect pentru timeout-uri.</div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Timeout: dacă fetch-ul durează > 5s, eșuează</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">timeout</span>(ms) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((_, reject) => 
+    <span style="color:#82aaff;">setTimeout</span>(() => <span style="color:var(--accent2);">reject</span>(<span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Timeout!"</span>)), ms)
+  );
+}
+
+<span style="color:#c792ea;">try</span> {
+  <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">race</span>([
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/slow-endpoint"</span>),
+    <span style="color:#82aaff;">timeout</span>(<span style="color:#f78c6c;">5000</span>)  <span style="color:#546e7a;">// 5 secunde limită</span>
+  ]);
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Date primite:"</span>, data);
+} <span style="color:#c792ea;">catch</span> (err) {
+  console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Prea lent sau eroare:"</span>, err);
+}</div>
+        <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(255,208,106,0.08);border-left:3px solid var(--accent4);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+          💡 <strong style="color:var(--text);">Când să folosești:</strong> Timeout-uri, fallback-uri (încerci mai multe servere și folosești primul care răspunde).
+        </div>
+      </div>
+    </div>
+
+    <!-- Promise.allSettled -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">Promise.allSettled([ ])</div>
+      <div style="padding:1.2rem;background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.2);border-radius:12px;">
+        <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;">Așteaptă ca toate să se termine (succes sau eșec)</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:0.8rem;">Așteaptă ca TOATE Promise-urile să se termine, indiferent dacă reușesc sau eșuează. Returnează un array cu statusul fiecăruia: <code>{status: "fulfilled", value: ...}</code> sau <code>{status: "rejected", reason: ...}</code></div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Încarcă date din 3 API-uri, chiar dacă unele eșuează</span>
+<span style="color:#c792ea;">const</span> results = <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">allSettled</span>([
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api1.example.com/data"</span>),
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api2.example.com/data"</span>),
+  <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api3.example.com/data"</span>)
+]);
+
+results.<span style="color:#82aaff;">forEach</span>((result, index) => {
+  <span style="color:#c792ea;">if</span> (result.<span style="color:var(--prop);">status</span> === <span style="color:#c3e88d;">"fulfilled"</span>) {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`API ${index + <span style="color:#f78c6c;">1</span>} ✅:`</span>, result.<span style="color:var(--prop);">value</span>);
+  } <span style="color:#c792ea;">else</span> {
+    console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`API ${index + <span style="color:#f78c6c;">1</span>} ❌:`</span>, result.<span style="color:var(--prop);">reason</span>);
+  }
+});</div>
+        <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.08);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+          💡 <strong style="color:var(--text);">Când să folosești:</strong> Când vrei să știi rezultatul fiecărui Promise, chiar dacă unele eșuează. Ideal pentru batch operations.
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparație vizuală -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">📊 COMPARAȚIE RAPIDĂ</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;">
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);font-weight:600;margin-bottom:0.5rem;">Promise.all</div>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Toate trebuie să reușească</div>
+          <div style="margin-top:0.5rem;font-size:0.7rem;color:var(--text);">✅✅✅ → ✅<br>✅❌✅ → ❌</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);font-weight:600;margin-bottom:0.5rem;">Promise.race</div>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Primul care termină</div>
+          <div style="margin-top:0.5rem;font-size:0.7rem;color:var(--text);">⏳⏳✅ → ✅<br>⏳❌⏳ → ❌</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);font-weight:600;margin-bottom:0.5rem;">Promise.allSettled</div>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">Toate, indiferent de rezultat</div>
+          <div style="margin-top:0.5rem;font-size:0.7rem;color:var(--text);">✅❌✅ → [✅,❌,✅]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARII REALE ASINCRONE -->
+  <div class="diagram">
+    <h3 id="scenarii-reale">🌍 Scenarii reale asincrone — Exemple practice</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Până acum am văzut teoria. Acum să vedem cum folosești Promises în situații reale din aplicații web: cereri API, operații cu fișiere, timere, și multe altele.</p>
+
+    <!-- Scenariu 1: Autentificare utilizator -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">SCENARIU 1: AUTENTIFICARE UTILIZATOR</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Un utilizator se loghează în aplicație. Trimiți credențialele la server, aștepți validarea, apoi încarci profilul utilizatorului:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#546e7a;">// Funcție de autentificare</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">loginUser</span>(email, password) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/auth/login"</span>, {
+    <span style="color:var(--prop);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--prop);">headers</span>: { <span style="color:#c3e88d;">"Content-Type"</span>: <span style="color:#c3e88d;">"application/json"</span> },
+    <span style="color:var(--prop);">body</span>: JSON.<span style="color:#82aaff;">stringify</span>({ email, password })
+  })
+    .<span style="color:#82aaff;">then</span>(response => {
+      <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--prop);">ok</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Credențiale invalide"</span>);
+      }
+      <span style="color:#c792ea;">return</span> response.<span style="color:#82aaff;">json</span>();
+    })
+    .<span style="color:#82aaff;">then</span>(data => {
+      <span style="color:#546e7a;">// Salvează token-ul de autentificare</span>
+      localStorage.<span style="color:#82aaff;">setItem</span>(<span style="color:#c3e88d;">"authToken"</span>, data.<span style="color:var(--prop);">token</span>);
+      <span style="color:#c792ea;">return</span> data.<span style="color:var(--prop);">userId</span>;
+    })
+    .<span style="color:#82aaff;">then</span>(userId => {
+      <span style="color:#546e7a;">// Încarcă profilul utilizatorului</span>
+      <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/users/${userId}`</span>);
+    })
+    .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+    .<span style="color:#82aaff;">then</span>(userProfile => {
+      console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Bun venit,"</span>, userProfile.<span style="color:var(--prop);">name</span>);
+      <span style="color:#c792ea;">return</span> userProfile;
+    })
+    .<span style="color:#82aaff;">catch</span>(error => {
+      console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare la autentificare:"</span>, error);
+      <span style="color:#c792ea;">throw</span> error;
+    });
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#82aaff;">loginUser</span>(<span style="color:#c3e88d;">"maria@example.com"</span>, <span style="color:#c3e88d;">"parola123"</span>)
+  .<span style="color:#82aaff;">then</span>(user => {
+    <span style="color:#546e7a;">// Redirecționează către dashboard</span>
+    window.<span style="color:var(--prop);">location</span>.<span style="color:var(--prop);">href</span> = <span style="color:#c3e88d;">"/dashboard"</span>;
+  })
+  .<span style="color:#82aaff;">catch</span>(() => {
+    <span style="color:#546e7a;">// Afișează mesaj de eroare</span>
+    <span style="color:#82aaff;">showErrorMessage</span>(<span style="color:#c3e88d;">"Login eșuat. Verifică email-ul și parola."</span>);
+  });</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(124,106,255,0.06);border-left:3px solid var(--accent);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Ce se întâmplă:</strong> Trimiți credențialele → primești token → salvezi token-ul → încarci profilul → redirecționezi. Totul în lanț, fiecare pas depinde de cel anterior.
+      </div>
+    </div>
+
+    <!-- Scenariu 2: Încărcare progresivă de date (Pagination) -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">SCENARIU 2: PAGINATION / SCROLL INFINIT</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Încarci produse dintr-un magazin online, pagină cu pagină, pe măsură ce utilizatorul scrollează:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">let</span> currentPage = <span style="color:#f78c6c;">1</span>;
+<span style="color:#c792ea;">let</span> isLoading = <span style="color:#c792ea;">false</span>;
+
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">loadProducts</span>(page) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/products?page=${page}&limit=20`</span>)
+    .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+    .<span style="color:#82aaff;">then</span>(data => {
+      <span style="color:#546e7a;">// Adaugă produsele în listă</span>
+      data.<span style="color:var(--prop);">products</span>.<span style="color:#82aaff;">forEach</span>(product => {
+        <span style="color:#82aaff;">displayProduct</span>(product);
+      });
+      <span style="color:#c792ea;">return</span> data.<span style="color:var(--prop);">hasMore</span>;  <span style="color:#546e7a;">// Mai sunt produse?</span>
+    });
+}
+
+<span style="color:#546e7a;">// Detectează când utilizatorul ajunge la finalul paginii</span>
+window.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"scroll"</span>, () => {
+  <span style="color:#c792ea;">const</span> scrolledToBottom = 
+    window.<span style="color:var(--prop);">innerHeight</span> + window.<span style="color:var(--prop);">scrollY</span> >= document.<span style="color:var(--prop);">body</span>.<span style="color:var(--prop);">offsetHeight</span> - <span style="color:#f78c6c;">100</span>;
+
+  <span style="color:#c792ea;">if</span> (scrolledToBottom && !isLoading) {
+    isLoading = <span style="color:#c792ea;">true</span>;
+    <span style="color:#82aaff;">loadProducts</span>(currentPage)
+      .<span style="color:#82aaff;">then</span>(hasMore => {
+        <span style="color:#c792ea;">if</span> (hasMore) {
+          currentPage++;
+        }
+        isLoading = <span style="color:#c792ea;">false</span>;
+      })
+      .<span style="color:#82aaff;">catch</span>(error => {
+        console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare la încărcare:"</span>, error);
+        isLoading = <span style="color:#c792ea;">false</span>;
+      });
+  }
+});</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.06);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Pattern util:</strong> Flag-ul <code>isLoading</code> previne cereri multiple simultane. Când utilizatorul scrollează, încarci automat pagina următoare.
+      </div>
+    </div>
+
+    <!-- Scenariu 3: Upload fișier cu progress -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,208,106,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent4);margin-bottom:0.8rem;">SCENARIU 3: UPLOAD FIȘIER</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Utilizatorul încarcă o imagine de profil. Trimiți fișierul la server și actualizezi UI-ul când e gata:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">uploadProfilePicture</span>(file) {
+  <span style="color:#546e7a;">// Creează FormData pentru upload</span>
+  <span style="color:#c792ea;">const</span> formData = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">FormData</span>();
+  formData.<span style="color:#82aaff;">append</span>(<span style="color:#c3e88d;">"avatar"</span>, file);
+
+  <span style="color:#546e7a;">// Afișează loading spinner</span>
+  <span style="color:#82aaff;">showLoadingSpinner</span>();
+
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"https://api.example.com/users/avatar"</span>, {
+    <span style="color:var(--prop);">method</span>: <span style="color:#c3e88d;">"POST"</span>,
+    <span style="color:var(--prop);">headers</span>: {
+      <span style="color:#c3e88d;">"Authorization"</span>: <span style="color:#c3e88d;">`Bearer ${<span style="color:#82aaff;">getAuthToken</span>()}`</span>
+    },
+    <span style="color:var(--prop);">body</span>: formData
+  })
+    .<span style="color:#82aaff;">then</span>(response => {
+      <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--prop);">ok</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">"Upload eșuat"</span>);
+      }
+      <span style="color:#c792ea;">return</span> response.<span style="color:#82aaff;">json</span>();
+    })
+    .<span style="color:#82aaff;">then</span>(data => {
+      <span style="color:#546e7a;">// Actualizează imaginea în UI</span>
+      document.<span style="color:#82aaff;">querySelector</span>(<span style="color:#c3e88d;">".profile-avatar"</span>).<span style="color:var(--prop);">src</span> = data.<span style="color:var(--prop);">avatarUrl</span>;
+      <span style="color:#82aaff;">showSuccessMessage</span>(<span style="color:#c3e88d;">"Poza de profil a fost actualizată!"</span>);
+      <span style="color:#c792ea;">return</span> data;
+    })
+    .<span style="color:#82aaff;">catch</span>(error => {
+      <span style="color:#82aaff;">showErrorMessage</span>(<span style="color:#c3e88d;">"Nu am putut încărca imaginea. Încearcă din nou."</span>);
+      console.<span style="color:#82aaff;">error</span>(error);
+    })
+    .<span style="color:#82aaff;">finally</span>(() => {
+      <span style="color:#546e7a;">// Ascunde loading spinner indiferent de rezultat</span>
+      <span style="color:#82aaff;">hideLoadingSpinner</span>();
+    });
+}
+
+<span style="color:#546e7a;">// Folosire cu input file</span>
+document.<span style="color:#82aaff;">querySelector</span>(<span style="color:#c3e88d;">"#avatar-input"</span>).<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"change"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> file = event.<span style="color:var(--prop);">target</span>.<span style="color:var(--prop);">files</span>[<span style="color:#f78c6c;">0</span>];
+  <span style="color:#c792ea;">if</span> (file) {
+    <span style="color:#82aaff;">uploadProfilePicture</span>(file);
+  }
+});</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(255,208,106,0.06);border-left:3px solid var(--accent4);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Notă:</strong> <code>.finally()</code> e perfect pentru cleanup — ascunde spinner-ul indiferent dacă upload-ul reușește sau eșuează.
+      </div>
+    </div>
+
+    <!-- Scenariu 4: Retry logic cu delay -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(255,106,138,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:0.8rem;">SCENARIU 4: RETRY AUTOMAT</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Dacă o cerere eșuează (network instabil), reîncearcă automat de 3 ori cu delay între încercări:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">delay</span>(ms) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>(resolve => <span style="color:#82aaff;">setTimeout</span>(resolve, ms));
+}
+
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchWithRetry</span>(url, options = {}, retries = <span style="color:#f78c6c;">3</span>) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(url, options)
+    .<span style="color:#82aaff;">then</span>(response => {
+      <span style="color:#c792ea;">if</span> (!response.<span style="color:var(--prop);">ok</span>) {
+        <span style="color:#c792ea;">throw new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`HTTP ${response.<span style="color:var(--prop);">status</span>}`</span>);
+      }
+      <span style="color:#c792ea;">return</span> response.<span style="color:#82aaff;">json</span>();
+    })
+    .<span style="color:#82aaff;">catch</span>(error => {
+      <span style="color:#c792ea;">if</span> (retries > <span style="color:#f78c6c;">0</span>) {
+        console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">`Reîncerc... (${retries} încercări rămase)`</span>);
+        <span style="color:#546e7a;">// Așteaptă 1 secundă, apoi reîncearcă</span>
+        <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">delay</span>(<span style="color:#f78c6c;">1000</span>).<span style="color:#82aaff;">then</span>(() => 
+          <span style="color:#82aaff;">fetchWithRetry</span>(url, options, retries - <span style="color:#f78c6c;">1</span>)
+        );
+      }
+      <span style="color:#546e7a;">// Nu mai sunt încercări, aruncă eroarea</span>
+      <span style="color:#c792ea;">throw</span> error;
+    });
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#82aaff;">fetchWithRetry</span>(<span style="color:#c3e88d;">"https://api.example.com/data"</span>)
+  .<span style="color:#82aaff;">then</span>(data => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Date primite:"</span>, data))
+  .<span style="color:#82aaff;">catch</span>(error => console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eșuat după 3 încercări:"</span>, error));</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(255,106,138,0.06);border-left:3px solid var(--accent2);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Pattern avansat:</strong> Funcția se cheamă recursiv cu <code>retries - 1</code>. Delay-ul între încercări previne supraîncărcarea serverului.
+      </div>
+    </div>
+
+    <!-- Scenariu 5: Timeout pentru cereri lente -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(124,106,255,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-bottom:0.8rem;">SCENARIU 5: TIMEOUT</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Dacă serverul nu răspunde în 5 secunde, anulează cererea și afișează eroare:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">function</span> <span style="color:#82aaff;">fetchWithTimeout</span>(url, timeoutMs = <span style="color:#f78c6c;">5000</span>) {
+  <span style="color:#546e7a;">// Creează un Promise care se respinge după timeout</span>
+  <span style="color:#c792ea;">const</span> timeoutPromise = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Promise</span>((_, reject) => {
+    <span style="color:#82aaff;">setTimeout</span>(() => {
+      <span style="color:var(--accent2);">reject</span>(<span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">Error</span>(<span style="color:#c3e88d;">`Timeout după ${timeoutMs}ms`</span>));
+    }, timeoutMs);
+  });
+
+  <span style="color:#546e7a;">// Primul Promise care se termină câștigă</span>
+  <span style="color:#c792ea;">return</span> Promise.<span style="color:#82aaff;">race</span>([
+    <span style="color:#82aaff;">fetch</span>(url).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>()),
+    timeoutPromise
+  ]);
+}
+
+<span style="color:#546e7a;">// Folosire</span>
+<span style="color:#82aaff;">fetchWithTimeout</span>(<span style="color:#c3e88d;">"https://api.example.com/slow-endpoint"</span>, <span style="color:#f78c6c;">5000</span>)
+  .<span style="color:#82aaff;">then</span>(data => console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Date:"</span>, data))
+  .<span style="color:#82aaff;">catch</span>(error => {
+    <span style="color:#c792ea;">if</span> (error.<span style="color:var(--prop);">message</span>.<span style="color:#82aaff;">includes</span>(<span style="color:#c3e88d;">"Timeout"</span>)) {
+      <span style="color:#82aaff;">showErrorMessage</span>(<span style="color:#c3e88d;">"Serverul e prea lent. Încearcă mai târziu."</span>);
+    }
+  });</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(124,106,255,0.06);border-left:3px solid var(--accent);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">Cum funcționează:</strong> <code>Promise.race()</code> returnează primul Promise care se termină. Dacă timeout-ul se termină primul, primești eroare.
+      </div>
+    </div>
+
+    <!-- Scenariu 6: Debounce pentru search -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(106,255,212,0.15);border-radius:20px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent3);margin-bottom:0.8rem;">SCENARIU 6: SEARCH CU DEBOUNCE</div>
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.6;margin-bottom:0.8rem;">Utilizatorul caută produse. În loc să trimiți o cerere la fiecare tastă apăsată, aștepți 300ms după ce termină de scris:</p>
+      <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.8;white-space:pre;overflow-x:auto;"><span style="color:#c792ea;">let</span> searchTimeout;
+
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">searchProducts</span>(query) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`https://api.example.com/products/search?q=${<span style="color:#82aaff;">encodeURIComponent</span>(query)}`</span>)
+    .<span style="color:#82aaff;">then</span>(response => response.<span style="color:#82aaff;">json</span>())
+    .<span style="color:#82aaff;">then</span>(results => {
+      <span style="color:#82aaff;">displaySearchResults</span>(results);
+      <span style="color:#c792ea;">return</span> results;
+    });
+}
+
+<span style="color:#546e7a;">// Input field pentru search</span>
+document.<span style="color:#82aaff;">querySelector</span>(<span style="color:#c3e88d;">"#search-input"</span>).<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"input"</span>, (event) => {
+  <span style="color:#c792ea;">const</span> query = event.<span style="color:var(--prop);">target</span>.<span style="color:var(--prop);">value</span>;
+
+  <span style="color:#546e7a;">// Anulează timeout-ul anterior</span>
+  <span style="color:#82aaff;">clearTimeout</span>(searchTimeout);
+
+  <span style="color:#c792ea;">if</span> (query.<span style="color:var(--prop);">length</span> < <span style="color:#f78c6c;">3</span>) {
+    <span style="color:#546e7a;">// Prea puține caractere, nu căuta</span>
+    <span style="color:#82aaff;">clearSearchResults</span>();
+    <span style="color:#c792ea;">return</span>;
+  }
+
+  <span style="color:#546e7a;">// Așteaptă 300ms după ultima tastă apăsată</span>
+  searchTimeout = <span style="color:#82aaff;">setTimeout</span>(() => {
+    <span style="color:#82aaff;">showLoadingIndicator</span>();
+    <span style="color:#82aaff;">searchProducts</span>(query)
+      .<span style="color:#82aaff;">catch</span>(error => {
+        console.<span style="color:#82aaff;">error</span>(<span style="color:#c3e88d;">"Eroare la căutare:"</span>, error);
+        <span style="color:#82aaff;">showErrorMessage</span>(<span style="color:#c3e88d;">"Căutarea a eșuat"</span>);
+      })
+      .<span style="color:#82aaff;">finally</span>(() => {
+        <span style="color:#82aaff;">hideLoadingIndicator</span>();
+      });
+  }, <span style="color:#f78c6c;">300</span>);
+});</div>
+      <div style="margin-top:0.8rem;padding:0.6rem 0.8rem;background:rgba(106,255,212,0.06);border-left:3px solid var(--accent3);border-radius:6px;font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        💡 <strong style="color:var(--text);">De ce e important:</strong> Fără debounce, dacă utilizatorul scrie "laptop", ai trimite 6 cereri (l, la, lap, lapt, lapto, laptop). Cu debounce, trimiți doar 1 cerere.
+      </div>
+    </div>
+  </div>
+
+  <!-- CÂND SĂ FOLOSEȘTI PROMISES? -->
+  <div class="diagram">
+    <h3>🎯 Când să folosești Promises? — Ghid practic de decizie</h3>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;">Acum că știi ce sunt Promises-urile și cum funcționează, să vedem când ar trebui să le folosești în aplicațiile tale și când există alternative mai bune.</p>
+
+    <!-- Când SĂ folosești Promises -->
+    <div style="background:rgba(106,255,212,0.06);border:1px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">✅ FOLOSEȘTE PROMISES CÂND:</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">1. Lucrezi cu operații asincrone moderne</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Majoritatea API-urilor moderne (fetch, Service Workers, IndexedDB) returnează deja Promises. Nu trebuie să le învelești în altceva — folosește-le direct cu <code>.then()</code> sau <code>async/await</code>.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// fetch returnează deja un Promise</span>
+<span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/users"</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">2. Ai nevoie de chaining (operații în lanț)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Când o operație depinde de rezultatul alteia, Promises cu <code>.then()</code> chaining sau <code>async/await</code> fac codul mult mai clar decât callback-urile nested.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// Încarcă user → apoi posts → apoi comments</span>
+<span style="color:#c792ea;">const</span> user = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">getUser</span>(id);
+<span style="color:#c792ea;">const</span> posts = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">getPosts</span>(user.<span style="color:var(--prop);">id</span>);
+<span style="color:#c792ea;">const</span> comments = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">getComments</span>(posts[<span style="color:#f78c6c;">0</span>].<span style="color:var(--prop);">id</span>);</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">3. Rulezi operații în paralel</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Când ai mai multe operații independente care pot rula simultan, <code>Promise.all()</code> e perfect. Economisești timp — în loc să aștepți 3 secunde pentru 3 cereri secvențiale, aștepți doar 1 secundă pentru toate în paralel.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// Încarcă 3 resurse simultan</span>
+<span style="color:#c792ea;">const</span> [users, posts, settings] = <span style="color:#c792ea;">await</span> Promise.<span style="color:#82aaff;">all</span>([
+  <span style="color:#82aaff;">fetchUsers</span>(),
+  <span style="color:#82aaff;">fetchPosts</span>(),
+  <span style="color:#82aaff;">fetchSettings</span>()
+]);</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">4. Transformi API-uri vechi (callback-based) în cod modern</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Dacă lucrezi cu librării vechi care folosesc callback-uri, poți să le "promisifici" pentru a le folosi cu <code>async/await</code>. Node.js are chiar <code>util.promisify()</code> pentru asta.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// Transformă fs.readFile în Promise</span>
+<span style="color:#c792ea;">const</span> { promisify } = <span style="color:#82aaff;">require</span>(<span style="color:#c3e88d;">'util'</span>);
+<span style="color:#c792ea;">const</span> readFile = <span style="color:#82aaff;">promisify</span>(fs.<span style="color:var(--prop);">readFile</span>);
+<span style="color:#c792ea;">const</span> content = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">readFile</span>(<span style="color:#c3e88d;">'file.txt'</span>, <span style="color:#c3e88d;">'utf8'</span>);</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">5. Ai nevoie de error handling consistent</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Promises oferă un mecanism uniform de gestionare a erorilor prin <code>.catch()</code> sau <code>try/catch</code> cu <code>async/await</code>. Mult mai clar decât să verifici <code>if (error)</code> în fiecare callback.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#c792ea;">try</span> {
+  <span style="color:#c792ea;">const</span> data = <span style="color:#c792ea;">await</span> <span style="color:#82aaff;">fetchData</span>();
+  <span style="color:#82aaff;">processData</span>(data);
+} <span style="color:#c792ea;">catch</span> (error) {
+  <span style="color:#82aaff;">handleError</span>(error);  <span style="color:#546e7a;">// Un singur loc pentru erori</span>
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Când să NU folosești Promises -->
+    <div style="background:rgba(255,106,138,0.06);border:1px solid rgba(255,106,138,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">❌ NU FOLOSI PROMISES CÂND:</div>
+      
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">1. Operația e sincronă</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Dacă operația se termină instant (calcule matematice, manipulare string-uri, accesare array-uri), nu ai nevoie de Promise. Returnează direct valoarea.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// ❌ Greșit — operație sincronă învelită inutil</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">add</span>(a, b) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>(resolve => <span style="color:var(--accent3);">resolve</span>(a + b));
+}
+
+<span style="color:#546e7a;">// ✅ Corect — returnează direct</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">add</span>(a, b) {
+  <span style="color:#c792ea;">return</span> a + b;
+}</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">2. Lucrezi cu evenimente repetitive (streams)</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Promises se rezolvă o singură dată. Pentru evenimente care se repetă (click-uri, scroll, mesaje WebSocket), folosește event listeners sau Observables (RxJS).</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// ✅ Corect pentru evenimente repetitive</span>
+button.<span style="color:#82aaff;">addEventListener</span>(<span style="color:#c3e88d;">"click"</span>, () => {
+  console.<span style="color:#82aaff;">log</span>(<span style="color:#c3e88d;">"Clicked!"</span>);  <span style="color:#546e7a;">// Se cheamă la fiecare click</span>
+});</div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">3. Ai nevoie să anulezi operația</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Promises nu pot fi anulate odată create. Dacă utilizatorul navighează la altă pagină și vrei să anulezi cererea în curs, folosește <code>AbortController</code> cu <code>fetch()</code> sau librării specializate.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// Anulare cerere cu AbortController</span>
+<span style="color:#c792ea;">const</span> controller = <span style="color:#c792ea;">new</span> <span style="color:var(--accent4);">AbortController</span>();
+<span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">"/api/data"</span>, { <span style="color:var(--prop);">signal</span>: controller.<span style="color:var(--prop);">signal</span> });
+controller.<span style="color:#82aaff;">abort</span>();  <span style="color:#546e7a;">// Anulează cererea</span></div>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-size:0.88rem;color:var(--text);font-weight:600;margin-bottom:0.5rem;">4. Învelești Promises existente inutil</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;">Dacă o funcție returnează deja un Promise (fetch, axios, etc.), nu-l învelește în <code>new Promise()</code>. E redundant și adaugă complexitate inutilă.</div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.6rem;"><span style="color:#546e7a;">// ❌ Greșit — Promise constructor anti-pattern</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUser</span>(id) {
+  <span style="color:#c792ea;">return new</span> <span style="color:var(--accent4);">Promise</span>((resolve, reject) => {
+    <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/users/${id}`</span>)
+      .<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>())
+      .<span style="color:#82aaff;">then</span>(resolve)
+      .<span style="color:#82aaff;">catch</span>(reject);
+  });
+}
+
+<span style="color:#546e7a;">// ✅ Corect — returnează Promise-ul direct</span>
+<span style="color:#c792ea;">function</span> <span style="color:#82aaff;">getUser</span>(id) {
+  <span style="color:#c792ea;">return</span> <span style="color:#82aaff;">fetch</span>(<span style="color:#c3e88d;">`/users/${id}`</span>).<span style="color:#82aaff;">then</span>(r => r.<span style="color:#82aaff;">json</span>());
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promises vs Async/Await -->
+    <div style="background:rgba(255,208,106,0.06);border:1px solid rgba(255,208,106,0.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">🤔 PROMISES CU .THEN() SAU ASYNC/AWAIT?</div>
+      
+      <p style="font-size:0.85rem;color:var(--text);line-height:1.7;margin-bottom:1rem;">Ambele sunt valide! <code>async/await</code> e doar "syntactic sugar" peste Promises — sub capotă, tot Promises folosește. Alege în funcție de situație:</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent3);font-weight:600;margin-bottom:0.6rem;">✅ Folosește .then() când:</div>
+          <ul style="margin:0.5rem 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.7;">
+            <li>Ai un singur Promise simplu</li>
+            <li>Vrei să transformi valoarea rapid (<code>.then(r => r.json())</code>)</li>
+            <li>Lucrezi în context non-async (top-level code în browser)</li>
+            <li>Vrei să returnezi Promise-ul direct dintr-o funcție</li>
+          </ul>
+        </div>
+
+        <div style="padding:1rem;background:var(--surface);border-radius:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);font-weight:600;margin-bottom:0.6rem;">✅ Folosește async/await când:</div>
+          <ul style="margin:0.5rem 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.7;">
+            <li>Ai mai multe operații asincrone în lanț</li>
+            <li>Vrei cod care arată sincron (mai ușor de citit)</li>
+            <li>Ai nevoie de <code>try/catch</code> pentru error handling</li>
+            <li>Lucrezi cu loop-uri sau condiții complexe</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;padding:0.8rem 1rem;background:rgba(255,208,106,0.08);border-left:3px solid var(--accent4);border-radius:6px;font-size:0.82rem;color:var(--muted);line-height:1.6;">
+        💡 <strong style="color:var(--text);">Sfat:</strong> În practică, majoritatea dezvoltatorilor preferă <code>async/await</code> pentru că e mai ușor de citit. Dar e important să înțelegi Promises cu <code>.then()</code> pentru că <code>async/await</code> e construit peste ele!
+      </div>
+    </div>
+
+    <!-- Rezumat final -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+      <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;">📝 REZUMAT — CÂND SĂ FOLOSEȘTI PROMISES</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;color:var(--accent3);">✅ Situații ideale:</div>
+          <ul style="margin:0 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.8;">
+            <li>Cereri HTTP (fetch, axios)</li>
+            <li>Operații cu baze de date</li>
+            <li>Citire/scriere fișiere (Node.js)</li>
+            <li>Operații care durează (timere, animații)</li>
+            <li>Transformare callback-uri vechi în cod modern</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-bottom:0.6rem;color:var(--accent2);">❌ Evită când:</div>
+          <ul style="margin:0 0 0 1.2rem;font-size:0.82rem;color:var(--muted);line-height:1.8;">
+            <li>Operația e sincronă (calcule, string manipulation)</li>
+            <li>Evenimente repetitive (click, scroll, WebSocket)</li>
+            <li>Ai nevoie să anulezi operația</li>
+            <li>Învelești Promises existente inutil</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:1.2rem;padding:1rem;background:rgba(124,106,255,0.08);border-radius:10px;font-size:0.82rem;color:var(--text);line-height:1.7;text-align:center;">
+        <strong style="color:var(--accent);">Regula de aur:</strong> Dacă operația durează și nu vrei să blochezi pagina, folosește Promises. Dacă se termină instant, returnează direct valoarea.
+      </div>
+    </div>
+  </div>
+
+<!-- KEY TAKEAWAYS -->
+<div style="margin-bottom:3rem;">
+  <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">📌 Ce să reții despre Promises</h2>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">⏳</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Un Promise reprezintă o operațiune asincronă care va fi completată în viitor — poate reuși (fulfilled) sau eșua (rejected).</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🔗</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Promise chaining permite înlănțuirea operațiunilor asincrone cu .then(), evitând "callback hell" și făcând codul mai lizibil.</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">⚙️</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Event Loop-ul și Microtask Queue-ul gestionează execuția Promise-urilor, asigurându-se că callback-urile .then() rulează după codul sincron.</div>
+      </div>
+      <div style="display:flex;align-items:start;gap:0.8rem;">
+        <span style="font-size:1.2rem;flex-shrink:0;">🧰</span>
+        <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Metodele Promise.all(), Promise.race(), Promise.allSettled() și Promise.any() permit gestionarea multiplelor Promise-uri simultan.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEXT STEPS -->
+<div style="margin-bottom:3rem;">
+  <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? De la Promises la Async/Await</h2>
+  
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+    Acum că înțelegi cum funcționează Promises — stările lor, chaining-ul, și metodele de combinare — ești pregătit pentru următorul nivel: sintaxa async/await.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    Async/await este "zahăr sintactic" peste Promises — face codul asincron să arate și să se comporte ca cod sincron, eliminând lanțurile lungi de .then() și făcând gestionarea erorilor mai intuitivă cu try/catch. E modul modern și preferat de a lucra cu operațiuni asincrone în JavaScript.
+  </p>
+
+  <a href="async-await.html" style="display:block;text-decoration:none;">
+    <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+      <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">⚡</div>
+      <div style="flex:1;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+        <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Async/Await în JavaScript</div>
+        <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Învață sintaxa modernă pentru cod asincron — mai simplu, mai curat, mai ușor de citit.</div>
+      </div>
+      <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+    </div>
+  </a>
+</div>
+
+</section>
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Demo Promise functions
+  function runPromiseSuccess() {
+    const out = document.getElementById('promise-output');
+    out.innerHTML = '<span class="spinner"></span>Se creează promise-ul...';
+    setTimeout(() => {
+      const comandaCafea = new Promise((resolve) => {
+        setTimeout(() => resolve("☕ Poftim latte-ul tău! (Promise fulfilled)"), 800);
+      });
+      comandaCafea.then(msg => {
+        out.textContent = '✅ .then() apelat:\n"' + msg + '"\n\nPromise-ul s-a rezolvat cu succes!';
+      });
+    }, 300);
+  }
+
+  function runPromiseFailure() {
+    const out = document.getElementById('promise-output');
+    out.innerHTML = '<span class="spinner"></span>Se creează promise-ul...';
+    setTimeout(() => {
+      const comandaCafea = new Promise((_, reject) => {
+        setTimeout(() => reject("😢 Nu mai avem lapte de ovăz (Promise rejected)"), 800);
+      });
+      comandaCafea
+        .then(() => {})
+        .catch(err => {
+          out.textContent = '❌ .catch() apelat:\n"' + err + '"\n\nPromise-ul a fost respins — eroare gestionată!';
+        });
+    }, 300);
+  }
+
+  // Demo 2: Promise Chaining
+  function runPromiseChaining() {
+    const out = document.getElementById('chaining-output');
+    out.innerHTML = '<span class="spinner"></span>Pornesc lanțul de Promise-uri...';
+    
+    const delay = (ms, value) => new Promise(resolve => setTimeout(() => resolve(value), ms));
+    
+    let log = '';
+    delay(500, 'Pas 1: Încarcă user-ul')
+      .then(msg => {
+        log += '✅ ' + msg + '\n';
+        out.textContent = log;
+        return delay(500, 'Pas 2: Încarcă postările');
+      })
+      .then(msg => {
+        log += '✅ ' + msg + '\n';
+        out.textContent = log;
+        return delay(500, 'Pas 3: Încarcă comentariile');
+      })
+      .then(msg => {
+        log += '✅ ' + msg + '\n';
+        log += '\n🎉 Toate operațiile s-au terminat cu succes!\n';
+        log += 'Fiecare .then() a așteptat rezultatul de la pasul anterior.';
+        out.textContent = log;
+      })
+      .catch(err => {
+        out.textContent = '❌ Eroare: ' + err;
+      });
+  }
+
+  // Demo 3: Error Handling
+  function runErrorHandling() {
+    const out = document.getElementById('error-output');
+    out.innerHTML = '<span class="spinner"></span>Pornesc lanțul cu eroare...';
+    
+    const delay = (ms, value) => new Promise(resolve => setTimeout(() => resolve(value), ms));
+    
+    let log = '';
+    delay(500, 'Pas 1: OK')
+      .then(msg => {
+        log += '✅ ' + msg + '\n';
+        out.textContent = log;
+        return delay(500, 'Pas 2: OK');
+      })
+      .then(msg => {
+        log += '✅ ' + msg + '\n';
+        out.textContent = log;
+        // Simulăm o eroare aici
+        throw new Error('Serverul nu răspunde!');
+      })
+      .then(() => {
+        // Acest .then() nu va rula niciodată
+        log += '✅ Pas 3: OK (nu va apărea)\n';
+        out.textContent = log;
+      })
+      .catch(err => {
+        log += '\n❌ .catch() a prins eroarea:\n';
+        log += '"' + err.message + '"\n\n';
+        log += '💡 Observă: Pas 3 a fost sărit!\n';
+        log += 'Când apare o eroare, se sare direct la .catch()';
+        out.textContent = log;
+      });
+  }
+
+  // Demo 4: Promise.all()
+  function runPromiseAll() {
+    const out = document.getElementById('promiseall-output');
+    out.innerHTML = '<span class="spinner"></span>Rulez 3 Promise-uri în paralel...';
+    
+    const delay = (ms, name) => new Promise(resolve => {
+      setTimeout(() => resolve(`${name} terminat după ${ms}ms`), ms);
+    });
+    
+    const startTime = Date.now();
+    
+    Promise.all([
+      delay(800, 'Task 1'),
+      delay(600, 'Task 2'),
+      delay(1000, 'Task 3')
+    ])
+      .then(results => {
+        const totalTime = Date.now() - startTime;
+        let log = '🚀 Promise.all() — Toate task-urile au rulat în PARALEL:\n\n';
+        results.forEach((result, i) => {
+          log += `✅ ${result}\n`;
+        });
+        log += `\n⏱️ Timp total: ~${totalTime}ms\n`;
+        log += '💡 Toate au rulat simultan, deci timpul total ≈ cel mai lent task (1000ms)';
+        out.textContent = log;
+      })
+      .catch(err => {
+        out.textContent = '❌ Eroare: ' + err;
+      });
+  }
+
+  // Demo 4b: Sequential execution for comparison
+  function runPromiseSequential() {
+    const out = document.getElementById('promiseall-output');
+    out.innerHTML = '<span class="spinner"></span>Rulez 3 Promise-uri secvențial...';
+    
+    const delay = (ms, name) => new Promise(resolve => {
+      setTimeout(() => resolve(`${name} terminat după ${ms}ms`), ms);
+    });
+    
+    const startTime = Date.now();
+    let log = '';
+    
+    delay(800, 'Task 1')
+      .then(result => {
+        log += '✅ ' + result + '\n';
+        out.textContent = '🐌 Execuție SECVENȚIALĂ:\n\n' + log + '\n⏳ Așteaptă Task 2...';
+        return delay(600, 'Task 2');
+      })
+      .then(result => {
+        log += '✅ ' + result + '\n';
+        out.textContent = '🐌 Execuție SECVENȚIALĂ:\n\n' + log + '\n⏳ Așteaptă Task 3...';
+        return delay(1000, 'Task 3');
+      })
+      .then(result => {
+        const totalTime = Date.now() - startTime;
+        log += '✅ ' + result + '\n';
+        log += `\n⏱️ Timp total: ~${totalTime}ms\n`;
+        log += '💡 Fiecare task a așteptat ca cel anterior să se termine.\n';
+        log += 'Timp total = 800ms + 600ms + 1000ms ≈ 2400ms\n\n';
+        log += '🚀 Cu Promise.all() ar fi fost doar ~1000ms!';
+        out.textContent = '🐌 Execuție SECVENȚIALĂ:\n\n' + log;
+      })
+      .catch(err => {
+        out.textContent = '❌ Eroare: ' + err;
+      });
+  }
+
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = document.querySelectorAll('section h3[id], section div[id]');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (window.pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+</body>
+</html>

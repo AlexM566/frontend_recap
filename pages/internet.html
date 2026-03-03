@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internet — learn.dev</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <link rel="stylesheet" href="../css/sidebar.css">
+  <link rel="stylesheet" href="../css/responsive-utilities.css">
+  
+  <!-- Page-specific styles -->
+  <style>
+/* URL ANATOMY visual */
+  .url-anatomy {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem; margin-bottom: 2rem; overflow-x: auto;
+  }
+  .url-anatomy h3 {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 1.5rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .url-bar {
+    display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
+    background: var(--code-bg); border-radius: 12px; padding: 0; overflow: hidden;
+    border: 1px solid var(--border); margin-bottom: 0.5rem;
+  }
+  .url-part {
+    padding: 1rem 0.8rem; font-family: 'DM Mono', monospace; font-size: 0.9rem;
+    text-align: center; position: relative; white-space: nowrap;
+  }
+  .url-part-protocol { background: rgba(124,106,255,0.12); color: var(--accent); }
+  .url-part-sep { color: var(--muted); padding: 1rem 0.1rem; font-family: 'DM Mono', monospace; font-size: 0.9rem; }
+  .url-part-domain { background: rgba(106,255,212,0.12); color: var(--accent3); }
+  .url-part-path { background: rgba(255,208,106,0.12); color: var(--accent4); }
+  .url-part-query { background: rgba(255,106,138,0.12); color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="../index.html" class="nav-logo"><span class="logo-dot" aria-hidden="true"></span> learn.dev</a>
+  <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="../index.html" class="nav-link">Acasă</a></li>
+    <li class="nav-item">
+      <a href="frontend.html" class="nav-link active">Frontend <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="internet.html" class="dd-item active" role="menuitem"><span class="dd-icon">🌐</span><span class="dd-label">Internet</span><span class="dd-hint">01</span></a>
+        <a href="http.html" class="dd-item" role="menuitem"><span class="dd-icon">📡</span><span class="dd-label">HTTP</span><span class="dd-hint">02</span></a>
+        <a href="oop.html" class="dd-item" role="menuitem"><span class="dd-icon">🧱</span><span class="dd-label">OOP & Clase</span><span class="dd-hint">03</span></a>
+        <a href="promises.html" class="dd-item" role="menuitem"><span class="dd-icon">⏳</span><span class="dd-label">Promises</span><span class="dd-hint">04</span></a>
+        <a href="async-await.html" class="dd-item" role="menuitem"><span class="dd-icon">⚡</span><span class="dd-label">Async / Await</span><span class="dd-hint">05</span></a>
+        <a href="fetch-api.html" class="dd-item" role="menuitem"><span class="dd-icon">🔗</span><span class="dd-label">Fetch API</span><span class="dd-hint">06</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="git.html" class="nav-link">Git <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌿</span><span class="dd-label">Git Intro</span><span class="dd-hint">Basics</span></a>
+        <a href="git.html" class="dd-item" role="menuitem"><span class="dd-icon">🌳</span><span class="dd-label">Git Branching</span><span class="dd-hint">Avansat</span></a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="architecture.html" class="nav-link">Arhitectură <span class="nav-caret" aria-hidden="true">▾</span></a>
+      <div class="nav-dropdown" role="menu">
+        <a href="architecture.html" class="dd-item" role="menuitem"><span class="dd-icon">🏗️</span><span class="dd-label">Arhitectură</span><span class="dd-hint">08</span></a>
+        <div class="dd-sep"></div>
+        <a href="communication.html" class="dd-item" role="menuitem"><span class="dd-icon">💬</span><span class="dd-label">Comunicare</span><span class="dd-hint">FE↔BE</span></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions"><span class="nav-badge">v2.0</span></div>
+</nav>
+
+<!-- Sidebar Navigation -->
+<button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+<aside class="page-sidebar">
+  <div class="sidebar-header">Pe această pagină</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#de-ce-exista">De ce există Internetul?</a></li>
+      <li><a href="#ce-este">Ce este Internetul?</a></li>
+      <li><a href="#cum-functioneaza">Cum funcționează?</a></li>
+      <li><a href="#diagrame-vizuale">Diagrame vizuale</a></li>
+      <li><a href="#cand-intalnesti">Când întâlnești în practică?</a></li>
+      <li><a href="#exemple-cod">Exemple practice de cod</a></li>
+      <li><a href="#analogii">Analogii și realitatea tehnică</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Content Section -->
+<section class="section active" id="internet"><div class="section-header">
+  <span class="section-tag">Tema 01</span>
+  <h1>Cum funcționează<br>Internetul</h1>
+  <p class="section-intro">Internetul este infrastructura globală care permite calculatoarelor să comunice între ele. Aici vei învăța de ce există, cum funcționează la nivel tehnic și când întâlnești aceste concepte în practică.</p>
+</div>
+
+<!-- Quick Start Summary -->
+<div style="background: rgba(240,248,255,0.95); padding:20px; border-radius:10px; border-left:4px solid #007bff; margin-bottom:32px;">
+  <h3 style="margin-top:0; font-size:1.1rem; color:#000; margin-bottom:12px;">Rezumat rapid</h3>
+  <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;">Internetul conectează miliarde de calculatoare folosind adrese IP pentru identificare, DNS pentru traducerea numelor în adrese, și pachete pentru transmiterea datelor. Când accesezi un site, browserul tău găsește adresa serverului prin DNS, apoi trimite și primește date împărțite în pachete mici care călătoresc prin routere.</p>
+</div>
+
+<!-- WHY Section -->
+<div style="margin-bottom:4rem;">
+  <h2 id="de-ce-exista" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">De ce există Internetul?</h2>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    În anii 1960, cercetătorii militari și academici aveau o problemă: calculatoarele din locații diferite nu puteau comunica între ele. Fiecare sistem avea propriile reguli, iar conectarea necesita cabluri dedicate între fiecare pereche de calculatoare. Dacă voiai să conectezi 10 calculatoare, aveai nevoie de 45 de cabluri diferite!
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    Soluția a fost să creeze o rețea descentralizată cu reguli comune. În loc ca fiecare calculator să fie conectat direct la toate celelalte, s-au creat puncte intermediare (routere) care direcționează mesajele. Astfel a apărut ARPANET în 1969, precursorul Internetului modern.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;">Internetul rezolvă trei probleme fundamentale:</p>
+  <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:0;">
+    <li style="margin-bottom:0.8rem;"><strong>Identificare</strong>: Cum găsim un calculator specific din miliarde? (Răspuns: adrese IP)</li>
+    <li style="margin-bottom:0.8rem;"><strong>Rutare</strong>: Cum ajung datele de la A la B prin mii de routere? (Răspuns: protocoale de rutare)</li>
+    <li style="margin-bottom:0;"><strong>Fiabilitate</strong>: Cum ne asigurăm că datele ajung complete și în ordine? (Răspuns: TCP/IP)</li>
+  </ul>
+</div>
+
+<!-- WHAT Section -->
+<div style="margin-bottom:4rem;">
+  <h2 id="ce-este" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">Ce este Internetul?</h2>
+  
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:2rem;">
+    Internetul este o rețea globală de calculatoare interconectate care comunică folosind protocoale standard. Să începem cu o analogie pentru a înțelege conceptul de bază, apoi vom explora detaliile tehnice.
+  </p>
+
+  <div class="analogy-box" style="background: rgba(255,244,200,0.95); padding:20px; border-radius:12px; border-left:4px solid #ffc107; margin:32px 0;">
+    <h3 style="margin-top:0; font-size:1.1rem; color:#000; margin-bottom:12px;">💡 Analogie: Internetul ca sistem poștal</h3>
+    <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;">Gândește-te la Internet ca la un sistem poștal global:</p>
+    <ul style="margin-bottom:16px; padding-left:1.5rem; color:#000; font-size:0.95rem; line-height:1.7;">
+      <li style="margin-bottom:8px;"><strong>Adresele IP</strong> sunt ca adresele poștale (Strada Florilor nr. 23, București)</li>
+      <li style="margin-bottom:8px;"><strong>DNS</strong> este ca o carte de telefon care traduce nume (Maria Popescu) în adrese</li>
+      <li style="margin-bottom:8px;"><strong>Pachetele</strong> sunt ca scrisorile sau coletele care conțin bucăți din mesaj</li>
+      <li style="margin-bottom:8px;"><strong>Routerele</strong> sunt ca oficiile poștale care sortează și direcționează coletele</li>
+      <li style="margin-bottom:0;"><strong>TCP/IP</strong> sunt regulile după care se ambalează, trimit și confirmă primirea</li>
+    </ul>
+    <p style="margin-bottom:0; padding-top:12px; border-top:1px solid rgba(255,193,7,0.3); font-style:italic; color:#856404; font-size:0.9rem; line-height:1.7;">
+      <strong>Limitări ale analogiei:</strong> Spre deosebire de poștă, pachetele Internet călătoresc cu viteza luminii prin cabluri de fibră optică, pot lua rute diferite către aceeași destinație, și ajung în milisecunde în loc de zile.
+    </p>
+  </div>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:0;">
+    Acum să vedem ce se întâmplă de fapt la nivel tehnic. Internetul nu este o singură entitate, ci o colecție de rețele interconectate (de aici numele: inter-net). Aceste rețele aparțin furnizorilor de internet (ISP-uri), companii, universități și guverne, toate conectate prin routere și cabluri de mare viteză.
+  </p>
+</div>
+
+<!-- HOW Section -->
+<div style="margin-bottom:4rem;">
+  <h2 id="cum-functioneaza" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">Cum funcționează Internetul? (Detalii tehnice)</h2>
+  
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:2rem;">
+    Să urmărim pas cu pas ce se întâmplă când tastezi "www.exemplu.com" în browser și apeși Enter. Procesul implică mai mulți pași tehnici, fiecare esențial pentru funcționarea Internetului.
+  </p>
+
+  <!-- Pasul 1: DNS -->
+  <div style="margin-bottom:3rem;">
+    <h3 style="font-size:1.4rem;margin-bottom:1rem;color:var(--accent3);font-weight:700;">Pasul 1: Rezolvarea DNS (Domain Name System)</h3>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Calculatoarele nu înțeleg nume ca "www.exemplu.com" - ele folosesc adrese IP numerice ca "93.184.216.34". DNS este sistemul care face traducerea.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;"><strong>Ce este o adresă IP?</strong> IP înseamnă Internet Protocol. O adresă IP este un număr unic care identifică un calculator în rețea. Există două versiuni:</p>
+
+    <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:1.5rem;">
+      <li style="margin-bottom:0.8rem;"><strong>IPv4</strong>: Format ca 192.168.1.1 (patru numere între 0-255 separate prin puncte). Permite ~4.3 miliarde de adrese.</li>
+      <li style="margin-bottom:0;"><strong>IPv6</strong>: Format ca 2001:0db8:85a3:0000:0000:8a2e:0370:7334 (hexazecimal, mult mai lung). Permite un număr practic nelimitat de adrese.</li>
+    </ul>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;">Adresele IP se împart în:</p>
+    <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:2rem;">
+      <li style="margin-bottom:0.8rem;"><strong>IP-uri publice</strong>: Vizibile pe Internet, unice global (ex: 8.8.8.8 - serverul DNS al Google)</li>
+      <li style="margin-bottom:0;"><strong>IP-uri private</strong>: Folosite în rețele locale, nu sunt accesibile direct din Internet (ex: 192.168.x.x, 10.x.x.x)</li>
+    </ul>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;"><strong>Procesul complet de rezolvare DNS:</strong></p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      Când browserul tău vrea să afle IP-ul pentru "www.exemplu.com", nu întreabă direct un singur server. Există o ierarhie de servere DNS:
+    </p>
+
+    <ol style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:0;">
+      <li style="margin-bottom:1.2rem;"><strong>Cache-ul browserului</strong>: Browserul verifică mai întâi dacă a vizitat recent acest site și are IP-ul salvat local.</li>
+      <li style="margin-bottom:1.2rem;"><strong>Cache-ul sistemului de operare</strong>: Dacă browserul nu găsește, întreabă sistemul de operare care are propriul cache.</li>
+      <li style="margin-bottom:1.2rem;"><strong>Resolver-ul recursiv</strong>: Dacă nici OS-ul nu știe, întreabă un server DNS al ISP-ului tău (furnizorul de internet). Acesta se numește "resolver recursiv" pentru că va face toate căutările următoare în locul tău.</li>
+      <li style="margin-bottom:1.2rem;"><strong>Root nameserver</strong>: Resolver-ul întreabă unul din cele 13 servere root DNS globale: "Cine se ocupă de domenii .com?". Root server-ul răspunde: "Întreabă serverele TLD pentru .com".</li>
+      <li style="margin-bottom:1.2rem;"><strong>TLD nameserver</strong>: Resolver-ul întreabă serverul TLD (Top-Level Domain) pentru .com: "Cine deține exemplu.com?". TLD server-ul răspunde cu adresa serverului autoritativ pentru exemplu.com.</li>
+      <li style="margin-bottom:1.2rem;"><strong>Authoritative nameserver</strong>: Resolver-ul întreabă serverul autoritativ al exemplu.com: "Care este IP-ul pentru www.exemplu.com?". Acesta răspunde cu IP-ul real: "93.184.216.34".</li>
+      <li style="margin-bottom:0;"><strong>Răspuns către browser</strong>: Resolver-ul salvează răspunsul în cache (pentru viitoare cereri) și îl trimite browserului tău.</li>
+    </ol>
+  </div>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-top:1.5rem;margin-bottom:0;">
+    Tot acest proces durează de obicei 20-120 milisecunde datorită cache-urilor. Fără cache, ar dura câteva sute de milisecunde.
+  </p>
+</div>
+
+<!-- Pasul 2: Pachete -->
+<div style="margin-bottom:3rem;">
+  <h3 style="font-size:1.4rem;margin-bottom:1rem;color:var(--accent3);font-weight:700;">Pasul 2: Împărțirea în pachete</h3>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    Acum că browserul știe IP-ul serverului, trebuie să trimită o cerere HTTP. Dar datele nu se trimit ca un bloc mare - se împart în pachete mici.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;"><strong>Ce este un pachet?</strong> Un pachet este o bucată mică de date (de obicei 1500 bytes sau mai puțin) care conține:</p>
+
+  <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:1.5rem;">
+    <li style="margin-bottom:0.8rem;"><strong>Header IP</strong>: Adresa IP sursă (calculatorul tău), adresa IP destinație (serverul), și alte informații de rutare</li>
+    <li style="margin-bottom:0.8rem;"><strong>Header TCP</strong>: Număr de secvență (pentru a reordona pachetele), port sursă și destinație, flag-uri de control</li>
+    <li style="margin-bottom:0.8rem;"><strong>Payload</strong>: Datele efective (bucata din cererea ta HTTP)</li>
+    <li style="margin-bottom:0;"><strong>Checksum</strong>: O sumă de control pentru a detecta erori de transmisie</li>
+  </ul>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;">De ce pachete mici? Pentru că:</p>
+  <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:0;">
+    <li style="margin-bottom:0.8rem;">Dacă un pachet se pierde, trebuie retransmis doar acel pachet mic, nu tot mesajul</li>
+    <li style="margin-bottom:0.8rem;">Pachetele pot lua rute diferite și ajung mai repede</li>
+    <li style="margin-bottom:0.8rem;">Routerele pot procesa pachete mici mai eficient</li>
+    <li style="margin-bottom:0;">Mai multe conexiuni pot împărți aceeași linie de comunicație</li>
+  </ul>
+</div>
+
+<!-- Pasul 3: Rutare -->
+<div style="margin-bottom:3rem;">
+  <h3 style="font-size:1.4rem;margin-bottom:1rem;color:var(--accent3);font-weight:700;">Pasul 3: Rutarea prin Internet</h3>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    Pachetele tale nu călătoresc direct de la tine la server. Ele trec prin multe routere intermediare, fiecare decidând unde să trimită pachetul mai departe.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    <strong>Ce este un router?</strong> Un router este un dispozitiv care primește pachete și le trimite mai departe către destinație. Routerul are o "tabelă de rutare" - o listă care spune "pentru IP-urile din range-ul X, trimite pachetul către routerul Y".
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;">Traseul tipic al unui pachet:</p>
+  <ol style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:1.5rem;">
+    <li style="margin-bottom:0.8rem;"><strong>Calculatorul tău</strong> → trimite pachetul către routerul casei/biroului</li>
+    <li style="margin-bottom:0.8rem;"><strong>Router local</strong> → trimite către routerul ISP-ului tău</li>
+    <li style="margin-bottom:0.8rem;"><strong>ISP</strong> → trimite către un router din "backbone" (rețeaua principală a Internetului)</li>
+    <li style="margin-bottom:0.8rem;"><strong>Backbone routers</strong> → pachetul sare prin 5-15 routere până ajunge la ISP-ul serverului destinație</li>
+    <li style="margin-bottom:0.8rem;"><strong>ISP destinație</strong> → trimite către routerul local al serverului</li>
+    <li style="margin-bottom:0;"><strong>Server</strong> → primește pachetul</li>
+  </ol>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:0;">
+    Fiecare router ia decizia în fracțiuni de secundă bazat pe tabele de rutare actualizate constant. Dacă o rută este congestionată, routerul poate alege o rută alternativă.
+  </p>
+</div>
+
+<!-- Pasul 4: TCP -->
+<div style="margin-bottom:3rem;">
+  <h3 style="font-size:1.4rem;margin-bottom:1rem;color:var(--accent3);font-weight:700;">Pasul 4: TCP asigură livrarea fiabilă</h3>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    TCP (Transmission Control Protocol) este protocolul care garantează că toate pachetele ajung în ordine și complete.
+  </p>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1rem;"><strong>Procesul TCP:</strong></p>
+  <ol style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:1.5rem;">
+    <li style="margin-bottom:1.2rem;"><strong>Three-way handshake</strong>: Înainte de a trimite date, clientul și serverul stabilesc o conexiune:
+      <ul style="margin-top:0.5rem;margin-left:1.5rem;">
+        <li style="margin-bottom:0.5rem;">Client → Server: "SYN" (vreau să încep o conexiune)</li>
+        <li style="margin-bottom:0.5rem;">Server → Client: "SYN-ACK" (sunt de acord, să începem)</li>
+        <li style="margin-bottom:0;">Client → Server: "ACK" (perfect, încep să trimit date)</li>
+      </ul>
+    </li>
+    <li style="margin-bottom:1.2rem;"><strong>Transmitere cu confirmare</strong>: Pentru fiecare pachet trimis, destinatarul trimite un "ACK" (acknowledgment) înapoi confirmând primirea.</li>
+    <li style="margin-bottom:1.2rem;"><strong>Retransmisie</strong>: Dacă un pachet nu primește ACK în timp util, se retransmite automat.</li>
+    <li style="margin-bottom:1.2rem;"><strong>Reordonare</strong>: Pachetele pot ajunge în dezordine (au luat rute diferite). TCP le reordonează folosind numerele de secvență.</li>
+    <li style="margin-bottom:0;"><strong>Control de flux</strong>: TCP ajustează viteza de trimitere bazat pe capacitatea destinatarului și congestia rețelei.</li>
+  </ol>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:0;">
+    Alternativa la TCP este UDP (User Datagram Protocol) care nu garantează livrarea - folosit pentru streaming video/audio unde viteza e mai importantă decât fiabilitatea perfectă.
+  </p>
+</div>
+</div>
+
+<!-- Visual Diagrams Section -->
+<div style="margin-bottom:4rem;">
+  <h2 id="diagrame-vizuale" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">Diagrame vizuale</h2>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+    Pentru a înțelege mai bine procesele descrise mai sus, iată câteva diagrame care ilustrează fluxul complet al unei cereri Internet.
+  </p>
+
+  <div style="background: rgba(255,244,200,0.95); padding:20px; border-radius:12px; border-left:4px solid #ffc107; margin-bottom:32px;">
+    <h4 style="margin-top:0; font-size:1rem; color:#000; margin-bottom:12px;">💡 Ce este cache-ul DNS?</h4>
+    <p style="margin-bottom:12px; color:#000; font-size:0.95rem; line-height:1.7;">
+      <strong>Cache-ul</strong> este o memorie temporară care salvează rezultatele căutărilor DNS pentru a accelera cererile viitoare. Există mai multe niveluri de cache:
+    </p>
+    <ul style="margin-bottom:12px; padding-left:1.5rem; color:#000; font-size:0.95rem; line-height:1.7;">
+      <li style="margin-bottom:8px;"><strong>Cache browser</strong>: Browserul tău salvează IP-urile site-urilor vizitate recent (de obicei pentru câteva minute)</li>
+      <li style="margin-bottom:8px;"><strong>Cache OS</strong>: Sistemul de operare are propriul cache DNS (mai persistent, poate dura ore)</li>
+      <li style="margin-bottom:0;"><strong>Cache resolver</strong>: ISP-ul tău salvează rezultatele pentru toți utilizatorii (poate dura ore sau zile, în funcție de TTL)</li>
+    </ul>
+    <p style="margin-bottom:0; color:#000; font-size:0.9rem; line-height:1.7; font-style:italic;">
+      <strong>Beneficiu:</strong> Dacă ai vizitat google.com acum 5 minute, browserul știe deja IP-ul și nu mai trebuie să întrebe niciun server DNS - răspunsul este instant (0-2ms în loc de 20-120ms).
+    </p>
+  </div>
+
+<!-- Diagram 1: Complete DNS Resolution -->
+<div class="diagram" style="background: rgba(240,248,255,0.95); padding:20px; border-radius:10px; border:1px solid rgba(100,150,200,0.2); margin:32px 0;">
+  <h3 style="margin-top:0; font-size:1.1rem; color:#000; margin-bottom:16px;">Diagrama 1: Procesul complet de rezolvare DNS</h3>
+  <div style="display:flex; flex-direction:column; gap:16px; margin-top:16px;">
+    
+    <!-- Step 1: Browser Cache -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(255,255,255,0.95); border:2px solid #007bff; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🌐</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Browser</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Verifică cache local</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(255,244,200,0.95); border:2px solid #ffc107; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">💾</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Cache Browser</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Nu găsit → continuă</div>
+      </div>
+    </div>
+
+    <!-- Step 2: OS Cache -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(255,255,255,0.95); border:2px solid #007bff; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🌐</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Browser</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Întreabă OS</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(255,244,200,0.95); border:2px solid #ffc107; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🖥️</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Cache OS</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Nu găsit → continuă</div>
+      </div>
+    </div>
+
+    <!-- Step 3: Recursive Resolver -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(255,255,255,0.95); border:2px solid #007bff; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🌐</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Browser</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Query DNS</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(230,245,255,0.95); border:2px solid #17a2b8; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🔄</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Recursive Resolver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">ISP DNS (ex: 8.8.8.8)</div>
+      </div>
+    </div>
+
+    <!-- Step 4: Root Nameserver -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(230,245,255,0.95); border:2px solid #17a2b8; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🔄</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Recursive Resolver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">"Cine are .com?"</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(255,240,245,0.95); border:2px solid #dc3545; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🌍</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Root Nameserver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">13 servere globale</div>
+      </div>
+    </div>
+
+    <!-- Step 5: TLD Nameserver -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(230,245,255,0.95); border:2px solid #17a2b8; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🔄</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Recursive Resolver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">"Cine are exemplu.com?"</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(255,250,240,0.95); border:2px solid #fd7e14; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🏢</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">TLD Nameserver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">.com, .ro, .org, etc.</div>
+      </div>
+    </div>
+
+    <!-- Step 6: Authoritative Nameserver -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(230,245,255,0.95); border:2px solid #17a2b8; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🔄</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Recursive Resolver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">"Care e IP-ul?"</div>
+      </div>
+      <div style="font-size:20px; color:#000;">→</div>
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(240,255,240,0.95); border:2px solid #28a745; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">✅</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Authoritative NS</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Răspunde: 93.184.216.34</div>
+      </div>
+    </div>
+
+    <!-- Step 7: Response back -->
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="min-width:160px; padding:12px; border-radius:8px; background:rgba(230,245,255,0.95); border:2px solid #17a2b8; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🔄</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Recursive Resolver</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Salvează în cache</div>
+      </div>
+      <div style="font-size:20px; color:#000;">←</div>
+      <div style="min-width:140px; padding:12px; border-radius:8px; background:rgba(240,255,240,0.95); border:2px solid #28a745; text-align:center; flex:1;">
+        <div style="font-size:24px; margin-bottom:4px;">🌐</div>
+        <div style="font-weight:600; font-size:0.9rem; color:#000;">Browser</div>
+        <div style="font-size:0.75rem; color:#000; margin-top:4px;">Primește IP: 93.184.216.34</div>
+      </div>
+    </div>
+
+  </div>
+  <p style="margin:16px 0 0 0; font-size:0.9rem; color:#000; font-style:italic;">
+    <strong>Explicație:</strong> Procesul DNS parcurge mai multe niveluri de servere. Fiecare nivel știe unde să direcționeze cererea mai departe. <strong>Cache-ul</strong> este o memorie temporară care salvează rezultatele căutărilor DNS pentru a accelera cererile viitoare - dacă ai vizitat recent un site, IP-ul este deja salvat local și nu mai trebuie să întrebi toate serverele din nou.
+  </p>
+</div>
+
+<!-- Diagram 2: Complete Request Journey -->
+<div class="diagram" style="background: rgba(240,255,245,0.95); padding:20px; border-radius:10px; border:1px solid rgba(100,200,160,0.2); margin:24px 0;">
+  <h3 style="margin-top:0; font-size:1.1rem; color:#000; margin-bottom:16px;">Diagrama 2: Călătoria completă a unei cereri HTTP</h3>
+  <div style="display:flex; flex-direction:column; gap:20px; margin-top:16px;">
+    
+    <!-- Phase 1: DNS Resolution -->
+    <div style="background:rgba(255,255,255,0.7); padding:12px; border-radius:8px; border-left:4px solid #007bff;">
+      <div style="font-weight:600; margin-bottom:8px; color:#007bff;">Faza 1: Rezolvare DNS (20-120ms)</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">Browser Cache</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">OS Cache</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">Resolver</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">Root</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">TLD</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(0,123,255,0.1); border-radius:6px; font-size:0.85rem;">Authoritative</div>
+      </div>
+      <div style="margin-top:8px; font-size:0.85rem; color:#000;">Rezultat: IP găsit (ex: 93.184.216.34)</div>
+    </div>
+
+    <!-- Phase 2: TCP Handshake -->
+    <div style="background:rgba(255,255,255,0.7); padding:12px; border-radius:8px; border-left:4px solid #ffc107;">
+      <div style="font-weight:600; margin-bottom:8px; color:#f57c00;">Faza 2: TCP Three-Way Handshake (10-50ms)</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="padding:8px 12px; background:rgba(255,193,7,0.1); border-radius:6px; font-size:0.85rem;">Client: SYN</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(255,193,7,0.1); border-radius:6px; font-size:0.85rem;">Server: SYN-ACK</div>
+        <span style="color:#000;">←</span>
+        <div style="padding:8px 12px; background:rgba(255,193,7,0.1); border-radius:6px; font-size:0.85rem;">Client: ACK</div>
+      </div>
+      <div style="margin-top:8px; font-size:0.85rem; color:#000;">Rezultat: Conexiune TCP stabilită</div>
+    </div>
+
+    <!-- Phase 3: Routing -->
+    <div style="background:rgba(255,255,255,0.7); padding:12px; border-radius:8px; border-left:4px solid #17a2b8;">
+      <div style="font-weight:600; margin-bottom:8px; color:#17a2b8;">Faza 3: Rutare prin Internet (variabil, 5-200ms)</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">Calculator</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">Router Local</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">ISP</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">Backbone (5-15 routere)</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">ISP Server</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(23,162,184,0.1); border-radius:6px; font-size:0.85rem;">Server</div>
+      </div>
+      <div style="margin-top:8px; font-size:0.85rem; color:#000;">Pachetele călătoresc prin 10-20 routere intermediare</div>
+    </div>
+
+    <!-- Phase 4: HTTP Request/Response -->
+    <div style="background:rgba(255,255,255,0.7); padding:12px; border-radius:8px; border-left:4px solid #28a745;">
+      <div style="font-weight:600; margin-bottom:8px; color:#17a2b8;">Faza 4: Cerere și Răspuns HTTP (10-500ms)</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="padding:8px 12px; background:rgba(40,167,69,0.1); border-radius:6px; font-size:0.85rem;">Client trimite GET /</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(40,167,69,0.1); border-radius:6px; font-size:0.85rem;">Server procesează</div>
+        <span style="color:#000;">→</span>
+        <div style="padding:8px 12px; background:rgba(40,167,69,0.1); border-radius:6px; font-size:0.85rem;">Server trimite 200 OK + HTML</div>
+        <span style="color:#000;">←</span>
+        <div style="padding:8px 12px; background:rgba(40,167,69,0.1); border-radius:6px; font-size:0.85rem;">Client primește</div>
+      </div>
+      <div style="margin-top:8px; font-size:0.85rem; color:#000;">Rezultat: Pagina HTML primită și afișată</div>
+    </div>
+
+  </div>
+  <p style="margin:16px 0 0 0; font-size:0.9rem; color:#000; font-style:italic;">
+    <strong>Explicație:</strong> O cerere HTTP completă trece prin toate aceste faze. Timpul total variază între 50ms (site local, cache DNS) și 2000ms+ (site îndepărtat, fără cache, server lent).
+  </p>
+</div>
+
+<!-- Diagram 3: Packet Structure -->
+<div class="diagram" style="background: rgba(255,245,240,0.95); padding:20px; border-radius:10px; border:1px solid rgba(200,120,100,0.2); margin:24px 0;">
+  <h3 style="margin-top:0; font-size:1.1rem; color:#000; margin-bottom:16px;">Diagrama 3: Structura unui pachet TCP/IP</h3>
+  <div style="margin-top:16px;">
+    
+    <!-- Packet visualization -->
+    <div style="border:2px solid #333; border-radius:8px; overflow:hidden;">
+      
+      <!-- IP Header -->
+      <div style="background:rgba(255,193,7,0.2); border-bottom:2px solid #333; padding:12px;">
+        <div style="font-weight:600; margin-bottom:8px; color:#f57c00;">IP Header (20 bytes)</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; font-size:0.85rem;">
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Versiune:</strong> IPv4/IPv6
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>IP Sursă:</strong> 192.168.1.100
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>IP Destinație:</strong> 93.184.216.34
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>TTL:</strong> 64 (hop limit)
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Protocol:</strong> TCP (6)
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Checksum:</strong> 0x4a3f
+          </div>
+        </div>
+      </div>
+
+      <!-- TCP Header -->
+      <div style="background:rgba(23,162,184,0.2); border-bottom:2px solid #333; padding:12px;">
+        <div style="font-weight:600; margin-bottom:8px; color:#17a2b8;">TCP Header (20 bytes)</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; font-size:0.85rem;">
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Port Sursă:</strong> 54321
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Port Destinație:</strong> 443 (HTTPS)
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Sequence #:</strong> 1000
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>ACK #:</strong> 5000
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Flags:</strong> ACK, PSH
+          </div>
+          <div style="background:rgba(255,255,255,0.8); padding:6px; border-radius:4px; color:#000;">
+            <strong>Window:</strong> 65535
+          </div>
+        </div>
+      </div>
+
+      <!-- Payload -->
+      <div style="background:rgba(40,167,69,0.2); padding:12px;">
+        <div style="font-weight:600; margin-bottom:8px; color:#17a2b8;">Payload / Date (până la 1460 bytes)</div>
+        <div style="background:rgba(255,255,255,0.8); padding:12px; border-radius:4px; font-family:monospace; font-size:0.85rem; overflow-x:auto; color:#000;">
+          GET / HTTP/1.1<br>
+          Host: www.exemplu.com<br>
+          User-Agent: Mozilla/5.0...<br>
+          Accept: text/html,application/xhtml+xml...<br>
+          ...(restul cererii HTTP)
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <p style="margin:16px 0 0 0; font-size:0.9rem; color:#000; font-style:italic;">
+    <strong>Explicație:</strong> Fiecare pachet are header-e care conțin informații de rutare (IP) și control (TCP), plus payload-ul cu datele efective. Dimensiunea maximă tipică este 1500 bytes (MTU).
+  </p>
+</div>
+
+<!-- WHEN Section -->
+<div style="margin-bottom:4rem;">
+  <h2 id="cand-intalnesti" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">Când întâlnești aceste concepte în practică?</h2>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:2rem;">
+    Acum că înțelegi cum funcționează Internetul la nivel tehnic, să vedem când se aplică aceste concepte în situații reale:
+  </p>
+
+  <ul style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-left:2rem;margin-bottom:0;">
+    <li style="margin-bottom:1.5rem;"><strong>Când tastezi un URL în browser</strong>: Procesul complet de rezolvare DNS → stabilire conexiune TCP → trimitere cerere HTTP → primire răspuns se întâmplă în culise. Dacă site-ul se încarcă lent, poate fi o problemă de DNS (rezolvare lentă), rutare (multe hop-uri între routere), sau server (răspunde lent).</li>
+    
+    <li style="margin-bottom:1.5rem;"><strong>Când folosești Wi-Fi public</strong>: Calculatorul tău primește un IP privat (ex: 192.168.1.45) de la routerul cafenelei. Când accesezi Internet, routerul face NAT (Network Address Translation) - traduce IP-ul tău privat în IP-ul public al cafenelei. Astfel, sute de dispozitive pot împărți același IP public.</li>
+    
+    <li style="margin-bottom:1.5rem;"><strong>Când trimiți un formular sau faci upload</strong>: Datele tale sunt împărțite în pachete TCP. Dacă conexiunea se întrerupe la jumătate, TCP va retransmite doar pachetele pierdute, nu tot fișierul.</li>
+    
+    <li style="margin-bottom:1.5rem;"><strong>Când vezi "DNS_PROBE_FINISHED_NXDOMAIN"</strong>: Această eroare înseamnă că DNS nu a putut găsi IP-ul pentru domeniul respectiv. Fie domeniul nu există, fie serverele DNS au probleme.</li>
+    
+    <li style="margin-bottom:1.5rem;"><strong>Când folosești VPN</strong>: VPN-ul creează un "tunel" criptat. Pachetele tale sunt încapsulate în alte pachete care merg către serverul VPN, apoi de acolo către destinația finală. Astfel, ISP-ul tău vede doar că te conectezi la VPN, nu ce site-uri vizitezi.</li>
+    
+    <li style="margin-bottom:0;"><strong>Când faci streaming video</strong>: Majoritatea serviciilor folosesc UDP în loc de TCP pentru că viteza e mai importantă decât fiabilitatea perfectă. Dacă se pierd câteva pachete, vezi un pixel distorsionat pentru o fracțiune de secundă, dar video-ul continuă fără pauză.</li>
+  </ul>
+</div>
+
+<h2 id="exemple-cod">Exemple practice de cod</h2>
+
+<p>Deși nu poți controla direct DNS sau TCP din JavaScript în browser (din motive de securitate), poți observa și lucra cu unele aspecte ale Internetului:</p>
+
+<h3>Exemplu 1: Analiza unui URL</h3>
+
+<p>Un URL (Uniform Resource Locator) conține toate informațiile necesare pentru a localiza o resursă pe Internet. Să vedem cum poți descompune un URL în părțile sale componente:</p>
+
+<pre class="code-block">
+<span class="cmt">// Creăm un obiect URL pentru a analiza părțile</span>
+<span class="kw">const</span> <span class="prop">url</span> = <span class="kw">new</span> <span class="fn">URL</span>(<span class="str">'https://www.exemplu.com:8080/articole/javascript?tag=async&sort=new#sectiune-2'</span>);
+
+<span class="cmt">// Protocol: cum comunicăm (http, https, ftp, etc.)</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Protocol:'</span>, <span class="prop">url</span>.<span class="prop">protocol</span>); <span class="cmt">// "https:"</span>
+
+<span class="cmt">// Hostname: numele domeniului (va fi tradus în IP prin DNS)</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Hostname:'</span>, <span class="prop">url</span>.<span class="prop">hostname</span>); <span class="cmt">// "www.exemplu.com"</span>
+
+<span class="cmt">// Port: portul pe care ascultă serverul (implicit 80 pentru HTTP, 443 pentru HTTPS)</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Port:'</span>, <span class="prop">url</span>.<span class="prop">port</span>); <span class="cmt">// "8080"</span>
+
+<span class="cmt">// Pathname: calea către resursa specifică pe server</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Pathname:'</span>, <span class="prop">url</span>.<span class="prop">pathname</span>); <span class="cmt">// "/articole/javascript"</span>
+
+<span class="cmt">// Search: parametri de query (date trimise serverului)</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Search:'</span>, <span class="prop">url</span>.<span class="prop">search</span>); <span class="cmt">// "?tag=async&sort=new"</span>
+
+<span class="cmt">// Hash: fragment (folosit de browser, nu se trimite la server)</span>
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Hash:'</span>, <span class="prop">url</span>.<span class="prop">hash</span>); <span class="cmt">// "#sectiune-2"</span>
+</pre>
+
+<p><strong>Ce se întâmplă când accesezi acest URL:</strong> Browserul extrage hostname-ul "www.exemplu.com" și îl trimite către DNS pentru a obține IP-ul. Apoi stabilește o conexiune TCP pe portul 8080 către acel IP și trimite o cerere HTTP GET pentru calea "/articole/javascript?tag=async&sort=new".</p>
+
+<h3>Exemplu 2: Simularea împărțirii în pachete</h3>
+
+<p>Deși TCP împarte automat datele în pachete, putem simula acest proces pentru a înțelege conceptul:</p>
+
+<pre class="code-block">
+<span class="cmt">// Simulăm trimiterea unui mesaj mare împărțit în pachete mici</span>
+<span class="kw">const</span> <span class="prop">mesaj</span> = <span class="str">'Acesta este un mesaj lung care ar fi prea mare pentru a fi trimis dintr-o dată prin rețea. În realitate, TCP îl împarte automat în pachete de aproximativ 1500 bytes fiecare.'</span>;
+
+<span class="cmt">// Dimensiunea maximă a unui pachet (MTU - Maximum Transmission Unit)</span>
+<span class="kw">const</span> <span class="prop">PACKET_SIZE</span> = 40; <span class="cmt">// bytes (în realitate ~1500)</span>
+
+<span class="cmt">// Împărțim mesajul în pachete</span>
+<span class="kw">const</span> <span class="prop">pachete</span> = [];
+<span class="kw">for</span> (<span class="kw">let</span> <span class="prop">i</span> = 0; <span class="prop">i</span> &lt; <span class="prop">mesaj</span>.<span class="prop">length</span>; <span class="prop">i</span> += <span class="prop">PACKET_SIZE</span>) {
+  <span class="kw">const</span> <span class="prop">payload</span> = <span class="prop">mesaj</span>.<span class="fn">slice</span>(<span class="prop">i</span>, <span class="prop">i</span> + <span class="prop">PACKET_SIZE</span>);
+  <span class="prop">pachete</span>.<span class="fn">push</span>({
+    <span class="prop">secventa</span>: <span class="prop">i</span> / <span class="prop">PACKET_SIZE</span>, <span class="cmt">// număr de ordine</span>
+    <span class="prop">date</span>: <span class="prop">payload</span>,
+    <span class="prop">dimensiune</span>: <span class="prop">payload</span>.<span class="prop">length</span>
+  });
+}
+
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">`Mesaj împărțit în ${<span class="prop">pachete</span>.<span class="prop">length</span>} pachete`</span>);
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Primul pachet:'</span>, <span class="prop">pachete</span>[0]);
+
+<span class="cmt">// La destinație, pachetele sunt reasamblate</span>
+<span class="kw">const</span> <span class="prop">mesajReasamblat</span> = <span class="prop">pachete</span>
+  .<span class="fn">sort</span>((a, b) =&gt; a.<span class="prop">secventa</span> - b.<span class="prop">secventa</span>) <span class="cmt">// ordonăm după secvență</span>
+  .<span class="fn">map</span>(p =&gt; p.<span class="prop">date</span>)
+  .<span class="fn">join</span>('');
+
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Mesaj reasamblat:'</span>, <span class="prop">mesajReasamblat</span>);
+<span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Identic cu originalul?'</span>, <span class="prop">mesajReasamblat</span> === <span class="prop">mesaj</span>);
+</pre>
+
+<p><strong>Ce demonstrează acest exemplu:</strong> Pachetele pot ajunge în dezordine (de aceea avem număr de secvență), fiecare pachet are o dimensiune limitată, și destinatarul trebuie să le reasambleze în ordinea corectă.</p>
+
+<h3>Exemplu 3: Observarea timpului de rezolvare DNS</h3>
+
+<p>Putem măsura cât durează o cerere completă (incluzând DNS, stabilire conexiune TCP, și transfer date):</p>
+
+<pre class="code-block">
+<span class="cmt">// Măsurăm timpul pentru o cerere HTTP completă</span>
+<span class="kw">const</span> <span class="prop">start</span> = <span class="fn">performance</span>.<span class="fn">now</span>();
+
+<span class="fn">fetch</span>(<span class="str">'https://api.github.com/users/octocat'</span>)
+  .<span class="fn">then</span>(<span class="prop">response</span> =&gt; <span class="prop">response</span>.<span class="fn">json</span>())
+  .<span class="fn">then</span>(<span class="prop">data</span> =&gt; {
+    <span class="kw">const</span> <span class="prop">end</span> = <span class="fn">performance</span>.<span class="fn">now</span>();
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">`Cerere completă în ${(<span class="prop">end</span> - <span class="prop">start</span>).<span class="fn">toFixed</span>(2)}ms`</span>);
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Date primite:'</span>, <span class="prop">data</span>);
+  });
+
+<span class="cmt">// Pentru detalii despre timing-ul DNS, TCP, etc., folosim Resource Timing API</span>
+<span class="fn">setTimeout</span>(() =&gt; {
+  <span class="kw">const</span> <span class="prop">resources</span> = <span class="fn">performance</span>.<span class="fn">getEntriesByType</span>(<span class="str">'resource'</span>);
+  <span class="kw">const</span> <span class="prop">apiCall</span> = <span class="prop">resources</span>.<span class="fn">find</span>(r =&gt; r.<span class="prop">name</span>.<span class="fn">includes</span>(<span class="str">'api.github.com'</span>));
+  
+  <span class="kw">if</span> (<span class="prop">apiCall</span>) {
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">'Timing detaliat:'</span>);
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">`  DNS lookup: ${(<span class="prop">apiCall</span>.<span class="prop">domainLookupEnd</span> - <span class="prop">apiCall</span>.<span class="prop">domainLookupStart</span>).<span class="fn">toFixed</span>(2)}ms`</span>);
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">`  TCP connect: ${(<span class="prop">apiCall</span>.<span class="prop">connectEnd</span> - <span class="prop">apiCall</span>.<span class="prop">connectStart</span>).<span class="fn">toFixed</span>(2)}ms`</span>);
+    <span class="kw">console</span>.<span class="fn">log</span>(<span class="str">`  Request+Response: ${(<span class="prop">apiCall</span>.<span class="prop">responseEnd</span> - <span class="prop">apiCall</span>.<span class="prop">requestStart</span>).<span class="fn">toFixed</span>(2)}ms`</span>);
+  }
+}, 1000);
+</pre>
+
+<p><strong>Ce observi:</strong> Prima dată când accesezi un domeniu, DNS lookup-ul durează mai mult (20-100ms). Dacă reîmprospătezi pagina, DNS lookup-ul este aproape instant (0-2ms) pentru că rezultatul e în cache.</p>
+
+<!-- Interactive Examples Section -->
+<h2>Exemple interactive</h2>
+
+<p>Aceste exemple interactive îți permit să experimentezi cu conceptele învățate. Apasă butoanele pentru a vedea cum funcționează în practică.</p>
+
+<!-- Interactive Example 1: DNS Lookup Simulator -->
+<div class="interactive-example" style="background:rgba(240,248,255,0.95); padding:20px; border-radius:10px; border:2px solid #007bff; margin:24px 0;">
+  <h3 style="margin-top:0; color:#007bff; margin-bottom:12px;">🔍 Simulator DNS Lookup</h3>
+  <p style="color:#000; font-size:0.95rem; line-height:1.7; margin-bottom:16px;">Simulează procesul de rezolvare DNS pentru un domeniu. Observă cum cererea trece prin mai multe niveluri de servere.</p>
+  
+  <div style="margin:16px 0;">
+    <label style="display:block; margin-bottom:8px; font-weight:600; color:#000;">Introdu un domeniu:</label>
+    <input type="text" id="dns-domain-input" value="www.exemplu.com" style="padding:10px; border:2px solid #007bff; border-radius:6px; width:100%; max-width:300px; font-size:1rem;" />
+  </div>
+  
+  <button onclick="simulateDNSLookup()" style="background:#007bff; color:white; border:none; padding:12px 24px; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:8px;">
+    Pornește DNS Lookup
+  </button>
+  
+  <div id="dns-output" style="margin-top:20px; padding:16px; background:rgba(255,255,255,0.9); border-radius:8px; border:1px solid #ddd; min-height:100px; font-family:monospace; font-size:0.9rem; line-height:1.8; display:none;">
+  </div>
+</div>
+
+<script>
+async function simulateDNSLookup() {
+  const domain = document.getElementById('dns-domain-input').value;
+  const output = document.getElementById('dns-output');
+  output.style.display = 'block';
+  output.innerHTML = '<div style="color:var(--text);">🔄 Pornire DNS lookup...</div>';
+  
+  const steps = [
+    { delay: 500, text: '🔍 Verificare cache browser...', result: 'Nu găsit în cache' },
+    { delay: 400, text: '🖥️ Verificare cache sistem de operare...', result: 'Nu găsit în cache' },
+    { delay: 600, text: '🔄 Interogare Recursive Resolver (ISP DNS)...', result: 'Resolver pornește căutarea' },
+    { delay: 700, text: '🌍 Query către Root Nameserver...', result: 'Root răspunde: "Întreabă TLD server pentru .com"' },
+    { delay: 600, text: '🏢 Query către TLD Nameserver (.com)...', result: 'TLD răspunde: "Întreabă authoritative NS pentru ' + domain + '"' },
+    { delay: 700, text: '✅ Query către Authoritative Nameserver...', result: 'IP găsit: ' + generateRandomIP() },
+    { delay: 400, text: '💾 Salvare rezultat în cache...', result: 'Cache TTL: 3600 secunde' },
+    { delay: 300, text: '✅ DNS Lookup complet!', result: 'Total timp: ~' + (Math.random() * 50 + 30).toFixed(0) + 'ms' }
+  ];
+  
+  for (let i = 0; i < steps.length; i++) {
+    await sleep(steps[i].delay);
+    output.innerHTML += `<div style="margin-top:8px;"><span style="color:var(--accent); font-weight:600;">${steps[i].text}</span><br><span style="color:var(--accent3); margin-left:20px;">→ ${steps[i].result}</span></div>`;
+    output.scrollTop = output.scrollHeight;
+  }
+}
+
+function generateRandomIP() {
+  return `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+</script>
+
+<!-- Interactive Example 2: Packet Visualization -->
+<div class="interactive-example" style="background:rgba(255,245,240,0.95); padding:20px; border-radius:10px; border:2px solid #fd7e14; margin:24px 0;">
+  <h3 style="margin-top:0; color:#fd7e14; margin-bottom:12px;">📦 Vizualizare Împărțire în Pachete</h3>
+  <p style="color:#000; font-size:0.95rem; line-height:1.7; margin-bottom:16px;">Introdu un mesaj și vezi cum este împărțit în pachete mici pentru transmisie prin rețea.</p>
+  
+  <div style="margin:16px 0;">
+    <label style="display:block; margin-bottom:8px; font-weight:600; color:#000;">Mesajul tău:</label>
+    <textarea id="packet-message-input" style="padding:10px; border:2px solid #fd7e14; border-radius:6px; width:100%; font-size:1rem; font-family:inherit; min-height:80px;">Acesta este un mesaj care va fi împărțit în pachete TCP/IP pentru a fi transmis prin Internet. Fiecare pachet va avea un header și un payload.</textarea>
+  </div>
+  
+  <div style="margin:16px 0;">
+    <label style="display:block; margin-bottom:8px; font-weight:600; color:#000;">Dimensiune pachet (bytes):</label>
+    <input type="range" id="packet-size-input" min="20" max="100" value="50" style="width:100%; max-width:300px;" oninput="document.getElementById('packet-size-value').textContent = this.value" />
+    <span id="packet-size-value" style="margin-left:12px; font-weight:600; color:#fd7e14;">50</span> bytes
+  </div>
+  
+  <button onclick="visualizePackets()" style="background:#fd7e14; color:white; border:none; padding:12px 24px; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:8px;">
+    Împarte în Pachete
+  </button>
+  
+  <div id="packet-output" style="margin-top:20px; display:none;">
+    <div style="font-weight:600; margin-bottom:12px; color:var(--text);">Pachete generate:</div>
+    <div id="packet-list" style="display:flex; flex-direction:column; gap:12px;">
+    </div>
+  </div>
+</div>
+
+<script>
+function visualizePackets() {
+  const message = document.getElementById('packet-message-input').value;
+  const packetSize = parseInt(document.getElementById('packet-size-input').value);
+  const output = document.getElementById('packet-output');
+  const packetList = document.getElementById('packet-list');
+  
+  if (!message) {
+    alert('Te rog introdu un mesaj!');
+    return;
+  }
+  
+  output.style.display = 'block';
+  packetList.innerHTML = '';
+  
+  const packets = [];
+  for (let i = 0; i < message.length; i += packetSize) {
+    const payload = message.slice(i, i + packetSize);
+    packets.push({
+      sequence: Math.floor(i / packetSize),
+      data: payload,
+      size: payload.length
+    });
+  }
+  
+  packets.forEach((packet, index) => {
+    const packetDiv = document.createElement('div');
+    packetDiv.style.cssText = 'background:rgba(255,255,255,0.9); border:2px solid #fd7e14; border-radius:8px; padding:12px;';
+    packetDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:600; color:#fd7e14;">Pachet #${packet.sequence}</span>
+        <span style="font-size:0.85rem; color:var(--text);">${packet.size} bytes</span>
+      </div>
+      <div style="background:rgba(253,126,20,0.1); padding:8px; border-radius:4px; font-family:monospace; font-size:0.85rem; word-break:break-all;">
+        <div style="color:var(--text); font-size:0.75rem; margin-bottom:4px;">HEADER: Seq=${packet.sequence}, Src=192.168.1.100, Dst=93.184.216.34</div>
+        <div style="color:var(--text);">PAYLOAD: "${packet.data}"</div>
+      </div>
+    `;
+    packetList.appendChild(packetDiv);
+  });
+  
+  // Add summary
+  const summary = document.createElement('div');
+  summary.style.cssText = 'background:rgba(40,167,69,0.1); border:2px solid #28a745; border-radius:8px; padding:12px; margin-top:12px;';
+  summary.innerHTML = `
+    <div style="font-weight:600; color:var(--accent3); margin-bottom:8px;">📊 Statistici</div>
+    <div style="font-size:0.9rem;">
+      <div>• Mesaj original: ${message.length} bytes</div>
+      <div>• Număr pachete: ${packets.length}</div>
+      <div>• Dimensiune medie pachet: ${(message.length / packets.length).toFixed(1)} bytes</div>
+      <div>• Overhead header-e (estimat): ${packets.length * 40} bytes (IP + TCP headers)</div>
+      <div>• Total date transmise: ${message.length + packets.length * 40} bytes</div>
+    </div>
+  `;
+  packetList.appendChild(summary);
+}
+</script>
+
+<!-- Key Takeaways -->
+<h2>Puncte cheie de reținut</h2>
+
+<div style="background: rgba(240,248,255,0.95); padding:20px; border-radius:10px; border-left:4px solid #007bff; margin:32px 0;">
+  <ul style="margin:0; color:#000; font-size:0.95rem; line-height:1.7;">
+    <li><strong>Internetul este o rețea de rețele</strong> - miliarde de calculatoare conectate prin routere și protocoale standard (TCP/IP).</li>
+    <li><strong>DNS traduce nume în adrese IP</strong> - procesul trece prin mai multe niveluri: cache browser → cache OS → resolver recursiv → root server → TLD server → authoritative server.</li>
+    <li><strong>Datele călătoresc în pachete mici</strong> - fiecare pachet are header-e (IP, TCP) și payload, poate lua rute diferite, și este reasamblat la destinație.</li>
+    <li><strong>TCP garantează livrarea fiabilă</strong> - folosește three-way handshake, confirmări (ACK), retransmisii, și reordonare.</li>
+    <li><strong>Routerele direcționează traficul</strong> - fiecare router decide următorul hop bazat pe tabele de rutare, pachetele pot trece prin 10-20 routere.</li>
+  </ul>
+</div>
+
+<h2>Următorul pas în învățare</h2>
+
+<p>Acum că înțelegi cum funcționează Internetul la nivel fundamental - cum calculatoarele se găsesc între ele (DNS, IP) și cum comunică (pachete, TCP/IP, routere) - ești pregătit să înveți despre <strong>protocolul HTTP</strong>.</p>
+
+<!-- Additional Analogies Section -->
+<!-- Analogii și realitatea tehnică -->
+<div style="margin-bottom:4rem;">
+  <h2 id="analogii" style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text);">Analogii și realitatea tehnică</h2>
+
+  <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:2rem;">
+    Pentru a consolida înțelegerea, să revedem conceptele principale prin analogii și apoi să clarificăm ce se întâmplă de fapt la nivel tehnic:
+  </p>
+
+  <div style="display:flex; flex-direction:column; gap:24px; margin:0;">
+
+    <!-- Analogy 1: Internet Infrastructure -->
+    <div style="background:rgba(255,244,200,0.95); padding:20px; border-radius:12px; border-left:4px solid #ffc107;">
+      <h4 style="margin-top:0; margin-bottom:12px; color:#000; font-size:1.1rem;">🌐 Internetul ca rețea de drumuri</h4>
+      <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Analogia:</strong> Internetul este ca o rețea de drumuri și autostrăzi care conectează orașe (calculatoare). Pachetele sunt ca mașinile care circulă pe aceste drumuri, iar routerele sunt ca intersecțiile unde se decide direcția.</p>
+      <p style="margin-bottom:16px; padding-top:12px; border-top:1px solid rgba(255,193,7,0.3); font-style:italic; color:#856404; font-size:0.9rem; line-height:1.7;"><strong>Limitări:</strong> Spre deosebire de mașini care ocupă spațiu fizic și pot crea blocaje, pachetele sunt semnale electrice/optice care călătoresc aproape instant. Mai multe pachete pot folosi același "drum" simultan prin multiplexare.</p>
+      <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Realitatea tehnică:</strong> Internetul este format din cabluri de fibră optică (backbone), cabluri de cupru, și conexiuni wireless. Datele călătoresc ca impulsuri de lumină prin fibră optică la ~200,000 km/s (66% din viteza luminii în vid). ISP-urile (Internet Service Providers) dețin infrastructura și o închiriază utilizatorilor. Routerele sunt calculatoare specializate cu tabele de rutare care conțin milioane de intrări pentru a decide cel mai rapid traseu.</p>
+    </div>
+
+    <!-- Analogy 2: IP Addresses -->
+    <div style="background:rgba(240,248,255,0.95); padding:20px; border-radius:12px; border-left:4px solid #007bff;">
+      <h4 style="margin-top:0; margin-bottom:12px; color:#000; font-size:1.1rem;">📍 Adresele IP ca adrese poștale</h4>
+      <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Analogia:</strong> O adresă IP este ca o adresă poștală completă: țară, oraș, stradă, număr. Fiecare parte ajută la găsirea destinației.</p>
+      <p style="margin-bottom:16px; padding-top:12px; border-top:1px solid rgba(0,123,255,0.3); font-style:italic; color:#0056b3; font-size:0.9rem; line-height:1.7;"><strong>Limitări:</strong> Adresele poștale sunt fixe (casa nu se mută), dar adresele IP pot fi dinamice - calculatorul tău primește un IP diferit de fiecare dată când te conectezi la internet (DHCP).</p>
+      <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Realitatea tehnică:</strong> IPv4 folosește 32 de biți (4 bytes) pentru adrese, format ca 192.168.1.1. Fiecare număr este între 0-255. Există range-uri speciale: 192.168.x.x și 10.x.x.x sunt rezervate pentru rețele private (RFC 1918). 127.0.0.1 este "localhost" (calculatorul tău). IPv6 folosește 128 de biți pentru a rezolva problema epuizării adreselor IPv4. DHCP (Dynamic Host Configuration Protocol) atribuie automat IP-uri calculatoarelor dintr-o rețea. NAT (Network Address Translation) permite mai multor dispozitive să împartă un singur IP public.</p>
+    </div>
+
+    <!-- Analogy 3: DNS -->
+    <div style="background:rgba(240,255,245,0.95); padding:20px; border-radius:12px; border-left:4px solid #28a745;">
+      <h4 style="margin-top:0; margin-bottom:12px; color:#000; font-size:1.1rem;">📖 DNS ca carte de telefon ierarhică</h4>
+      <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Analogia:</strong> DNS este ca o carte de telefon unde cauți numele unei persoane pentru a găsi numărul de telefon. În loc să existe o singură carte uriașă, există o ierarhie: mai întâi găsești țara, apoi orașul, apoi persoana.</p>
+      <p style="margin-bottom:16px; padding-top:12px; border-top:1px solid rgba(40,167,69,0.3); font-style:italic; color:#1e7e34; font-size:0.9rem; line-height:1.7;"><strong>Limitări:</strong> O carte de telefon este statică și se actualizează rar. DNS este dinamic - înregistrările se pot schimba în minute și se propagă global prin cache-uri cu TTL (Time To Live).</p>
+      <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Realitatea tehnică:</strong> DNS folosește o structură ierarhică: Root servers (13 clustere globale) → TLD servers (.com, .ro, .org) → Authoritative nameservers (serverele care dețin efectiv înregistrările pentru un domeniu). Fiecare nivel are redundanță (multiple servere). Cererile DNS folosesc UDP pe portul 53 pentru viteză (TCP pentru transferuri de zone). Cache-urile au TTL între 300 secunde (5 minute) și 86400 secunde (24 ore). DNSSEC adaugă semnături criptografice pentru securitate. DNS over HTTPS (DoH) și DNS over TLS (DoT) criptează cererile DNS pentru confidențialitate.</p>
+    </div>
+
+    <!-- Analogy 4: Packets -->
+    <div style="background:rgba(255,240,245,0.95); padding:20px; border-radius:12px; border-left:4px solid #dc3545;">
+      <h4 style="margin-top:0; margin-bottom:12px; color:#000; font-size:1.1rem;">✉️ Pachetele ca scrisori în plicuri</h4>
+      <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Analogia:</strong> Când trimiți un document mare prin poștă, îl împarți în mai multe plicuri numerotate. Fiecare plic are adresa destinatarului pe exterior și o bucată din document înăuntru.</p>
+      <p style="margin-bottom:16px; padding-top:12px; border-top:1px solid rgba(220,53,69,0.3); font-style:italic; color:#bd2130; font-size:0.9rem; line-height:1.7;"><strong>Limitări:</strong> Plicurile poștale urmează de obicei aceeași rută și ajung în ordine. Pachetele IP pot lua rute complet diferite și pot ajunge în dezordine - TCP le reordonează.</p>
+      <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Realitatea tehnică:</strong> MTU (Maximum Transmission Unit) este de obicei 1500 bytes pentru Ethernet. Din aceștia, 20 bytes sunt IP header, 20 bytes TCP header, rămân ~1460 bytes pentru date (MSS - Maximum Segment Size). Pachetele au un TTL (Time To Live) care scade la fiecare router - când ajunge la 0, pachetul este aruncat (previne loop-uri infinite). TCP folosește "sliding window" pentru a trimite multiple pachete fără a aștepta ACK pentru fiecare. Congestion control (algoritmi ca TCP Cubic, BBR) ajustează viteza de trimitere bazat pe pierderi de pachete. Checksum-urile detectează corupția datelor în tranzit.</p>
+    </div>
+
+    <!-- Analogy 5: Routers -->
+    <div style="background:rgba(255,250,240,0.95); padding:20px; border-radius:12px; border-left:4px solid #fd7e14;">
+      <h4 style="margin-top:0; margin-bottom:12px; color:#000; font-size:1.1rem;">🏢 Routerele ca oficii poștale</h4>
+      <p style="margin-bottom:16px; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Analogia:</strong> Routerele sunt ca oficiile poștale care primesc plicuri, citesc adresa, și le trimit către următorul oficiu poștal mai aproape de destinație.</p>
+      <p style="margin-bottom:16px; padding-top:12px; border-top:1px solid rgba(253,126,20,0.3); font-style:italic; color:#e8590c; font-size:0.9rem; line-height:1.7;"><strong>Limitări:</strong> Oficiile poștale procesează plicuri manual și lent. Routerele procesează milioane de pachete pe secundă folosind hardware specializat (ASIC-uri).</p>
+      <p style="margin-bottom:0; color:#000; font-size:0.95rem; line-height:1.7;"><strong>Realitatea tehnică:</strong> Routerele au tabele de rutare (routing tables) cu mii sau milioane de intrări. Folosesc algoritmi ca BGP (Border Gateway Protocol) pentru a comunica între ele și a actualiza rutele. Routerele backbone pot procesa 100+ Gbps (gigabiți pe secundă). Folosesc "longest prefix matching" pentru a găsi cea mai specifică rută. QoS (Quality of Service) prioritizează anumite tipuri de trafic (ex: VoIP are prioritate față de download-uri). Routerele moderne folosesc ECMP (Equal-Cost Multi-Path) pentru a distribui traficul pe multiple rute paralele.</p>
+    </div>
+
+  </div>
+
+  <!-- KEY TAKEAWAYS -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">📌 Ce să reții despre Internet</h2>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">🌐</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Internetul este o rețea globală de calculatoare conectate prin cabluri și routere, care comunică folosind protocoale standardizate (TCP/IP).</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">📍</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Adresele IP identifică fiecare dispozitiv în rețea, iar DNS traduce numele de domenii (google.com) în adrese IP numerice.</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">📦</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Datele sunt împărțite în pachete mici care călătoresc independent prin rețea și sunt reasamblate la destinație.</div>
+        </div>
+        <div style="display:flex;align-items:start;gap:0.8rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">🔄</span>
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.7;">Routerele direcționează pachetele prin rețea, alegând cea mai bună rută către destinație folosind tabele de rutare.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS -->
+  <div style="margin-bottom:3rem;">
+    <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--text);">🔗 Ce urmează? De la infrastructură la comunicare</h2>
+    
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.2rem;">
+      Acum că înțelegi cum funcționează Internetul la nivel fundamental — cum calculatoarele se găsesc între ele (DNS, IP) și cum comunică (pachete, TCP/IP, routere) — ești pregătit să înveți despre protocolul specific folosit de aplicațiile web.
+    </p>
+
+    <p style="color:var(--text);font-size:0.95rem;line-height:1.8;margin-bottom:1.5rem;">
+      HTTP (HyperText Transfer Protocol) este protocolul care face posibilă comunicarea pe web. Se bazează pe infrastructura Internetului pe care tocmai ai învățat-o: folosește DNS pentru a găsi servere, TCP pentru conexiuni fiabile, și IP pentru rutare. În lecția următoare vei învăța cum browser-ul și serverul își trimit mesaje folosind HTTP.
+    </p>
+
+    <a href="http.html" style="display:block;text-decoration:none;">
+      <div style="background:rgba(106,255,212,0.06);border:2px solid rgba(106,255,212,0.25);border-radius:14px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 20px rgba(106,255,212,0.15)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+        <div style="flex-shrink:0;width:50px;height:50px;border-radius:12px;background:rgba(106,255,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">📡</div>
+        <div style="flex:1;">
+          <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Lecția următoare</div>
+          <div style="font-size:1.1rem;color:var(--text);font-weight:600;margin-bottom:0.3rem;">Protocolul HTTP</div>
+          <div style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Descoperă cum browser-ul și serverul comunică prin cereri și răspunsuri HTTP.</div>
+        </div>
+        <div style="flex-shrink:0;font-size:1.5rem;color:var(--accent3);">→</div>
+      </div>
+    </a>
+  </div>
+
+</div></section>
+
+
+<!-- Navbar toggle functionality -->
+<script>
+  // Active page highlighting
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Remove all active classes first
+  document.querySelectorAll('.nav-link, .dd-item').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page link in dropdown
+  const currentDropdownLink = document.querySelector(`.dd-item[href="${currentPage}"]`);
+  if (currentDropdownLink) {
+    currentDropdownLink.classList.add('active');
+    
+    // Also add active to parent nav-link
+    const parentNavItem = currentDropdownLink.closest('.nav-item');
+    if (parentNavItem) {
+      const parentNavLink = parentNavItem.querySelector('.nav-link');
+      if (parentNavLink) {
+        parentNavLink.classList.add('active');
+      }
+    }
+  }
+
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Dropdown toggle for mobile
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const dropdown = item.querySelector('.nav-dropdown');
+    
+    if (dropdown && window.innerWidth <= 768) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        item.classList.toggle('open');
+      });
+    }
+  });
+</script>
+
+<!-- Sidebar active state based on scroll position -->
+<script>
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+const sections = document.querySelectorAll('section h2[id], section div[id]');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop;
+    if (window.pageYOffset >= sectionTop - 100) {
+      current = section.getAttribute('id');
+    }
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+<!-- Sidebar toggle functionality -->
+<script src="../js/sidebar-toggle.js"></script>
+
+</body>
+</html>

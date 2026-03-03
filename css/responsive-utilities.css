@@ -1,0 +1,317 @@
+/**
+ * Responsive Utilities
+ * 
+ * Additional responsive styles for inline-styled elements
+ * and page-specific responsive behavior
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE OVERRIDES (max-width: 600px)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 600px) {
+  /* Override inline padding for colored boxes */
+  div[style*="padding:20px"],
+  div[style*="padding: 20px"] {
+    padding: 15px !important;
+  }
+  
+  /* Override inline padding for larger boxes */
+  div[style*="padding:2rem"],
+  div[style*="padding: 2rem"] {
+    padding: 1.25rem !important;
+  }
+  
+  /* Make diagrams scrollable horizontally */
+  .diagram > div[style*="display:flex"],
+  .diagram > div[style*="display: flex"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Adjust font sizes in colored boxes */
+  div[style*="background: rgba"] h3,
+  div[style*="background:rgba"] h3 {
+    font-size: 0.95rem !important;
+  }
+  
+  div[style*="background: rgba"] p,
+  div[style*="background:rgba"] p {
+    font-size: 0.88rem !important;
+  }
+  
+  /* Make flow diagrams wrap better */
+  div[style*="display:flex"][style*="gap:12px"],
+  div[style*="display: flex"][style*="gap: 12px"] {
+    gap: 8px !important;
+  }
+  
+  /* Adjust diagram node sizes */
+  div[style*="min-width:140px"],
+  div[style*="min-width: 140px"] {
+    min-width: 110px !important;
+    padding: 10px !important;
+  }
+  
+  div[style*="min-width:160px"],
+  div[style*="min-width: 160px"] {
+    min-width: 120px !important;
+    padding: 10px !important;
+  }
+  
+  /* Adjust font sizes in diagram nodes */
+  div[style*="font-size:24px"],
+  div[style*="font-size: 24px"] {
+    font-size: 20px !important;
+  }
+  
+  div[style*="font-size:1.1rem"],
+  div[style*="font-size: 1.1rem"] {
+    font-size: 0.95rem !important;
+  }
+  
+  /* Make arrows smaller on mobile */
+  div[style*="font-size:20px"],
+  div[style*="font-size: 20px"] {
+    font-size: 16px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLET RESPONSIVE (max-width: 768px)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* Adjust section padding */
+  .section {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+  
+  /* Make concept grids single column */
+  .concept-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Adjust diagram containers */
+  .diagram {
+    padding: 1.5rem !important;
+  }
+  
+  /* Make flow diagrams scrollable */
+  .http-flow,
+  .comm-flow {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SMALL MOBILE (max-width: 480px)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  /* Further reduce padding */
+  div[style*="padding:20px"],
+  div[style*="padding: 20px"],
+  div[style*="padding:1.5rem"],
+  div[style*="padding: 1.5rem"] {
+    padding: 12px !important;
+  }
+  
+  /* Reduce margins */
+  div[style*="margin:32px 0"],
+  div[style*="margin: 32px 0"] {
+    margin: 20px 0 !important;
+  }
+  
+  /* Stack flex items on very small screens */
+  div[style*="display:flex"][style*="gap:1.2rem"],
+  div[style*="display: flex"][style*="gap: 1.2rem"] {
+    flex-direction: column !important;
+    gap: 0.8rem !important;
+  }
+  
+  /* Adjust heading sizes */
+  h2[style*="font-size:1.8rem"],
+  h2[style*="font-size: 1.8rem"] {
+    font-size: 1.4rem !important;
+  }
+  
+  h3[style*="font-size:1.4rem"],
+  h3[style*="font-size: 1.4rem"] {
+    font-size: 1.2rem !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LANDSCAPE MOBILE (max-height: 500px)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Reduce vertical spacing in landscape mode */
+  .section {
+    padding-top: 70px !important;
+  }
+  
+  div[style*="margin-bottom:4rem"],
+  div[style*="margin-bottom: 4rem"] {
+    margin-bottom: 2rem !important;
+  }
+  
+  div[style*="margin-bottom:3rem"],
+  div[style*="margin-bottom: 3rem"] {
+    margin-bottom: 1.5rem !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRINT STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media print {
+  .navbar,
+  .page-sidebar,
+  .sidebar-toggle,
+  .nav-toggle,
+  .interactive-example .run-example {
+    display: none !important;
+  }
+  
+  .section {
+    padding-top: 0 !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .diagram,
+  .analogy-box,
+  .code-snippet {
+    border: 1px solid #ccc !important;
+    page-break-inside: avoid;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ADDITIONAL PAGE-SPECIFIC RESPONSIVE FIXES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Fix for DNS resolution diagrams and flow diagrams */
+@media (max-width: 768px) {
+  /* Make DNS resolution steps stack vertically on mobile */
+  div[style*="display:flex"][style*="flex-wrap:wrap"] {
+    flex-direction: column !important;
+  }
+  
+  /* Adjust arrow sizes in flow diagrams */
+  .flow-arrow {
+    padding: 0 0.3rem !important;
+  }
+  
+  /* Make concept cards more compact */
+  .concept-card {
+    padding: 1.2rem !important;
+  }
+  
+  /* Adjust demo boxes */
+  .demo-box {
+    margin-bottom: 1.5rem !important;
+  }
+  
+  .demo-header {
+    padding: 0.8rem 1rem !important;
+  }
+  
+  .demo-body {
+    padding: 1rem !important;
+  }
+}
+
+/* Fix for very small screens */
+@media (max-width: 400px) {
+  /* Further reduce diagram node sizes */
+  div[style*="min-width:110px"],
+  div[style*="min-width: 110px"] {
+    min-width: 90px !important;
+    padding: 8px !important;
+    font-size: 0.75rem !important;
+  }
+  
+  /* Make buttons full width */
+  .btn,
+  .run-example {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  
+  /* Reduce code block padding */
+  .code-block,
+  .code-snippet {
+    padding: 0.8rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+
+/* Improve touch targets for mobile */
+@media (max-width: 768px) {
+  /* Ensure buttons are at least 44px tall (iOS guideline) */
+  .btn,
+  .run-example,
+  .sidebar-toggle {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  
+  /* Improve sidebar link touch targets */
+  .sidebar-nav a {
+    padding: 0.6rem 0.8rem !important;
+    font-size: 0.9rem !important;
+  }
+  
+  /* Improve navbar dropdown touch targets */
+  .dd-item {
+    padding: 0.7rem 0.9rem !important;
+  }
+}
+
+/* Horizontal scroll indicators for overflowing content */
+@media (max-width: 768px) {
+  .http-flow,
+  .comm-flow,
+  .diagram-container {
+    position: relative;
+  }
+  
+  /* Add subtle gradient to indicate scrollable content */
+  .http-flow::after,
+  .comm-flow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30px;
+    background: linear-gradient(to right, transparent, var(--surface));
+    pointer-events: none;
+  }
+}
+
+/* Improve readability on small screens */
+@media (max-width: 600px) {
+  /* Increase line height for better readability */
+  p,
+  li {
+    line-height: 1.75 !important;
+  }
+  
+  /* Increase font size slightly for body text */
+  .section-intro,
+  .concept-block .context {
+    font-size: 1rem !important;
+  }
+}
